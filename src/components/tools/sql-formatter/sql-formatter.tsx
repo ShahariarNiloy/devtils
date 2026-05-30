@@ -1,19 +1,5 @@
 "use client";
 
-import {
-  Check,
-  ChevronDown,
-  Clipboard,
-  ClipboardCopy,
-  Database,
-  Download,
-  FileText,
-  Link2,
-  Lock,
-  Trash2,
-} from "lucide-react";
-import { useCallback, useMemo, useRef, useState } from "react";
-import { toast } from "sonner";
 import { ToolShell } from "@/components/layout/tool-shell";
 import {
   DropdownMenu,
@@ -38,8 +24,22 @@ import {
 } from "@/lib/diff";
 import { highlight } from "@/lib/highlight";
 import { useShortcut } from "@/lib/keyboard";
-import { useIsMobile } from "@/lib/use-is-mobile";
 import type { Tool } from "@/lib/tools-registry";
+import { useIsMobile } from "@/lib/use-is-mobile";
+import {
+  Check,
+  ChevronDown,
+  Clipboard,
+  ClipboardCopy,
+  Database,
+  Download,
+  FileText,
+  Link2,
+  Lock,
+  Trash2,
+} from "lucide-react";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 import { SqlFormatterContent } from "./content";
 import {
   COPY_AS_OPTIONS,
@@ -76,7 +76,7 @@ export function SqlFormatter({ tool }: { tool: Tool }) {
   // so it doesn't re-tokenise on unrelated re-renders.
   const outputHtml = useMemo(
     () => (s.output ? highlight(s.output, "sql", MAX_HIGHLIGHT) : ""),
-    [s.output],
+    [s.output]
   );
 
   // ── Diff (lazy, only when the view is on) ───────────────────────────
@@ -120,7 +120,7 @@ export function SqlFormatter({ tool }: { tool: Tool }) {
         toast.error("Couldn't copy to clipboard");
       }
     },
-    [s],
+    [s]
   );
 
   const onShare = useCallback(async () => {
@@ -152,10 +152,13 @@ export function SqlFormatter({ tool }: { tool: Tool }) {
     e.preventDefault();
     void onCopy();
   });
-  useShortcut({ key: "d", meta: true, shift: true, ignoreInEditable: true }, (e) => {
-    e.preventDefault();
-    s.setView(s.view === "diff" ? "output" : "diff");
-  });
+  useShortcut(
+    { key: "d", meta: true, shift: true, ignoreInEditable: true },
+    (e) => {
+      e.preventDefault();
+      s.setView(s.view === "diff" ? "output" : "diff");
+    }
+  );
 
   // ── Drag-and-drop a .sql file ───────────────────────────────────────
   const onDragEnter = useCallback((e: React.DragEvent) => {
@@ -183,7 +186,7 @@ export function SqlFormatter({ tool }: { tool: Tool }) {
       await s.acceptDroppedFile(file);
       toast.success(`Loaded ${file.name}`, { duration: 1600 });
     },
-    [s],
+    [s]
   );
 
   // ── Render ──────────────────────────────────────────────────────────
@@ -245,7 +248,11 @@ export function SqlFormatter({ tool }: { tool: Tool }) {
             />
             <ModeToggle mode={s.mode} onChange={s.setMode} />
             {!isMobile && (
-              <ViewToggle view={s.view} onChange={s.setView} canDiff={!!s.output} />
+              <ViewToggle
+                view={s.view}
+                onChange={s.setView}
+                canDiff={!!s.output}
+              />
             )}
             <button
               type="button"
@@ -329,7 +336,8 @@ export function SqlFormatter({ tool }: { tool: Tool }) {
           {s.stats.inputLines}→{s.stats.outputLines} lines ·{" "}
           {s.stats.inputChars.toLocaleString()}→
           {s.stats.outputChars.toLocaleString()} chars ·{" "}
-          {s.stats.statementCount} statement{s.stats.statementCount === 1 ? "" : "s"}
+          {s.stats.statementCount} statement
+          {s.stats.statementCount === 1 ? "" : "s"}
           {!isMobile && (
             <>
               {" · "}
@@ -371,12 +379,12 @@ function DialectPicker({
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border-subtle bg-bg px-2.5 text-sm text-text transition-colors hover:bg-surface-soft cursor-pointer"
+          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border-subtle bg-brand px-2.5 text-sm text-text-on-sage transition-colors hover:bg-brand/80 cursor-pointer"
           aria-label="Dialect"
         >
-          <Database size={13} aria-hidden className="text-text-faint" />
+          <Database size={13} aria-hidden className="text-inherit" />
           <span className="font-mono">{current?.label ?? value}</span>
-          <ChevronDown size={13} aria-hidden className="text-text-faint" />
+          <ChevronDown size={13} aria-hidden className="text-inherit" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-56">
@@ -398,7 +406,9 @@ function DialectPicker({
               )}
               <div className="flex flex-col">
                 <span className="font-mono">{d.label}</span>
-                <span className="font-mono text-sm text-text-faint">{d.hint}</span>
+                <span className="font-mono text-sm text-text-faint">
+                  {d.hint}
+                </span>
               </div>
             </DropdownMenuItem>
           );
@@ -560,7 +570,7 @@ function MoreMenu({
   options: SqlFormatOptions;
   setOption: <K extends keyof SqlFormatOptions>(
     key: K,
-    value: SqlFormatOptions[K],
+    value: SqlFormatOptions[K]
   ) => void;
   onDownload: () => void;
   onLoadSample: () => void;
@@ -587,7 +597,7 @@ function MoreMenu({
           onSelect={() =>
             setOption(
               "identifierCase",
-              options.identifierCase === "upper" ? "preserve" : "upper",
+              options.identifierCase === "upper" ? "preserve" : "upper"
             )
           }
         >
@@ -597,7 +607,7 @@ function MoreMenu({
           onSelect={() =>
             setOption(
               "functionCase",
-              options.functionCase === "upper" ? "preserve" : "upper",
+              options.functionCase === "upper" ? "preserve" : "upper"
             )
           }
         >
@@ -607,7 +617,7 @@ function MoreMenu({
           onSelect={() =>
             setOption(
               "dataTypeCase",
-              options.dataTypeCase === "upper" ? "preserve" : "upper",
+              options.dataTypeCase === "upper" ? "preserve" : "upper"
             )
           }
         >
@@ -620,11 +630,14 @@ function MoreMenu({
           onSelect={() =>
             setOption(
               "logicalOperatorNewline",
-              options.logicalOperatorNewline === "before" ? "after" : "before",
+              options.logicalOperatorNewline === "before" ? "after" : "before"
             )
           }
         >
-          AND/OR at {options.logicalOperatorNewline === "before" ? "start of next line" : "end of line"}
+          AND/OR at{" "}
+          {options.logicalOperatorNewline === "before"
+            ? "start of next line"
+            : "end of line"}
         </DropdownMenuItem>
         <DropdownMenuItem
           onSelect={() => setOption("leadingComma", !options.leadingComma)}
@@ -638,10 +651,7 @@ function MoreMenu({
         </DropdownMenuItem>
         <DropdownMenuItem
           onSelect={() =>
-            setOption(
-              "newlineBeforeSemicolon",
-              !options.newlineBeforeSemicolon,
-            )
+            setOption("newlineBeforeSemicolon", !options.newlineBeforeSemicolon)
           }
         >
           {options.newlineBeforeSemicolon ? "✓ " : ""}Newline before `;`
@@ -657,7 +667,9 @@ function MoreMenu({
           >
             <div className="flex w-full items-center justify-between gap-3">
               <span>{o.label}</span>
-              <span className="font-mono text-sm text-text-faint">{o.hint}</span>
+              <span className="font-mono text-sm text-text-faint">
+                {o.hint}
+              </span>
             </div>
           </DropdownMenuItem>
         ))}
@@ -879,7 +891,9 @@ function Cell({
           : "";
   if (words) {
     return (
-      <td className={`whitespace-pre-wrap break-all px-3 py-0.5 align-top ${bg}`}>
+      <td
+        className={`whitespace-pre-wrap break-all px-3 py-0.5 align-top ${bg}`}
+      >
         {words.map((w, i) => {
           if (w.kind === "equal") return <span key={i}>{w.text}</span>;
           const cls =
