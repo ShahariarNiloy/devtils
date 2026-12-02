@@ -7,10 +7,11 @@ import type { JsonLine, JsonTone } from "../jwt-decoder.lib";
 
 /** Small shared pieces of the JWT workspace (mockup v8 styling). */
 
+/** Token segments: three hues far apart (orange · violet · green) so each part reads at a glance. */
 export const SEG_TONE = {
-  header: { text: "text-cat-rose", bg: "bg-cat-rose" },
-  payload: { text: "text-clay-light", bg: "bg-clay-light" },
-  signature: { text: "text-cat-teal", bg: "bg-cat-teal" },
+  header: { text: "text-[#f0a26a]", bg: "bg-[#f0a26a]" },
+  payload: { text: "text-[#b9a2f5]", bg: "bg-[#b9a2f5]" },
+  signature: { text: "text-[#8fdc5f]", bg: "bg-[#8fdc5f]" },
 } as const;
 
 /** Soft clay-cream used for warnings in this tool (mockup #f0c9a0). */
@@ -40,7 +41,7 @@ export function Swatch({ className }: { className: string }) {
 
 export function JsonLines({ lines, className }: { lines: readonly JsonLine[]; className?: string }) {
   return (
-    <div className={cn("bg-[#0d0d0c] px-3.5 py-2.5 font-mono text-xs leading-[1.65] md:text-[12.5px]", className)}>
+    <div className={cn("bg-[#0d0d0c] px-3.5 py-2.5 font-mono text-base leading-[1.65]", className)}>
       {lines.map((line) => (
         <div key={line.n} className="break-words whitespace-pre-wrap [overflow-wrap:anywhere]">
           {line.segs.map((s) => (
