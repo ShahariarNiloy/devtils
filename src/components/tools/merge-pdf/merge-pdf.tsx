@@ -506,7 +506,7 @@ export function MergePdf({ tool }: { tool: Tool }) {
 
         <div className="grid lg:grid-cols-[minmax(0,1fr)_320px]">
           {/* pages / files */}
-          <div className="box-border min-w-0 overflow-auto p-[18px] [background:radial-gradient(70%_60%_at_50%_0%,rgba(197,142,94,.06),transparent_70%)] lg:h-[720px]">
+          <div className="box-border min-w-0 overflow-auto p-[18px] [background:radial-gradient(70%_60%_at_50%_0%,rgba(197,142,94,.06),transparent_70%)] lg:h-[max(var(--ws-min,440px),calc(100dvh-var(--chrome-top,165px)-110px))]">
             {m.error && (
               <div role="alert" className="mb-3.5 rounded-[9px] border border-[rgba(224,121,95,.3)] bg-[rgba(224,121,95,.1)] px-3 py-[9px] text-[13px] text-[#f0a892]">
                 {m.error}

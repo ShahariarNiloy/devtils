@@ -29,6 +29,36 @@ interface Props {
   };
 }
 
+/** Desktop breakpoint (Tailwind lg), where tools fill the screen. */
+const LG = 1024;
+/** Gap above the tool once the page has scrolled to it (matches scroll-mt-4). */
+const TOOL_GAP = 16;
+/** The first ToolShell mount is the hard load, which TOOL_SCROLL already handled. */
+let hydrated = false;
+
+/**
+ * Runs while the HTML is parsed, right after the tool's markup and before
+ * the first paint: scroll so the tool sits 16px from the top. Skipped for
+ * #anchors, back/forward and reloads (the browser restores those), and
+ * below the lg breakpoint.
+ */
+const TOOL_SCROLL = `(function(){try{if(location.hash||innerWidth<${LG})return;var n=performance.getEntriesByType("navigation")[0];if(n&&n.type!=="navigate")return;var b=document.getElementById("tool-body");if(b)scrollTo(0,b.getBoundingClientRect().top+scrollY-${TOOL_GAP})}catch(e){}})()`;
+
+/**
+ * An inline script that runs during HTML parsing on the server render only
+ * (Next "preventing flash" pattern): React won't run it on the client, and
+ * the type swap keeps React from warning about a <script> in a component.
+ */
+function InlineScript({ html }: { html: string }) {
+  return (
+    <script
+      type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
+      suppressHydrationWarning
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
+}
+
 /**
  * v2 per-tool page frame: header (glyph, breadcrumb, title, privacy pill),
  * the tool workspace, then related tools. Tracks the visit so the palette's
@@ -45,10 +75,12 @@ export function ToolShell({ tool, actions, children, titleStyle, wide = true, re
   const openGuide = useCallback(() => setGuideOpen(true), []);
   const toggleFullWindow = useCallback(() => setFullWindow((v) => !v), []);
 
-  // Fit-to-window sizing: publish where the workspace starts (page-relative,
-  // so it holds at scroll 0) as --chrome-top. Tools size their editors with
-  // calc(100dvh - var(--chrome-top) - <their own toolbar/status height>),
-  // which stays right whatever the header's height or the full-window state.
+  // Fit-to-window sizing. Tools size their editors with
+  // calc(100dvh - var(--chrome-top) - <their own toolbar/status height>).
+  // On desktop the page opens scrolled to the tool (see TOOL_SCROLL), so
+  // --chrome-top is the 16px gap above it (a static class: right from the
+  // first paint) and the tool fills the screen. Full window and narrow
+  // screens measure where the workspace really starts.
   const rootRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -56,6 +88,10 @@ export function ToolShell({ tool, actions, children, titleStyle, wide = true, re
     const body = bodyRef.current;
     if (!root || !body) return;
     const measure = () => {
+      if (!fullWindow && window.innerWidth >= LG) {
+        root.style.removeProperty("--chrome-top");
+        return;
+      }
       const scroller = fullWindow ? root.scrollTop : window.scrollY;
       const top = Math.round(body.getBoundingClientRect().top + scroller);
       root.style.setProperty("--chrome-top", `${top}px`);
@@ -69,6 +105,22 @@ export function ToolShell({ tool, actions, children, titleStyle, wide = true, re
       window.removeEventListener("resize", measure);
     };
   }, [fullWindow]);
+
+  // Open on the tool (desktop). A fresh load is handled before first paint by
+  // the inline TOOL_SCROLL script; a client-side navigation lands here. The
+  // frame wait lets the router's own scroll-to-top run first.
+  useLayoutEffect(() => {
+    if (!hydrated) {
+      hydrated = true;
+      return;
+    }
+    if (location.hash || window.innerWidth < LG) return;
+    const id = requestAnimationFrame(() => {
+      const body = bodyRef.current;
+      if (body) window.scrollTo(0, body.getBoundingClientRect().top + window.scrollY - TOOL_GAP);
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   // Full window: Esc exits; the page behind doesn't scroll.
   useEffect(() => {
@@ -92,9 +144,10 @@ export function ToolShell({ tool, actions, children, titleStyle, wide = true, re
         data-full-window={fullWindow || undefined}
         className={cn(
           // No site nav above: the title row is the top of the page. Wide
-          // tools use the whole window; --ws-min makes every fit-to-window
-          // workspace at least one screen tall (its toolbar/status add on top).
-          "mx-auto w-full px-3 pt-4 pb-[72px] [--ws-min:calc(100dvh-120px)] sm:px-4 sm:pt-5 sm:pb-24",
+          // tools use the whole window. Fit-to-window workspaces size to
+          // 100dvh − --chrome-top − their own chrome, so the whole tool is on
+          // screen at load; --ws-min is only the floor for short screens.
+          "mx-auto w-full px-3 pt-4 pb-[72px] [--ws-min:440px] sm:px-4 sm:pt-5 sm:pb-24 lg:[--chrome-top:16px]",
           wide ? "max-w-none" : "max-w-[1360px]",
           // Full window: header + workspace fill the viewport; extras hide.
           fullWindow && "tool-full-window fixed inset-0 z-40 max-w-none overflow-auto bg-bg sm:px-4 sm:pt-4 sm:pb-4",
@@ -110,9 +163,10 @@ export function ToolShell({ tool, actions, children, titleStyle, wide = true, re
             onToggleFullWindow={toggleFullWindow}
           />
         </div>
-        <div ref={bodyRef} className="flex flex-col gap-4">
+        <div ref={bodyRef} id="tool-body" className="flex scroll-mt-4 flex-col gap-4">
           {children}
         </div>
+        <InlineScript html={TOOL_SCROLL} />
         {!fullWindow && <RelatedToolsFooter tool={tool} slugs={relatedSlugs} />}
       </div>
       <ToolGuide tool={tool} open={guideOpen} onOpenChange={setGuideOpen} />

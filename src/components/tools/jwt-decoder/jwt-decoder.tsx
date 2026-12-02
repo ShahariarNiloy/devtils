@@ -67,7 +67,7 @@ export function JwtDecoder({ tool }: { tool: Tool }) {
 function DecodeView({ state }: { state: JwtDecoderState }) {
   const { jwt, parseError } = state;
   return (
-    <div className="grid items-stretch lg:h-[max(var(--ws-min,560px),calc(100dvh-var(--chrome-top,165px)-96px))] lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+    <div className="grid items-stretch lg:h-[max(var(--ws-min,560px),calc(100dvh-var(--chrome-top,165px)-117px))] lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
       <div className="flex min-w-0 flex-col p-4 lg:min-h-0 lg:border-r lg:border-white/6">
         <TokenInput value={state.token} onChange={state.setToken} onClear={state.clear} />
       </div>

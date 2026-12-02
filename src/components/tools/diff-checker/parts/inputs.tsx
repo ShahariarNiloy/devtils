@@ -150,7 +150,7 @@ function InputSide({
         ariaLabel={`${label} text`}
         placeholder={`Paste the ${label.toLowerCase()} text…`}
         // The inputs get the workspace (the diff is a separate step).
-        className="h-[40dvh] overflow-hidden text-base md:h-[max(var(--ws-min,520px),calc(100dvh-var(--chrome-top,165px)-150px))]"
+        className="h-[40dvh] overflow-hidden text-base md:h-[max(var(--ws-min,520px),calc(100dvh-var(--chrome-top,165px)-165px))]"
       />
     </div>
   );
