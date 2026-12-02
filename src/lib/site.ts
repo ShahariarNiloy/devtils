@@ -21,7 +21,7 @@ export const SITE_WORDMARK = "utilyx";
  * exists so localhost previews don't crash on a missing env var.
  */
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.utilyx.dev";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://utilyx.dev";
 
 /**
  * Bare domain (no scheme) for display: OG footers, the contact email, the
