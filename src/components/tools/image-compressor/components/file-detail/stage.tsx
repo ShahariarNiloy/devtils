@@ -197,19 +197,8 @@ const StageView = memo(function StageView({
       />
 
       <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
-        <label className="flex min-w-0 flex-[1_1_220px] items-center gap-2.5 text-xs text-text-faint">
-          <span aria-hidden>Original</span>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={Math.round(split)}
-            onChange={(e) => setSplit(Number(e.target.value))}
-            aria-label="Compare original and compressed"
-            className="m-0 min-w-0 grow accent-text max-sm:h-11"
-          />
-          <span aria-hidden>Compressed</span>
-        </label>
+        {/* The split is set with the handle on the image (pointer or keyboard);
+            a second slider here only repeated it. */}
         <div role="group" aria-label="Zoom" className="flex gap-0.5 rounded-lg border border-white/7 bg-[#0d0d0c] p-0.5">
           {ZOOMS.map((z) => (
             <button

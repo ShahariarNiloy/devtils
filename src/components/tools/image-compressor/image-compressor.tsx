@@ -87,7 +87,6 @@ export function ImageCompressor({ tool }: { tool: Tool }) {
       tool={tool}
       relatedSlugs={seoData.relatedSlugs}
       titleStyle="inline"
-      wide={false}
     >
       <div
         id="tool"
@@ -177,14 +176,16 @@ const WorkspaceSwitch = memo(function WorkspaceSwitch({
   if (hasFiles) return <>{children}</>;
   return (
     // Named areas: the settings column places itself in the "settings" area.
+    // One screen tall before any image, like the workspace after (and the
+    // image converter), so the window doesn't jump when the first file lands.
     <div
       className={cn(
-        "grid grid-cols-1 [grid-template-areas:'start'_'settings']",
+        "grid grid-cols-1 [grid-template-areas:'start'_'settings'] lg:min-h-[max(var(--ws-min,520px),calc(100dvh-var(--chrome-top,165px)-40px))]",
         optionsOpen &&
           "lg:grid-cols-[minmax(0,1fr)_296px] lg:[grid-template-areas:'start_settings']",
       )}
     >
-      <div className="[grid-area:start]">
+      <div className="flex flex-col justify-center [grid-area:start]">
         <EmptyStart
           dropHover={dropHover}
           optionsOpen={optionsOpen}
