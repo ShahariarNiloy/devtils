@@ -115,7 +115,7 @@ function Editor({ side, value, onChange, status, jumpTo, onJumped, mobile }: Pan
       ariaLabel={`${LABEL[side]} JSON`}
       placeholder={`Paste or drop the ${LABEL[side].toLowerCase()} JSON…`}
       // Inputs get the whole workspace (results are a separate step).
-      className={cn("bg-[#0d0d0c] text-base", mobile ? "h-[60dvh]" : "h-[max(var(--ws-min,520px),calc(100dvh-var(--chrome-top,165px)-120px))]")}
+      className={cn("bg-[#0d0d0c] text-base", mobile ? "h-[60dvh]" : "h-[max(var(--ws-min,520px),calc(100dvh-var(--chrome-top,165px)-156px))]")}
     />
   );
 }

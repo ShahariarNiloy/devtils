@@ -109,7 +109,7 @@ export function WorkspaceToolbar({
             title={m === "sort" ? `Sort keys ${sortDir === "asc" ? "A → Z" : "Z → A"} (click again to flip)` : undefined}
             className={cn(
               "inline-flex items-center justify-center gap-2 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-              isMobile ? "min-h-10 flex-1 basis-0 rounded-lg text-sm" : "min-h-[34px] rounded-[7px] px-3 text-[13px]",
+              isMobile ? "min-h-10 flex-1 basis-0 rounded-lg text-sm" : "min-h-7 rounded-[7px] px-3 text-[13px]",
               on
                 ? "bg-selected text-text shadow-[inset_0_1px_0_rgba(255,255,255,.08)]"
                 : "text-text-tertiary enabled:hover:bg-white/6 enabled:hover:text-text",
@@ -132,7 +132,7 @@ export function WorkspaceToolbar({
       aria-label="Indent"
       className={cn(
         "inline-flex items-center gap-0.5 border border-border p-[3px] text-text-tertiary",
-        isMobile ? "min-h-11 flex-1 basis-0 rounded-[10px] pl-2.5" : "min-h-10 rounded-[9px] pl-2.5",
+        isMobile ? "min-h-11 flex-1 basis-0 rounded-[10px] pl-2.5" : "min-h-[34px] rounded-[9px] pl-2.5",
       )}
     >
       <span className={cn("mr-1 select-none", isMobile ? "text-[13px]" : "text-[13px]")}>Indent</span>
@@ -148,7 +148,7 @@ export function WorkspaceToolbar({
             onClick={() => state.changeIndent(i.value)}
             className={cn(
               "inline-flex items-center justify-center rounded-[6px] font-mono font-semibold transition-colors",
-              isMobile ? "min-h-9 min-w-9 flex-1 px-1.5 text-[12.5px]" : "min-h-8 min-w-8 px-2 text-[12.5px]",
+              isMobile ? "min-h-9 min-w-9 flex-1 px-1.5 text-[12.5px]" : "min-h-[26px] min-w-[26px] px-2 text-[12.5px]",
               on ? "bg-selected text-text shadow-[inset_0_1px_0_rgba(255,255,255,.08)]" : "hover:bg-white/6 hover:text-text",
             )}
           >
@@ -167,7 +167,7 @@ export function WorkspaceToolbar({
       aria-busy={busy === "repair" || undefined}
       className={cn(
         "inline-flex items-center justify-center gap-2 border font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-        isMobile ? "min-h-11 flex-1 basis-0 rounded-[10px] text-sm" : "min-h-10 rounded-[9px] px-3 text-[13px]",
+        isMobile ? "min-h-11 flex-1 basis-0 rounded-[10px] text-sm" : "min-h-[34px] rounded-[9px] px-3 text-[13px]",
         invalid
           ? "border-error-border bg-[rgba(224,121,95,.14)] text-error-text"
           : "border-border text-text-tertiary enabled:hover:bg-white/6 enabled:hover:text-text",
@@ -197,7 +197,7 @@ export function WorkspaceToolbar({
   }
 
   return (
-    <div aria-busy={state.actionPending ? true : undefined} className="flex flex-wrap items-center gap-2 border-b border-border-subtle bg-toolbar px-3 py-2.5">
+    <div aria-busy={state.actionPending ? true : undefined} className="flex flex-wrap items-center gap-2 border-b border-border-subtle bg-toolbar px-3 py-1.5">
       {segments}
       {indent}
       {repair}
@@ -231,7 +231,7 @@ export function WorkspaceToolbar({
           <button
             type="button"
             disabled={!hasInput || invalid}
-            className="btn-action inline-flex min-h-10 items-center gap-2 rounded-[9px] px-3.5 text-[13px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn-action inline-flex min-h-[34px] items-center gap-2 rounded-[9px] px-3.5 text-[13px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"
           >
             Convert to…
             <ChevronDown size={13} strokeWidth={2.2} aria-hidden />
@@ -256,7 +256,7 @@ export function WorkspaceToolbar({
 }
 
 const ghostBtn =
-  "inline-flex min-h-10 items-center gap-[7px] rounded-[9px] px-3 text-[13px] font-semibold text-text-tertiary transition-colors enabled:hover:bg-white/6 enabled:hover:text-text disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex min-h-[34px] items-center gap-[7px] rounded-[9px] px-3 text-[13px] font-semibold text-text-tertiary transition-colors enabled:hover:bg-white/6 enabled:hover:text-text disabled:cursor-not-allowed disabled:opacity-40";
 
 /** Live schema outcome on the Schema button (nothing until a schema is entered). */
 function SchemaBadge({ result }: { result: SchemaCheckResult | null | undefined }) {

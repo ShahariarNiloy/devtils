@@ -689,7 +689,7 @@ export function PdfToImage({ tool }: { tool: Tool }) {
           <div
             className={cn(
               "box-border min-w-0 overflow-auto p-[18px] [background:radial-gradient(70%_60%_at_50%_0%,rgba(208,128,112,.06),transparent_70%)]",
-              full ? "h-full" : "lg:h-[760px]",
+              full ? "h-full" : "lg:h-[max(var(--ws-min,440px),calc(100dvh-var(--chrome-top,165px)-108px))]",
             )}
           >
             {s.error && (
@@ -741,7 +741,7 @@ export function PdfToImage({ tool }: { tool: Tool }) {
           <div
             className={cn(
               "flex min-w-0 flex-col border-t border-border-subtle lg:border-t-0 lg:border-l",
-              full ? "min-h-0" : "lg:h-[760px]",
+              full ? "min-h-0" : "lg:h-[max(var(--ws-min,440px),calc(100dvh-var(--chrome-top,165px)-108px))]",
             )}
           >
             {/* Settings scroll; the action stays put at the bottom. */}

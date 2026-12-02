@@ -49,7 +49,7 @@ const TARGET_NOTE: Record<TargetId, string> = {
 const ACCEPTS_ALL = ["JPG", "PNG", "WebP", "AVIF", "GIF", "HEIC"];
 
 /** Workspace height: one screen, like the other file tools. */
-const BODY_H = "lg:h-[max(var(--ws-min,520px),calc(100dvh-var(--chrome-top,165px)-96px))]";
+const BODY_H = "lg:h-[max(var(--ws-min,520px),calc(100dvh-var(--chrome-top,165px)-55px))]";
 
 /**
  * Image converter — the hub (`image-converter`) and every format-pair page

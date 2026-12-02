@@ -211,7 +211,7 @@ export function SignPdf({ tool }: { tool: Tool }) {
           )}
 
           {/* document */}
-          <div ref={viewRef} className="min-w-0 overflow-auto bg-[#0b0b0a] p-3 max-lg:max-h-[620px] sm:p-5 lg:h-[900px]" {...dropProps}>
+          <div ref={viewRef} className="min-w-0 overflow-auto bg-[#0b0b0a] p-3 max-lg:max-h-[620px] sm:p-5 lg:h-[max(var(--ws-min,440px),calc(100dvh-var(--chrome-top,165px)-104px))]" {...dropProps}>
             {s.error && (
               <div role="alert" className="mx-auto mb-4 max-w-[600px] rounded-[9px] border border-[rgba(224,121,95,.3)] bg-[rgba(224,121,95,.1)] px-3 py-[9px] text-[13px] text-[#f0a892]">
                 {s.error}

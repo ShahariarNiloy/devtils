@@ -68,7 +68,8 @@ export function TextCase({ tool }: { tool: Tool }) {
   return (
     <ToolShell tool={tool} relatedSlugs={seoData.relatedSlugs}>
       <div className="overflow-hidden rounded-[14px] bg-canvas shadow-window-tool sm:rounded-[18px]">
-        <div className="flex min-h-[460px] flex-wrap">
+        {/* One screen tall on desktop; the case list scrolls inside it. */}
+        <div className="flex min-h-[460px] flex-wrap lg:h-[max(var(--ws-min,440px),calc(100dvh-var(--chrome-top,165px)-50px))]">
           {/* Input */}
           <div className="flex min-w-0 flex-[1_1_320px] flex-col border-border-subtle max-sm:border-b sm:border-r">
             <div className="flex min-h-[46px] items-center gap-2 border-b border-border-subtle pr-2 pl-4">
@@ -121,7 +122,7 @@ export function TextCase({ tool }: { tool: Tool }) {
           </div>
 
           {/* Results */}
-          <div className="grid min-w-0 flex-[1.6_1_380px] grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] content-start gap-2 p-3">
+          <div className="grid min-w-0 flex-[1.6_1_380px] grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] content-start gap-2 p-3 lg:h-full lg:overflow-auto">
             {conversions.map((c) => {
               const empty = !c.output.trim();
               const copied = copiedId === c.id;

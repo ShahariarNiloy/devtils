@@ -318,7 +318,7 @@ export function CurlConverter({ tool }: { tool: Tool }) {
           {/* left: input + what it does, or the form */}
           <div className="flex min-w-0 flex-col border-border-subtle lg:border-r">
             {build ? (
-              <div className="flex flex-col gap-4 p-3.5 lg:h-[690px] lg:overflow-auto">
+              <div className="flex flex-col gap-4 p-3.5 lg:h-[max(var(--ws-min,440px),calc(100dvh-var(--chrome-top,165px)-168px))] lg:overflow-auto">
                 <BuildFormView
                   F={F}
                   set={patchF}
@@ -371,7 +371,7 @@ export function CurlConverter({ tool }: { tool: Tool }) {
                   />
                 </div>
                 <div
-                  className="flex flex-col gap-3.5 p-3.5 lg:h-[452px] lg:overflow-auto"
+                  className="flex flex-col gap-3.5 p-3.5 lg:h-[max(240px,calc(100dvh-var(--chrome-top,165px)-401px))] lg:overflow-auto"
                   aria-live="polite"
                 >
                   {parsed && !parsed.ok && !parsed.empty && (
@@ -487,10 +487,10 @@ export function CurlConverter({ tool }: { tool: Tool }) {
               <CodeView
                 code={code}
                 lang={curLang}
-                className="h-[440px] grow lg:h-[560px]"
+                className="h-[440px] grow lg:h-0 lg:min-h-[240px]"
               />
             ) : (
-              <div className="flex h-[440px] grow items-center justify-center bg-[#0d0d0c] px-6 text-center text-sm text-text-faint lg:h-[560px]">
+              <div className="flex h-[440px] grow items-center justify-center bg-[#0d0d0c] px-6 text-center text-sm text-text-faint lg:h-0 lg:min-h-[240px]">
                 {build
                   ? "Fix the form to see the command."
                   : "The code appears here."}
