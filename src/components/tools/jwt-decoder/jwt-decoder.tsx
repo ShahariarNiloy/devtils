@@ -59,15 +59,19 @@ export function JwtDecoder({ tool }: { tool: Tool }) {
   );
 }
 
+/**
+ * Left: the token input, using the column's full height. Right: decoded
+ * parts, signature, then the verdict + checks at the bottom. On lg the
+ * workspace is fit to the window and the right column scrolls on its own.
+ */
 function DecodeView({ state }: { state: JwtDecoderState }) {
   const { jwt, parseError } = state;
   return (
-    <div className="grid items-stretch lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
-      <div className="flex min-w-0 flex-col gap-3.5 p-4 lg:border-r lg:border-white/6">
+    <div className="grid items-stretch lg:h-[max(var(--ws-min,560px),calc(100dvh-var(--chrome-top,165px)-96px))] lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+      <div className="flex min-w-0 flex-col p-4 lg:min-h-0 lg:border-r lg:border-white/6">
         <TokenInput value={state.token} onChange={state.setToken} onClear={state.clear} />
-        {jwt && <ChecksPanel state={state} />}
       </div>
-      <div className="flex min-w-0 flex-col gap-3.5 p-4">
+      <div className="flex min-w-0 flex-col gap-3.5 p-4 lg:min-h-0 lg:overflow-y-auto [&>*]:shrink-0">
         {jwt ? (
           <>
             <PartTabs value={state.mobilePart} onChange={state.setMobilePart} />
@@ -87,6 +91,7 @@ function DecodeView({ state }: { state: JwtDecoderState }) {
                 </div>
               </details>
             )}
+            <ChecksPanel state={state} />
           </>
         ) : (
           <EmptyState error={parseError && parseError.segment !== "empty" ? parseError.message : null} />
