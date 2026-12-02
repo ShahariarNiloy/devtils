@@ -1,7 +1,7 @@
 "use client";
 
 import { Copy, Trash2, Upload } from "lucide-react";
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, type ReactNode } from "react";
 import { toast } from "sonner";
 import { flushPendingEdits, LazyCodeEditor } from "@/components/primitives/code-editor";
 import { SideAction } from "@/components/tools/diff-checker/parts/chrome";
@@ -114,35 +114,41 @@ function Editor({ side, value, onChange, status, jumpTo, onJumped, mobile }: Pan
       padding={mobile ? "12px" : "12px 14px"}
       ariaLabel={`${LABEL[side]} JSON`}
       placeholder={`Paste or drop the ${LABEL[side].toLowerCase()} JSON…`}
-      className={cn("bg-[#0d0d0c]", mobile ? "h-[260px] text-xs" : "h-[230px] text-[12.5px]")}
+      // Inputs get the whole workspace (results are a separate step).
+      className={cn("bg-[#0d0d0c] text-base", mobile ? "h-[60dvh]" : "h-[max(var(--ws-min,520px),calc(100dvh-var(--chrome-top,165px)-120px))]")}
     />
   );
 }
 
-/** Desktop / tablet: Original and Changed side by side. */
+/** Desktop / tablet: Original and Changed side by side, `middle` between them. */
 export function InputPanes({
   a,
   b,
+  middle,
 }: {
   a: PaneProps;
   b: PaneProps;
+  middle?: ReactNode;
 }) {
+  const pane = (p: PaneProps) => {
+    const st = statusText(p.status);
+    return (
+      <div key={p.side} className="flex min-w-0 flex-col">
+        <div className="flex min-h-10 items-center gap-2 border-b border-white/5 pr-1.5 pl-3.5">
+          <span aria-hidden className={cn("size-[7px] shrink-0 rounded-[2px]", DOT[p.side])} />
+          <span className="shrink-0 text-[13px] font-bold">{LABEL[p.side]}</span>
+          <span className={cn("min-w-0 truncate text-xs", st.cls)}>{st.text}</span>
+          <SideActions side={p.side} value={p.value} onChange={p.onChange} read={p.read} />
+        </div>
+        <Editor {...p} />
+      </div>
+    );
+  };
   return (
-    <div className="grid grid-cols-2 border-b border-border-subtle">
-      {[a, b].map((p) => {
-        const st = statusText(p.status);
-        return (
-          <div key={p.side} className={cn("flex min-w-0 flex-col", p.side === "a" && "border-r border-border-subtle")}>
-            <div className="flex min-h-10 items-center gap-2 border-b border-white/5 pr-1.5 pl-3.5">
-              <span aria-hidden className={cn("size-[7px] shrink-0 rounded-[2px]", DOT[p.side])} />
-              <span className="shrink-0 text-[13px] font-bold">{LABEL[p.side]}</span>
-              <span className={cn("min-w-0 truncate text-xs", st.cls)}>{st.text}</span>
-              <SideActions side={p.side} value={p.value} onChange={p.onChange} read={p.read} />
-            </div>
-            <Editor {...p} />
-          </div>
-        );
-      })}
+    <div className={cn("grid border-b border-border-subtle", middle ? "grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" : "grid-cols-2 [&>*:first-child]:border-r [&>*:first-child]:border-border-subtle")}>
+      {pane(a)}
+      {middle}
+      {pane(b)}
     </div>
   );
 }

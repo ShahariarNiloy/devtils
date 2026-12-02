@@ -77,12 +77,12 @@ export function PatchPanel({
       {patch && (
         <VirtualList
           count={lines.length}
-          estimate={21.25}
+          estimate={27.2}
           scrollEl={scrollEl}
-          className="py-2.5 font-mono text-[12px] leading-[1.7] sm:text-[12.5px]"
+          className="py-2.5 font-mono text-base leading-[1.7]"
           render={(i) => (
             <div className="flex min-w-0">
-              <span className="flex-[0_0_40px] pr-2.5 text-right text-[#4f4e48] select-none">{i + 1}</span>
+              <span className="flex-[0_0_48px] pr-2.5 text-right text-[#4f4e48] select-none">{i + 1}</span>
               <span className="min-w-0 flex-auto whitespace-pre-wrap [overflow-wrap:anywhere]">
                 {tokenizePatchLine(lines[i]).map((t, k) => (
                   // Tokens of a static line never reorder.
