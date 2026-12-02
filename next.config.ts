@@ -120,6 +120,9 @@ const nextConfig: NextConfig = {
       // but mandatory for the spec) and tells crawlers the new URL is
       // canonical so the link equity transfers.
       { source: "/tools/code-beautifier", destination: "/tools/code-formatter", permanent: true },
+      // The image converter's "coming soon" page was `image-format-converter`;
+      // it launched as `image-converter` (the term people search).
+      { source: "/tools/image-format-converter", destination: "/tools/image-converter", permanent: true },
       // PDF placeholders renamed when the tools were built, to the names
       // people search for.
       { source: "/tools/pdf-merger", destination: "/tools/merge-pdf", permanent: true },

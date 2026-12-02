@@ -67,6 +67,32 @@ export const META_DESCRIPTIONS: Record<string, string> = {
     "Convert JPG, PNG, WebP and iPhone HEIC images to one PDF in your browser. Reorder, rotate, A4 or Letter, no watermark, no upload. Free.",
   "pdf-to-image":
     "Convert PDF pages to PNG, JPG or WebP at 72, 150 or 300 DPI, with transparent backgrounds and ZIP download. Runs in your browser, no upload.",
+  "image-converter":
+    "Convert images between JPG, PNG, WebP and AVIF, and turn iPhone HEIC photos into JPG or PNG. Batch convert with real file sizes, in your browser. No upload.",
+  "png-to-jpg":
+    "Convert PNG to JPG (JPEG) in your browser to shrink photos and pass “JPG only” upload limits. Transparent areas become white. Batch, ZIP download, no upload.",
+  "png-to-webp":
+    "Convert PNG to WebP and keep transparent backgrounds while cutting file size for faster pages. Batch convert with real before/after sizes. Free, no upload.",
+  "png-to-avif":
+    "Convert PNG to AVIF for the smallest web images that keep transparency. Three quality levels, batch conversion and ZIP download. Runs in your browser, free.",
+  "jpg-to-png":
+    "Convert JPG (JPEG) to PNG for a lossless copy to edit, or for PNG-only uploads. Photos come out upright, real sizes are shown. Free, runs in your browser.",
+  "jpg-to-webp":
+    "Convert JPG (JPEG) photos to WebP for lighter, faster web pages. GPS and camera data are left out. Batch convert, download as ZIP. Free, nothing uploaded.",
+  "jpg-to-avif":
+    "Convert JPG (JPEG) photos to AVIF, the smallest photo format browsers support. Choose Best, High or Smaller quality and batch convert. Free, no upload.",
+  "webp-to-png":
+    "Convert WebP to PNG so images saved from websites open in any editor. Transparency is kept; animated WebP gives its first frame. Free, runs in your browser.",
+  "webp-to-jpg":
+    "Convert WebP to JPG (JPEG) for upload forms, older CMSs and email that reject WebP. Batch convert with real before/after sizes. Free, no upload, no sign-up.",
+  "avif-to-png":
+    "Convert AVIF to PNG to open and edit AVIF images in any app. Keeps transparency and colour profiles, batch converts, downloads as ZIP. Free, in your browser.",
+  "avif-to-jpg":
+    "Convert AVIF to JPG (JPEG) for email, upload forms and older software. Colours stay true, transparency becomes white. Batch convert, free, nothing uploaded.",
+  "heic-to-jpg":
+    "Convert iPhone HEIC photos to JPG (JPEG) for Windows, email and upload forms. Photos stay upright, GPS is removed, nothing is uploaded. Free batch converter.",
+  "heic-to-png":
+    "Convert iPhone HEIC photos to lossless PNG for editing and design work. Photos stay upright with accurate colour; GPS is left out. Free, runs in your browser.",
   "meta-preview":
     "See how your page title and meta description will look in search results, with pixel-width checks for truncation. Free, runs in your browser.",
 };

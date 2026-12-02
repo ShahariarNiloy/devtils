@@ -12,6 +12,7 @@ import {
   type ToolCategory,
 } from "@/lib/tools-registry";
 import { LIVE_SLUGS } from "@/lib/tools/live";
+import { conversionLabel, IMAGE_CONVERSIONS } from "@/lib/tools/image-conversions";
 import {
   CATEGORY_GLYPH,
   CATEGORY_TINT,
@@ -197,10 +198,14 @@ const COPY: Partial<Record<ToolCategory, CategoryCopy>> = {
   },
   Image: {
     title: "Image tools",
-    eyebrow: "compress and preview",
-    lede: "Compress images to a size budget and make the blurred previews that show while they load. Your browser does the work, so the sizes are real.",
+    eyebrow: "convert, compress, preview",
+    lede: "Convert between JPG, PNG, WebP, AVIF and iPhone HEIC, compress images to a size budget, and make the blurred previews that show while they load. Your browser does the work, so nothing is uploaded and the sizes are real.",
     guideTitle: "Which tool do I need?",
     guide: [
+      {
+        t: "A site or app won't take the file",
+        d: "Image converter: turn WebP, AVIF or iPhone HEIC into JPG or PNG that opens anywhere.",
+      },
       {
         t: "Pages loading slowly",
         d: "Image compressor: choose Auto and a max width, or set a size budget per image.",
@@ -211,7 +216,7 @@ const COPY: Partial<Record<ToolCategory, CategoryCopy>> = {
       },
       {
         t: "A whole folder of images",
-        d: "Both tools take many files at once and give you one download.",
+        d: "Every tool here takes many files at once and gives you one download.",
       },
     ],
   },
@@ -290,6 +295,8 @@ export interface CategoryView {
   lede: string;
   stats: string[];
   tools: CategoryToolCard[];
+  /** Format-pair pages listed as "Convert" chips under the tool cards (Image). */
+  converts: { slug: string; label: string }[];
   guideTitle: string;
   guide: { t: string; d: string }[];
   others: OtherCategory[];
@@ -345,6 +352,7 @@ export function buildCategoryView(cat: ToolCategory): CategoryView {
       "Runs locally",
     ],
     tools,
+    converts: cat === "Image" ? IMAGE_CONVERSIONS.map((c) => ({ slug: c.slug, label: conversionLabel(c) })) : [],
     guideTitle: copy?.guideTitle ?? "Where to start",
     guide:
       copy?.guide ??

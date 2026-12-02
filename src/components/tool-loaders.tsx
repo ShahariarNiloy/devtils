@@ -19,6 +19,8 @@ type ToolComponent = ComponentType<{ tool: Tool }>;
  */
 // The seven cURL pages share one component (and one chunk).
 const curl = dynamic(() => import("@/components/tools/curl-converter").then((m) => m.CurlConverter));
+// The image converter hub and its format-pair pages share one component.
+const imageConverter = dynamic(() => import("@/components/tools/image-converter").then((m) => m.ImageConverter));
 const cssUnit = dynamic(() => import("@/components/tools/css-unit-converter").then((m) => m.CssUnitConverter));
 
 const LOADERS: Record<LiveSlug, ToolComponent> = {
@@ -66,6 +68,19 @@ const LOADERS: Record<LiveSlug, ToolComponent> = {
   "curl-to-python": curl,
   "curl-to-go": curl,
   "curl-to-php": curl,
+  "image-converter": imageConverter,
+  "png-to-jpg": imageConverter,
+  "png-to-webp": imageConverter,
+  "png-to-avif": imageConverter,
+  "jpg-to-png": imageConverter,
+  "jpg-to-webp": imageConverter,
+  "jpg-to-avif": imageConverter,
+  "webp-to-png": imageConverter,
+  "webp-to-jpg": imageConverter,
+  "avif-to-png": imageConverter,
+  "avif-to-jpg": imageConverter,
+  "heic-to-jpg": imageConverter,
+  "heic-to-png": imageConverter,
   "url-encoder": dynamic(() => import("@/components/tools/url-encoder").then((m) => m.UrlEncoder)),
   "html-entity": dynamic(() => import("@/components/tools/html-entity").then((m) => m.HtmlEntity)),
   "hreflang-generator": dynamic(() => import("@/components/tools/hreflang-generator").then((m) => m.HreflangGenerator)),
