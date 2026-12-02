@@ -16,7 +16,7 @@ interface Props {
   /** Header title layout — see ToolShellHeader. */
   titleStyle?: "stacked" | "inline";
   /**
-   * Use the window's full width (up to 1760px). Default for every tool —
+   * Use the window's full width. Default for every tool —
    * tools are workspaces; pass `wide={false}` for a narrow, form-like tool.
    */
   wide?: boolean;
@@ -91,8 +91,11 @@ export function ToolShell({ tool, actions, children, titleStyle, wide = true, re
         ref={rootRef}
         data-full-window={fullWindow || undefined}
         className={cn(
-          "mx-auto w-full px-3.5 pt-5 pb-[72px] sm:px-6 sm:pt-9 sm:pb-24",
-          wide ? "max-w-[1760px]" : "max-w-[1360px]",
+          // No site nav above: the title row is the top of the page. Wide
+          // tools use the whole window; --ws-min makes every fit-to-window
+          // workspace at least one screen tall (its toolbar/status add on top).
+          "mx-auto w-full px-3 pt-4 pb-[72px] [--ws-min:calc(100dvh-120px)] sm:px-4 sm:pt-5 sm:pb-24",
+          wide ? "max-w-none" : "max-w-[1360px]",
           // Full window: header + workspace fill the viewport; extras hide.
           fullWindow && "tool-full-window fixed inset-0 z-40 max-w-none overflow-auto bg-bg sm:px-4 sm:pt-4 sm:pb-4",
           classNames?.body,
