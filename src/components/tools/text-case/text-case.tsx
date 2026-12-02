@@ -116,7 +116,7 @@ export function TextCase({ tool }: { tool: Tool }) {
               onChange={(e) => setInput(e.target.value)}
               spellCheck={false}
               placeholder="Type or paste words, one item per line"
-              className="m-0 min-h-[220px] grow resize-none border-0 bg-transparent p-4 font-mono text-[12.5px] leading-[1.8] text-text outline-none placeholder:text-placeholder sm:text-[13px]"
+              className="m-0 min-h-[220px] grow resize-none border-0 bg-transparent p-4 font-mono text-base leading-[1.8] text-text outline-none placeholder:text-placeholder"
             />
           </div>
 
@@ -140,7 +140,7 @@ export function TextCase({ tool }: { tool: Tool }) {
                     </button>
                   </div>
                   <pre
-                    className={`m-0 font-mono text-[13px] leading-[1.6] break-all whitespace-pre-wrap ${empty ? "text-text-ghost" : "text-text"}`}
+                    className={`m-0 font-mono text-base leading-[1.6] break-all whitespace-pre-wrap ${empty ? "text-text-ghost" : "text-text"}`}
                   >
                     {empty ? "—" : c.output}
                   </pre>

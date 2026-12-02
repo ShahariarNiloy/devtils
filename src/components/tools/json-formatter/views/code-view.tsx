@@ -56,7 +56,7 @@ export interface CodeViewProps {
    */
   wrap?: boolean;
   /**
-   * Visual metrics. `v2` = redesign (13px / 1.75, plain 44px gutter, error
+   * Visual metrics. `v2` = redesign (16px / 1.75, plain 56px gutter, error
    * lines marked in the gutter); `default` = legacy look for tools not yet
    * moved to v2.
    */
@@ -110,7 +110,7 @@ export function CodeView({
 }: CodeViewProps) {
   const v2 = variant === "v2";
   const metrics = v2
-    ? "font-mono text-[12px] leading-[1.75] sm:text-[13px]"
+    ? "font-mono text-base leading-[1.75]"
     : "font-mono text-base leading-code tracking-tight";
   const pad = v2 ? "py-3.5 pl-0 pr-4" : "px-3 py-3";
   const gutterRef = useRef<HTMLDivElement>(null);
@@ -414,7 +414,7 @@ export function CodeView({
           aria-hidden
           className={
             v2
-              ? `no-scrollbar w-8 shrink-0 select-none overflow-hidden whitespace-pre py-3.5 pr-3 text-right text-text-ghost sm:w-11 ${metrics}`
+              ? `no-scrollbar w-10 shrink-0 select-none overflow-hidden whitespace-pre py-3.5 pr-3 text-right text-text-ghost sm:w-14 ${metrics}`
               : "no-scrollbar select-none overflow-hidden whitespace-pre bg-surface-soft/20 border-r border-border-subtle py-3 px-2 text-right font-mono text-base leading-code tracking-tight text-text-faint min-w-line-num shrink-0"
           }
         >

@@ -134,9 +134,9 @@ function ClaimRow({
   const meaning = CLAIM_MEANINGS[name] ?? "Custom claim";
   return (
     <div className="grid grid-cols-[84px_minmax(0,1fr)] gap-x-3 gap-y-0.5 border-b border-white/4 px-3.5 py-[9px] md:grid-cols-[110px_minmax(0,1fr)_160px]">
-      <dt className="font-mono text-[12.5px] break-all text-syntax-key">{name}</dt>
+      <dt className="font-mono text-base break-all text-syntax-key">{name}</dt>
       <dd className="m-0 flex min-w-0 flex-col">
-        <span className={cn("font-mono text-[12.5px] [overflow-wrap:anywhere]", JSON_TONE[valueTone(value)])}>{shown}</span>
+        <span className={cn("font-mono text-base [overflow-wrap:anywhere]", JSON_TONE[valueTone(value)])}>{shown}</span>
         {time !== null && (
           <span className="text-xs text-text-tertiary">
             {formatUtc(time)} · {formatRelative(time, now)}

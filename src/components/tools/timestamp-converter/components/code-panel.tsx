@@ -101,7 +101,7 @@ export function CodePanel({
           )}
         </button>
       </div>
-      <pre className="m-0 overflow-x-auto px-4 py-3 font-mono text-[13px] leading-relaxed text-text">
+      <pre className="m-0 overflow-x-auto px-4 py-3 font-mono text-base leading-relaxed text-text">
         <code>
           {tokens.map((t) => (
             <span key={t.key} className={TOKEN_CLASS[t.type]}>

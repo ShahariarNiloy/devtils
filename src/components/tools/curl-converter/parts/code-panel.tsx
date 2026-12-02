@@ -34,14 +34,14 @@ export const CodeView = memo(function CodeView({
       aria-label="Generated code"
       tabIndex={0}
       className={cn(
-        "overflow-auto bg-[#0d0d0c] py-3 font-mono text-[12.5px] leading-[1.7] [font-variant-ligatures:none] [tab-size:4]",
+        "overflow-auto bg-[#0d0d0c] py-3 font-mono text-base leading-[1.7] [font-variant-ligatures:none] [tab-size:4]",
         className,
       )}
     >
       <div className="flex min-w-max">
         <pre
           aria-hidden="true"
-          className="m-0 w-[42px] shrink-0 pr-3.5 text-right text-[#4d4c47] select-none"
+          className="m-0 w-12 shrink-0 pr-3.5 text-right text-[#4d4c47] select-none"
         >
           {gutter}
         </pre>

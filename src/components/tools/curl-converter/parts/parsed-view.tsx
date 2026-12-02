@@ -184,7 +184,7 @@ export const ParsedView = memo(function ParsedView({
       {b.kind !== "none" && (
         <Section title={`BODY · ${BODY_LABEL[b.kind]}`}>
           {b.kind === "json" || b.kind === "raw" ? (
-            <pre className="m-0 max-h-[320px] overflow-auto rounded-[10px] border border-white/6 bg-[#0d0d0c] px-3 py-2.5 font-mono text-xs leading-[1.6] break-all whitespace-pre-wrap text-syntax-plain">
+            <pre className="m-0 max-h-[320px] overflow-auto rounded-[10px] border border-white/6 bg-[#0d0d0c] px-3 py-2.5 font-mono text-base leading-[1.6] break-all whitespace-pre-wrap text-syntax-plain">
               {b.kind === "json" ? literal(b.value, JSON_STYLE) : b.raw}
             </pre>
           ) : (

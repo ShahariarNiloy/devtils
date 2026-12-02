@@ -19,7 +19,7 @@ export const ReplacePanel = memo(function ReplacePanel({ replaced }: { replaced:
           <ClipboardCopy size={15} /> Copy
         </button>
       </div>
-      <pre className="flex-1 px-4 py-3 font-mono text-sm leading-[1.65] text-text whitespace-pre-wrap break-words overflow-auto">
+      <pre className="flex-1 px-4 py-3 font-mono text-base leading-[1.65] text-text whitespace-pre-wrap break-words overflow-auto">
         {replaced || <span className="text-text-faint italic">Output appears here…</span>}
       </pre>
     </>

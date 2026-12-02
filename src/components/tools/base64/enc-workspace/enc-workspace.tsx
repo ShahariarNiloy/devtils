@@ -250,7 +250,7 @@ export function EncWorkspace(props: EncWorkspaceProps) {
             autoCorrect="off"
             autoComplete="off"
             placeholder={placeholder}
-            className="m-0 min-h-[220px] w-full grow resize-none border-0 bg-transparent p-4 font-mono text-[12.5px] leading-[1.8] break-all text-text outline-none placeholder:text-text-ghost sm:text-[13px]"
+            className="m-0 min-h-[220px] w-full grow resize-none border-0 bg-transparent p-4 font-mono text-base leading-[1.8] break-all text-text outline-none placeholder:text-text-ghost"
           />
           {dragging && (
             <div className="pointer-events-none absolute inset-2 top-[54px] flex items-center justify-center rounded-xl border border-dashed border-border-strong font-mono text-xs text-text-tertiary">
@@ -289,7 +289,7 @@ export function EncWorkspace(props: EncWorkspaceProps) {
             {outputBody ?? (
               <pre
                 className={cn(
-                  "m-0 min-h-full p-4 font-mono text-[12.5px] leading-[1.8] break-all whitespace-pre-wrap sm:text-[13px]",
+                  "m-0 min-h-full p-4 font-mono text-base leading-[1.8] break-all whitespace-pre-wrap",
                   OUT_TONE[outTone],
                 )}
               >

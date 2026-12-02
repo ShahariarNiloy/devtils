@@ -367,7 +367,7 @@ export function CurlConverter({ tool }: { tool: Tool }) {
                     autoCapitalize="off"
                     autoComplete="off"
                     placeholder="curl https://api.example.com/users -H 'Authorization: Bearer …'"
-                    className="block h-[170px] w-full resize-none border-0 bg-transparent px-3.5 pt-2 pb-3.5 font-mono text-[12.5px] leading-[1.65] break-all whitespace-pre-wrap text-[#f0ece2] outline-none placeholder:text-placeholder sm:h-[196px]"
+                    className="block h-[170px] w-full resize-none border-0 bg-transparent px-3.5 pt-2 pb-3.5 font-mono text-base leading-[1.65] break-all whitespace-pre-wrap text-[#f0ece2] outline-none placeholder:text-placeholder sm:h-[196px]"
                   />
                 </div>
                 <div

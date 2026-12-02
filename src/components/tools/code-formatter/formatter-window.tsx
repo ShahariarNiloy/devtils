@@ -415,10 +415,10 @@ export function OutputLines({ text, lang, placeholder = "Output will appear here
   }
   return (
     <div className={scroll}>
-      <div className="py-3.5 font-mono text-[12.5px] leading-[1.75] text-syntax-plain sm:text-[13px]">
+      <div className="py-3.5 font-mono text-base leading-[1.75] text-syntax-plain">
         {lines.map((l, i) => (
           <div key={i} className="flex">
-            <span aria-hidden className="w-[30px] shrink-0 select-none pr-3 text-right text-text-ghost sm:w-10">
+            <span aria-hidden className="w-10 shrink-0 select-none pr-3 text-right text-text-ghost sm:w-12">
               {i + 1}
             </span>
             <span

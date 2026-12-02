@@ -99,7 +99,7 @@ export function UrlParser({ tool }: { tool: Tool }) {
             </button>
           </div>
           {input.trim() && (
-            <div className="mt-2.5 font-mono text-[13px] leading-[1.8] break-all">
+            <div className="mt-2.5 font-mono text-base leading-[1.8] break-all">
               {result.ok ? (
                 result.segments.map((s, i) => (
                   <span key={i} className={KIND_TEXT[s.kind]}>

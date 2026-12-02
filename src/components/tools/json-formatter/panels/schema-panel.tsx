@@ -54,7 +54,7 @@ export function SchemaPanel({ value, isValid, schemaText, onSchemaTextChange, re
             lineNumbers={false}
             lineHeight={1.65}
             padding="8px 12px"
-            className="h-full text-[12.5px]"
+            className="h-full text-base"
           />
         </div>
       </div>
