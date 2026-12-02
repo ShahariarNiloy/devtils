@@ -404,7 +404,7 @@ h3,
     border: 1px solid rgb(var(--tint-line, var(--tint)) / var(--feat-border-a));
     background:
       radial-gradient(
-        120% 120% at 0% 0%,
+        120% 120% at var(--feat-at, 0% 0%),
         rgb(var(--tint) / var(--feat-bg-a)),
         rgb(var(--feat-deep) / 0.6) 60%
       ),

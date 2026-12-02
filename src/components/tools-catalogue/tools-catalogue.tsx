@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useDeferredValue, useState } from "react";
+import { type CSSProperties, useDeferredValue, useState } from "react";
 import { cn } from "@/lib/cn";
 import { Keycap } from "@/components/layout/brand/brand-mark";
 import type { Tint } from "@/components/home/landing-data";
@@ -55,9 +55,9 @@ export function CatalogueView({ json, sections, featured, roadmap, total, live, 
   const match = (r: CatalogueRow) => (task === "all" || r.task === task) && (!q || r.haystack.includes(q));
   const jsonRows = json.rows.filter(match);
   const shownSections = sections
-    .map((s) => ({ ...s, rows: s.rows.filter(match) }))
-    .filter((s) => s.rows.length > 0);
-  const shown = jsonRows.length + shownSections.reduce((n, s) => n + s.rows.length, 0);
+    .map((s) => ({ ...s, rows: s.rows.filter(match), converts: s.converts?.filter(match) }))
+    .filter((s) => s.rows.length > 0 || (s.converts?.length ?? 0) > 0);
+  const shown = jsonRows.length + shownSections.reduce((n, s) => n + s.rows.length + (s.converts?.length ?? 0), 0);
 
   const jsonPlain = jsonRows.filter((r) => !r.conv);
   const jsonOut = jsonRows.filter((r) => r.conv?.dir === "out");
@@ -125,14 +125,16 @@ export function CatalogueView({ json, sections, featured, roadmap, total, live, 
       {!q && task === "all" && (
         <section aria-label="Most used" className="mt-14">
           <h2 className="m-0 mb-3 font-sans text-[13px] font-semibold tracking-normal text-text-faint">Most used</h2>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-3">
+          {/* Fixed columns: eight cards read as two even rows of four. */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {featured.map((f) => (
               <Link
                 key={f.slug}
                 href={`/tools/${f.slug}`}
-                className={cn("surface-feat flex items-center gap-3.5 rounded-[14px] p-4 text-text transition-transform duration-[180ms] hover:-translate-y-[3px] hover:text-text", `tint-${f.tint}`)}
+                style={featStyle(f)}
+                className="surface-feat flex items-center gap-3.5 rounded-[14px] p-4 text-text transition-transform duration-[180ms] hover:-translate-y-[3px] hover:text-text"
               >
-                <span aria-hidden="true" className={cn("surface-key flex size-10 shrink-0 items-center justify-center rounded-[10px] font-mono text-xs font-medium", TEXT[f.tint])}>
+                <span aria-hidden="true" className="surface-key flex size-10 shrink-0 items-center justify-center rounded-[10px] font-mono text-xs font-medium text-[rgb(var(--tint))]">
                   <KeyIcon icon={toolIcon(f.slug)} box={38} />
                 </span>
                 <span className="flex min-w-0 flex-col">
@@ -209,6 +211,20 @@ export function CatalogueView({ json, sections, featured, roadmap, total, live, 
                 {s.rows.map((r) => (
                   <ToolRow key={r.slug} row={r} tint={s.tint} />
                 ))}
+                {s.converts && s.converts.length > 0 && (
+                  <div className={cn("flex flex-wrap items-center gap-1.5 px-2.5 pb-1.5", s.rows.length > 0 && "mt-2 border-t border-border-subtle pt-3")}>
+                    <span className="mr-1 text-[13px] text-text-faint">Convert</span>
+                    {s.converts.map((r) => (
+                      <Link
+                        key={r.slug}
+                        href={`/tools/${r.slug}`}
+                        className="surface-key inline-flex min-h-[30px] items-center rounded-[8px] px-2.5 font-mono text-[12px] font-medium text-text-key transition-colors hover:border-cat-teal/60 hover:text-text max-sm:min-h-10"
+                      >
+                        {r.conv?.short}
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </section>
             ))}
           </div>
@@ -240,6 +256,24 @@ export function CatalogueView({ json, sections, featured, roadmap, total, live, 
       )}
     </main>
   );
+}
+
+/** A "Most used" card's own gradient: its hue on the shared .surface-feat recipe. */
+function featStyle(f: FeaturedCard): CSSProperties & Record<`--${string}`, string> {
+  // The glow fades into a near-black of the same hue (as the category tints
+  // do), so each card keeps its colour instead of greying out.
+  const deep = f.hue
+    .split(" ")
+    .map((c) => Math.round(Number(c) * 0.1))
+    .join(" ");
+  return {
+    "--tint": f.hue,
+    "--feat-at": f.at,
+    "--feat-deep": deep,
+    "--feat-base": `rgb(${deep})`,
+    "--feat-bg-a": "0.3",
+    "--feat-border-a": "0.3",
+  };
 }
 
 function PanelHead({ id, tint, name, count, className, longLink }: { id: string; tint: Tint; name: ToolCategory; count: number; className?: string; longLink?: boolean }) {
