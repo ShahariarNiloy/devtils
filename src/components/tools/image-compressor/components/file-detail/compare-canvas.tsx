@@ -259,9 +259,17 @@ export function CompareCanvas({
         aria-valuenow={Math.round(position)}
         tabIndex={0}
         onPointerDown={onDividerPointerDown}
+        aria-valuetext={`${Math.round(position)}% original`}
         onKeyDown={(e) => {
-          if (e.key === "ArrowLeft") onPositionChange(Math.max(0, position - 2));
-          if (e.key === "ArrowRight") onPositionChange(Math.min(100, position + 2));
+          // Arrow keys nudge; Page Up/Down jump; Home/End show all original / all compressed.
+          const step: Partial<Record<string, number>> = { ArrowLeft: -2, ArrowRight: 2, PageDown: -10, PageUp: 10 };
+          let next: number | null = null;
+          if (e.key in step) next = position + (step[e.key] ?? 0);
+          else if (e.key === "Home") next = 0;
+          else if (e.key === "End") next = 100;
+          if (next === null) return;
+          e.preventDefault();
+          onPositionChange(Math.min(100, Math.max(0, next)));
         }}
         className="group/divider absolute top-0 bottom-0 w-4 -translate-x-1/2 cursor-ew-resize outline-none!"
         style={{ left: `${position}%` }}
