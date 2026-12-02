@@ -68,6 +68,19 @@ const LIVE = [
   "curl-to-python",
   "curl-to-go",
   "curl-to-php",
+  "image-converter",
+  "png-to-jpg",
+  "png-to-webp",
+  "png-to-avif",
+  "jpg-to-png",
+  "jpg-to-webp",
+  "jpg-to-avif",
+  "webp-to-png",
+  "webp-to-jpg",
+  "avif-to-png",
+  "avif-to-jpg",
+  "heic-to-jpg",
+  "heic-to-png",
 ] as const;
 
 export type LiveSlug = (typeof LIVE)[number];

@@ -155,6 +155,21 @@ export function CategoryPage({ view }: { view: CategoryView }) {
         ))}
       </ul>
 
+      {view.converts.length > 0 && (
+        <nav aria-label="Conversions" className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="mr-1 text-[13px] font-semibold text-text-tertiary">Convert</span>
+          {view.converts.map((c) => (
+            <Link
+              key={c.slug}
+              href={`/tools/${c.slug}`}
+              className="surface-key inline-flex min-h-[34px] items-center rounded-[9px] px-3 font-mono text-[12.5px] font-medium text-text-key transition-colors hover:text-text max-sm:min-h-10"
+            >
+              {c.label}
+            </Link>
+          ))}
+        </nav>
+      )}
+
       <section className="mt-14 grid grid-cols-[repeat(auto-fit,minmax(min(100%,380px),1fr))] items-start gap-x-12 gap-y-8">
         <div className="flex flex-col gap-2.5">
           <h2 className="m-0 font-sans text-xl font-bold tracking-normal">

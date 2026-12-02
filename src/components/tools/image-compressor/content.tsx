@@ -57,5 +57,5 @@ export const seoData = {
         "Yes — pick a Max width. Wider images are scaled down to it (keeping their aspect ratio) before encoding; narrower ones keep their size, never upscaled.",
     },
   ],
-  relatedSlugs: ["image-format-converter", "image-resizer", "image-batch-resizer", "image-color-extractor"],
+  relatedSlugs: ["image-converter", "image-resizer", "image-batch-resizer", "image-color-extractor"],
 } as const;

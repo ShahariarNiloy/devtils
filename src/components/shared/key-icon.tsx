@@ -1,6 +1,7 @@
 import {
   Ampersand,
   AppWindow,
+  ArrowLeftRight,
   Atom,
   BadgeCheck,
   Binary,
@@ -61,9 +62,9 @@ import {
   Terminal,
   Triangle,
   Type,
-  type LucideIcon,
   WholeWord,
   Wrench,
+  type LucideIcon,
 } from "lucide-react";
 import type { ToolCategory } from "@/lib/tools/types";
 
@@ -124,6 +125,19 @@ const TOOL_ICONS: Record<string, LucideIcon> = {
   "compress-pdf": Shrink,
   "image-to-pdf": Images,
   "pdf-to-image": FileImage,
+  "image-converter": ArrowLeftRight,
+  "png-to-jpg": ArrowLeftRight,
+  "png-to-webp": ArrowLeftRight,
+  "png-to-avif": ArrowLeftRight,
+  "jpg-to-png": ArrowLeftRight,
+  "jpg-to-webp": ArrowLeftRight,
+  "jpg-to-avif": ArrowLeftRight,
+  "webp-to-png": ArrowLeftRight,
+  "webp-to-jpg": ArrowLeftRight,
+  "avif-to-png": ArrowLeftRight,
+  "avif-to-jpg": ArrowLeftRight,
+  "heic-to-jpg": ArrowLeftRight,
+  "heic-to-png": ArrowLeftRight,
   "curl-to-code": Terminal,
   "curl-generator": SquareTerminal,
   "curl-to-fetch": Terminal,

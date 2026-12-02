@@ -53,6 +53,7 @@ import { seoData as jsonLdGenerator } from "@/components/tools/json-ld-generator
 import { seoData as seoChecker } from "@/components/tools/seo-checker/content";
 import { seoData as blurPlaceholder } from "@/components/tools/blur-placeholder/content";
 import { CURL_SEO } from "@/components/tools/curl-converter/content";
+import { IMAGE_CONVERTER_SEO } from "@/components/tools/image-converter/content";
 import { seoData as mergePdf } from "@/components/tools/merge-pdf/content";
 import { seoData as signPdf } from "@/components/tools/sign-pdf/content";
 import { seoData as splitPdf } from "@/components/tools/split-pdf/content";
@@ -118,6 +119,8 @@ const TOOL_SEO: Record<string, ToolSeoData> = {
   "pdf-to-image": pdfToImage,
   // The seven cURL pages share one tool, each with its own copy.
   ...CURL_SEO,
+  // The image converter hub and its twelve pair pages share one tool, each with its own copy.
+  ...IMAGE_CONVERTER_SEO,
   "json-diff": jsonDiff,
   "css-unit-converter": cssUnitConverter,
   // The px/rem/em/pt alias routes share the converter, each with its own copy.
