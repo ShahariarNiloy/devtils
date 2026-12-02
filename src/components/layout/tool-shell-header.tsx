@@ -1,9 +1,11 @@
 "use client";
 
-import { BookOpen, Maximize2, Minimize2 } from "lucide-react";
+import { BookOpen, Maximize2, Minimize2, Search } from "lucide-react";
 import Link from "next/link";
 import { memo } from "react";
+import { CommandPalette, useCommandPalette } from "@/components/primitives/command-palette";
 import { Tooltip } from "@/components/primitives/tooltip";
+import { Keycap, QuadMark } from "@/components/layout/brand/brand-mark";
 import { cn } from "@/lib/cn";
 import type { Tool } from "@/lib/tools-registry";
 import { CATEGORY_TINT, TOOL_PRESENTATION, type Tint } from "@/lib/tools/presentation";
@@ -34,14 +36,17 @@ interface ToolShellHeaderProps {
 }
 
 /**
- * v2 tool header: keycap glyph · breadcrumb + title + tagline · "How to use"
- * and "Fit to window". The privacy guarantee lives in the nav-level copy and
- * each tool's status line rather than as a static pill here.
+ * v2 tool header — the top of a tool page (there is no site nav above it):
+ * home mark · keycap glyph · breadcrumb + title + tagline · ⌘K search,
+ * "How to use" and "Fit to window". It owns the command palette on tool
+ * pages, since the site nav that normally mounts it isn't rendered.
  */
 export const ToolShellHeader = memo(function ToolShellHeader({ tool, titleStyle = "stacked", onOpenGuide, fullWindow, onToggleFullWindow }: ToolShellHeaderProps) {
   const tagline = TOOL_PRESENTATION[tool.slug]?.tagline ?? tool.description;
   const tint = TINT_TEXT[CATEGORY_TINT[tool.category]];
   const inline = titleStyle === "inline";
+  const palette = useCommandPalette();
+  const mod = palette.hint.startsWith("⌘") ? "⌘" : "Ctrl";
 
   return (
     <header
@@ -52,6 +57,13 @@ export const ToolShellHeader = memo(function ToolShellHeader({ tool, titleStyle 
     >
       <Link href="/tools" className="basis-full text-[13px] text-text-tertiary hover:text-text sm:hidden">
         ← All tools
+      </Link>
+      <Link
+        href="/"
+        aria-label="utilyx — home"
+        className="hidden shrink-0 items-center self-stretch border-r border-border-subtle pr-4 text-text hover:text-text sm:flex"
+      >
+        <QuadMark size={22} />
       </Link>
       <span
         aria-hidden="true"
@@ -90,6 +102,19 @@ export const ToolShellHeader = memo(function ToolShellHeader({ tool, titleStyle 
       <div className="flex basis-full items-center gap-2 sm:basis-auto">
         <button
           type="button"
+          onClick={() => palette.setOpen(true)}
+          aria-label="Jump to tool"
+          className="inline-flex min-h-9 items-center gap-2 rounded-full border border-border px-3 text-[13px] font-medium text-text-tertiary transition-colors hover:border-border-strong hover:text-text"
+        >
+          <Search size={14} aria-hidden />
+          <span className="hidden sm:inline">Jump to tool</span>
+          <span className="hidden items-center gap-1 sm:inline-flex">
+            <Keycap className="text-[11px]">{mod}</Keycap>
+            <Keycap className="text-[11px]">K</Keycap>
+          </span>
+        </button>
+        <button
+          type="button"
           onClick={onOpenGuide}
           className="inline-flex min-h-9 items-center gap-2 rounded-full border border-border px-3 text-[13px] font-medium text-text-tertiary transition-colors hover:border-border-strong hover:text-text"
         >
@@ -108,6 +133,7 @@ export const ToolShellHeader = memo(function ToolShellHeader({ tool, titleStyle 
           </button>
         </Tooltip>
       </div>
+      <CommandPalette open={palette.open} onOpenChange={palette.setOpen} />
     </header>
   );
 });
