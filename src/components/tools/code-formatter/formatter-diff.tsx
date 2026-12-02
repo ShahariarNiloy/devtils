@@ -11,13 +11,13 @@ import { useMemo } from "react";
 export function FormatterDiff({ before, after }: { before: string; after: string }) {
   const rows = useMemo(() => buildSideRows(diffLines(before, after, { ignoreWhitespace: false })), [before, after]);
   return (
-    <div className="h-[max(var(--ws-min,440px),calc(100dvh-var(--chrome-top,165px)-176px))] grow overflow-auto font-mono text-[12.5px] leading-[1.75] text-syntax-plain">
+    <div className="h-[max(var(--ws-min,440px),calc(100dvh-var(--chrome-top,165px)-176px))] grow overflow-auto font-mono text-base leading-[1.75] text-syntax-plain">
       <table className="w-full min-w-[560px] table-fixed border-collapse">
         <caption className="sr-only">Input compared with output, line by line</caption>
         <colgroup>
-          <col className="w-10" />
+          <col className="w-12" />
           <col />
-          <col className="w-10" />
+          <col className="w-12" />
           <col />
         </colgroup>
         <tbody>

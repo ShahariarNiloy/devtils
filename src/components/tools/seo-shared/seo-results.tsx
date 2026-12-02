@@ -205,13 +205,13 @@ export function SeoCodePanel<T extends string>({ text, lang, label = "Output", t
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
-      <div className="py-2.5 font-mono text-[12.5px] leading-[1.7]" aria-label={label} role="region">
+      <div className="py-2.5 font-mono text-base leading-[1.7]" aria-label={label} role="region">
         {lines.length === 0 ? (
           <div className="px-3 text-text-faint">{emptyText ?? "Nothing to show yet."}</div>
         ) : (
           lines.map((toks, i) => (
             <div key={i} className="flex">
-              <span aria-hidden="true" className="w-[30px] shrink-0 pr-2.5 text-right text-text-ghost select-none sm:w-10">
+              <span aria-hidden="true" className="w-10 shrink-0 pr-2.5 text-right text-text-ghost select-none sm:w-12">
                 {i + 1}
               </span>
               <span className="min-w-0 pr-3 break-all whitespace-pre-wrap">

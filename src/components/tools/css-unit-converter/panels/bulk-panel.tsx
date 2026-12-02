@@ -212,7 +212,7 @@ export function BulkPanel({
             padding="16px"
             ariaLabel="CSS input"
             placeholder="Paste CSS here…"
-            className="h-[460px] min-w-0 text-[12.5px]"
+            className="h-[460px] min-w-0 text-base"
           />
           <LazyCodeEditor
             language="css"
@@ -221,7 +221,7 @@ export function BulkPanel({
             lineHeight={1.65}
             padding="16px"
             ariaLabel="Converted CSS"
-            className="h-[460px] min-w-0 border-t border-border-subtle bg-surface-2/30 text-[12.5px] md:border-l md:border-t-0"
+            className="h-[460px] min-w-0 border-t border-border-subtle bg-surface-2/30 text-base md:border-l md:border-t-0"
           />
         </div>
 

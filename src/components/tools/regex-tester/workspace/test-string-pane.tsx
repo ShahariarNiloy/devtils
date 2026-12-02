@@ -12,7 +12,7 @@ import type { RegexTesterState } from "../hooks/use-regex-tester";
 export function TestStringPane({ state }: { state: RegexTesterState }) {
   const { text, highlighted, textTooLargeToHighlight } = state;
   const metrics =
-    "m-0 p-4 font-mono text-[12.5px] leading-[1.8] whitespace-pre-wrap break-words sm:text-[13px]";
+    "m-0 p-4 font-mono text-base leading-[1.8] whitespace-pre-wrap break-words";
 
   return (
     <div className="flex min-w-0 flex-[1.3_1_0%] flex-col border-b border-border-subtle md:border-r md:border-b-0">

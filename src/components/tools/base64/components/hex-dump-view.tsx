@@ -21,16 +21,16 @@ export function HexDumpView({ bytes }: HexDumpViewProps) {
   }
 
   return (
-    <div className="min-w-max py-2 font-mono text-[12px] leading-[1.75]">
+    <div className="min-w-max py-2 font-mono text-base leading-[1.75]">
       <div className="flex gap-4 px-4 pb-1 text-[11px] tracking-wide text-text-ghost uppercase">
-        <span className="w-[72px] shrink-0">Offset</span>
-        <span className="w-[23.5rem] shrink-0">Hex</span>
+        <span className="w-[5rem] shrink-0">Offset</span>
+        <span className="w-[29rem] shrink-0">Hex</span>
         <span className="shrink-0">ASCII</span>
       </div>
       {visible.map((r) => (
         <div key={r.offset} className="flex gap-4 px-4 hover:bg-white/3">
-          <span className="w-[72px] shrink-0 text-text-ghost">{r.offset}</span>
-          <span className="w-[23.5rem] shrink-0 text-syntax-plain">{r.hex}</span>
+          <span className="w-[5rem] shrink-0 text-text-ghost">{r.offset}</span>
+          <span className="w-[29rem] shrink-0 text-syntax-plain">{r.hex}</span>
           <span className="shrink-0 whitespace-pre text-text-tertiary">{r.ascii}</span>
         </div>
       ))}

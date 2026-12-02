@@ -196,7 +196,7 @@ export function MarkdownPreview({ tool }: { tool: Tool }) {
               padding="16px"
               ariaLabel="Markdown"
               placeholder="# Start typing Markdown…"
-              className="h-[360px] text-[12.5px] sm:text-[13px] md:h-auto md:min-h-0 md:flex-1"
+              className="h-[360px] text-base md:h-auto md:min-h-0 md:flex-1"
             />
           </div>
           <div className="flex min-w-0 flex-[1_1_340px] flex-col">
@@ -208,13 +208,13 @@ export function MarkdownPreview({ tool }: { tool: Tool }) {
                 {blocks.length > 0 ? <Blocks blocks={blocks} /> : <p className="m-0 text-text-faint">Nothing to preview yet.</p>}
               </article>
             ) : (
-              <div className="py-3.5 font-mono text-[12.5px] leading-[1.75] sm:text-[13px] md:min-h-0 md:flex-1 md:overflow-y-auto">
+              <div className="py-3.5 font-mono text-base leading-[1.75] md:min-h-0 md:flex-1 md:overflow-y-auto">
                 {htmlLines.length === 0 || !html ? (
                   <p className="m-0 px-4 font-sans text-[13px] text-text-faint">No HTML yet.</p>
                 ) : (
                   htmlLines.map((tokens, i) => (
                     <div key={i} className="flex">
-                      <span aria-hidden className="w-[30px] shrink-0 pr-3 text-right text-text-ghost select-none sm:w-10">
+                      <span aria-hidden className="w-10 shrink-0 pr-3 text-right text-text-ghost select-none sm:w-12">
                         {i + 1}
                       </span>
                       <span className="min-w-0 pr-3.5 break-words whitespace-pre-wrap">

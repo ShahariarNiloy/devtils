@@ -46,7 +46,7 @@ export function DiffView({ originalInput, diffInput, onDiffInputChange }: DiffVi
             value={originalInput}
             readOnly
             spellCheck={false}
-            className="h-52 resize-none rounded-xl border border-border-subtle bg-surface-soft px-3 py-2.5 font-mono text-sm leading-code text-text-muted outline-none"
+            className="h-52 resize-none rounded-xl border border-border-subtle bg-surface-soft px-3 py-2.5 font-mono text-base leading-code text-text-muted outline-none"
           />
         </div>
 
@@ -58,7 +58,7 @@ export function DiffView({ originalInput, diffInput, onDiffInputChange }: DiffVi
             onChange={(e) => onDiffInputChange(e.target.value)}
             spellCheck={false}
             placeholder="Paste JSON to compare…"
-            className="h-52 resize-none rounded-xl border border-border-subtle bg-surface px-3 py-2.5 font-mono text-sm leading-code text-text placeholder:text-text-faint outline-none transition-[border-color] focus:border-brand"
+            className="h-52 resize-none rounded-xl border border-border-subtle bg-surface px-3 py-2.5 font-mono text-base leading-code text-text placeholder:text-text-faint outline-none transition-[border-color] focus:border-brand"
           />
         </div>
       </div>
@@ -115,7 +115,7 @@ export function DiffView({ originalInput, diffInput, onDiffInputChange }: DiffVi
                   {result.added.map((path) => (
                     <code
                       key={path}
-                      className="text-brand bg-brand/10 px-1.5 py-0.5 rounded font-mono text-sm"
+                      className="text-brand bg-brand/10 px-1.5 py-0.5 rounded font-mono text-base"
                     >
                       {path}
                     </code>
@@ -131,7 +131,7 @@ export function DiffView({ originalInput, diffInput, onDiffInputChange }: DiffVi
                   {result.removed.map((path) => (
                     <code
                       key={path}
-                      className="text-danger bg-danger/10 px-1.5 py-0.5 rounded font-mono text-sm"
+                      className="text-danger bg-danger/10 px-1.5 py-0.5 rounded font-mono text-base"
                     >
                       {path}
                     </code>
@@ -147,7 +147,7 @@ export function DiffView({ originalInput, diffInput, onDiffInputChange }: DiffVi
                   {result.changed.map((path) => (
                     <code
                       key={path}
-                      className="text-text-muted bg-surface-soft px-1.5 py-0.5 rounded font-mono text-sm"
+                      className="text-text-muted bg-surface-soft px-1.5 py-0.5 rounded font-mono text-base"
                     >
                       {path}
                     </code>

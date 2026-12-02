@@ -118,7 +118,7 @@ function BlockNode({ block }: { block: Block }) {
       );
     case "code":
       return (
-        <pre className="m-0 rounded-[10px] border border-white/7 bg-[#0d0d0c] p-3.5 font-mono text-[13px] leading-[1.7] break-words whitespace-pre-wrap text-clay-cream">
+        <pre className="m-0 rounded-[10px] border border-white/7 bg-[#0d0d0c] p-3.5 font-mono text-base leading-[1.7] break-words whitespace-pre-wrap text-clay-cream">
           <code>{block.text}</code>
         </pre>
       );

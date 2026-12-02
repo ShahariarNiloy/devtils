@@ -186,7 +186,7 @@ export function SeoChecker({ tool }: { tool: Tool }) {
               placeholder="Paste the page's HTML — View Source (Ctrl+U / ⌥⌘U), select all, copy."
               aria-label="Page source"
               spellCheck={false}
-              className={cn(FIELD, "min-h-[140px] resize-y py-2.5 font-mono text-[12.5px] leading-[1.6]")}
+              className={cn(FIELD, "min-h-[140px] resize-y py-2.5 font-mono text-base leading-[1.6]")}
             />
           )}
         </form>
@@ -308,7 +308,7 @@ export function SeoChecker({ tool }: { tool: Tool }) {
                             {report.jsonLd.map((b, i) => (
                               // Blocks are positional; their text may repeat.
                               // eslint-disable-next-line react/no-array-index-key
-                              <pre key={i} className="mt-2 max-h-64 overflow-auto rounded-lg bg-[#0d0d0c] p-3 font-mono text-[12px] leading-[1.6] whitespace-pre-wrap text-text-key">
+                              <pre key={i} className="mt-2 max-h-64 overflow-auto rounded-lg bg-[#0d0d0c] p-3 font-mono text-base leading-[1.6] whitespace-pre-wrap text-text-key">
                                 {b.text}
                               </pre>
                             ))}

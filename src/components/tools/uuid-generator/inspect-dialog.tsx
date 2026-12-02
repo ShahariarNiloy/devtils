@@ -25,7 +25,7 @@ const PART_DOT: Record<IdPart, string> = {
 export function AnatomyView({ anatomy }: { anatomy: Anatomy }) {
   return (
     <>
-      <div className="surface-panel rounded-xl p-3.5 font-mono text-[13px] leading-[1.8] break-all">
+      <div className="surface-panel rounded-xl p-3.5 font-mono text-base leading-[1.8] break-all">
         {anatomy.segments.map((s, i) => (
           // Segments are positional slices of one fixed-length ID.
           // eslint-disable-next-line react/no-array-index-key

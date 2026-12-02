@@ -143,7 +143,7 @@ export function Base64({ tool }: { tool: Tool }) {
     outputBody = <ImagePreview bytes={s.outputBytes} mime={s.imageMime} onDownload={s.download} />;
   } else if (s.activeTab === "data-uri") {
     outputBody = (
-      <pre className="m-0 p-4 font-mono text-[12.5px] leading-[1.8] break-all whitespace-pre-wrap text-code-rose sm:text-[13px]">
+      <pre className="m-0 p-4 font-mono text-base leading-[1.8] break-all whitespace-pre-wrap text-code-rose">
         {dataUri || <span className="text-text-ghost">Nothing to wrap yet.</span>}
       </pre>
     );
@@ -156,7 +156,7 @@ export function Base64({ tool }: { tool: Tool }) {
   } else if (isJson) {
     outputBody = (
       <div className="flex flex-col">
-        <pre className="m-0 p-4 font-mono text-[12.5px] leading-[1.8] break-all whitespace-pre-wrap text-syntax-plain sm:text-[13px]">{s.output}</pre>
+        <pre className="m-0 p-4 font-mono text-base leading-[1.8] break-all whitespace-pre-wrap text-syntax-plain">{s.output}</pre>
         <div className="px-4 pb-4">
           <EncChip onClick={() => void openInJson()}>Open in JSON formatter →</EncChip>
         </div>
