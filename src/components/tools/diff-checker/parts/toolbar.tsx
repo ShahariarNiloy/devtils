@@ -17,6 +17,8 @@ import { CountPill, MoreButton, Segmented, SwapButton, ToggleButton } from "./ch
 export interface ToolbarProps {
   added: number;
   removed: number;
+  /** Lines edited in place (paired removed ↔ added). */
+  modified: number;
   unchanged: number;
   view: ViewMode;
   onChangeView: (v: ViewMode) => void;
@@ -53,17 +55,55 @@ export function Toolbar(p: ToolbarProps) {
   const position = p.activeChange === null ? "" : ` · ${p.activeChange + 1}/${p.changeCount}`;
   return (
     <div className="flex flex-wrap items-center gap-2.5 border-b border-border-subtle bg-toolbar p-3">
-      <div className="flex flex-wrap gap-1.5">
-        <CountPill tone="added">{p.added.toLocaleString()} added</CountPill>
-        <CountPill tone="removed">{p.removed.toLocaleString()} removed</CountPill>
-        <CountPill tone="neutral">{p.unchanged.toLocaleString()} unchanged</CountPill>
-      </div>
+      {/* Result step: back to the inputs and the counts; the edit step shows the count by Compare. */}
+      {!p.editing && (
+        <>
+          <button
+            type="button"
+            onClick={p.onToggleEdit}
+            className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-white/10 px-2.5 text-xs font-semibold text-text-tertiary transition-colors hover:border-white/20 hover:text-text sm:min-h-8"
+          >
+            ← Edit inputs
+          </button>
+          <div className="flex flex-wrap gap-1.5">
+            <CountPill tone="added">{p.added.toLocaleString()} added</CountPill>
+            <CountPill tone="removed">{p.removed.toLocaleString()} removed</CountPill>
+            {p.modified > 0 && <CountPill tone="modified">{p.modified.toLocaleString()} modified</CountPill>}
+            <CountPill tone="neutral">{p.unchanged.toLocaleString()} unchanged</CountPill>
+          </div>
+        </>
+      )}
       <span className="grow" />
       <ToggleButton on={!!p.options.ignoreWhitespace} onClick={() => p.onChangeOption("ignoreWhitespace", !p.options.ignoreWhitespace)}>
         Ignore whitespace
       </ToggleButton>
       {p.canSplit && <Segmented label="Diff view" value={p.view} options={VIEWS} onChange={p.onChangeView} />}
       <SwapButton onClick={p.onSwap} />
+      {!p.editing && hasDiff && (
+        <div className="flex items-center gap-1.5">
+          <span className="font-mono text-xs text-text-faint tabular-nums">
+            {p.activeChange === null ? "–" : p.activeChange + 1} / {p.changeCount}
+          </span>
+          <button
+            type="button"
+            onClick={p.onPrevChange}
+            aria-label="Previous change (p)"
+            title="Previous change (p)"
+            className="surface-key size-11 shrink-0 cursor-pointer rounded-lg text-sm text-text-key sm:size-8"
+          >
+            ↑
+          </button>
+          <button
+            type="button"
+            onClick={p.onNextChange}
+            aria-label="Next change (n)"
+            title="Next change (n)"
+            className="surface-key size-11 shrink-0 cursor-pointer rounded-lg text-sm text-text-key sm:size-8"
+          >
+            ↓
+          </button>
+        </div>
+      )}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <MoreButton />
@@ -109,7 +149,7 @@ export function Toolbar(p: ToolbarProps) {
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={p.onToggleEdit}>
             {p.editing ? <PanelTopClose size={13} aria-hidden /> : <PanelTopOpen size={13} aria-hidden />}
-            {p.editing ? "Hide inputs" : "Show inputs"}
+            {p.editing ? "Show the diff" : "Edit inputs"}
             <Shortcut>e</Shortcut>
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={p.onLoadSample}>

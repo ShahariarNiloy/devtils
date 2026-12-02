@@ -10,11 +10,12 @@ import { cn } from "@/lib/cn";
  * Presentational only.
  */
 
-export type PillTone = "added" | "removed" | "changed" | "neutral" | "warning" | "info";
+export type PillTone = "added" | "removed" | "modified" | "changed" | "neutral" | "warning" | "info";
 
 const PILL_TONE: Record<PillTone, string> = {
   added: "bg-success/14 text-success-text",
   removed: "bg-error/14 text-error-text",
+  modified: "bg-[#6c9cf0]/14 text-[#9dbcf5]",
   changed: "bg-clay-light/14 text-clay-cream",
   neutral: "bg-text/6 text-text-muted",
   warning: "bg-warning/14 text-warning-text",

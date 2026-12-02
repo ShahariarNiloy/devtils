@@ -49,6 +49,14 @@ export interface DiffCheckerState {
   stats: ReturnType<typeof computeStats>;
   hunks: ReturnType<typeof buildHunks>;
   sideRows: ReturnType<typeof buildSideRows>;
+  /**
+   * What the diff shows, line by line: removed / added lines, lines edited
+   * in place (a removed line paired with a similar added one), unchanged.
+   * The toolbar counts and the colours both come from this.
+   */
+  shown: { added: number; removed: number; modified: number; unchanged: number };
+  /** Line numbers (left / right) of lines edited in place — unified marks them "~". */
+  modifiedLines: { left: ReadonlySet<number>; right: ReadonlySet<number> };
   /** Op index where each change block starts (unified listing). */
   opChangeStarts: number[];
   /** Side-row index where each change block starts (split listing). */
@@ -92,8 +100,9 @@ export function useDiffChecker(): DiffCheckerState {
     flushPendingEdits();
     return latest.current;
   }, []);
-  // Unified is the v2 default: compact, and the only view on phones.
-  const [view, setView] = useState<ViewMode>("unified");
+  // Side by side is the default, like the JSON diff; phones always get
+  // unified (the component overrides it below 640px).
+  const [view, setView] = useState<ViewMode>("side-by-side");
   const [options, setOptions] = useState<DiffOptions>({
     ignoreTrailingWhitespace: true,
   });
@@ -144,6 +153,22 @@ export function useDiffChecker(): DiffCheckerState {
   const stats = useMemo(() => computeStats(ops), [ops]);
   const hunks = useMemo(() => buildHunks(ops), [ops]);
   const sideRows = useMemo(() => buildSideRows(ops), [ops]);
+  const { shown, modifiedLines } = useMemo(() => {
+    const out = { added: 0, removed: 0, modified: 0, unchanged: 0 };
+    const editedLeft = new Set<number>();
+    const editedRight = new Set<number>();
+    for (const r of sideRows) {
+      if (r.kind === "equal") out.unchanged++;
+      else if (r.kind === "insert") out.added++;
+      else if (r.kind === "delete") out.removed++;
+      else {
+        out.modified++;
+        editedLeft.add(r.leftLine);
+        editedRight.add(r.rightLine);
+      }
+    }
+    return { shown: out, modifiedLines: { left: editedLeft, right: editedRight } };
+  }, [sideRows]);
   const limits = useMemo(
     () => ({
       approximate: lineDiff.approximate,
@@ -287,6 +312,8 @@ export function useDiffChecker(): DiffCheckerState {
     stats,
     hunks,
     sideRows,
+    shown,
+    modifiedLines,
     opChangeStarts,
     rowChangeStarts,
     share,

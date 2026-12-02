@@ -547,13 +547,83 @@ export function computeStats(ops: LineOp[]): DiffStats {
   };
 }
 
+// ── Pairing removed ↔ added lines ──────────────────────────────────────
+
+/** Two lines count as "the same line, edited" at or above this similarity. */
+const PAIR_MIN_SIMILARITY = 0.5;
+/** Above this many candidate pairs in one block, skip the alignment (positional + threshold). */
+const PAIR_MAX_CELLS = 40_000;
+
+/** Dice similarity of two lines' non-whitespace word tokens (0…1). */
+function lineSimilarity(a: string, b: string): number {
+  const ta = tokenizeWords(a).filter((t) => t.trim());
+  const tb = tokenizeWords(b).filter((t) => t.trim());
+  if (ta.length === 0 && tb.length === 0) return 1;
+  if (ta.length === 0 || tb.length === 0) return 0;
+  const counts = new Map<string, number>();
+  for (const t of ta) counts.set(t, (counts.get(t) ?? 0) + 1);
+  let common = 0;
+  for (const t of tb) {
+    const c = counts.get(t);
+    if (c) {
+      common++;
+      counts.set(t, c - 1);
+    }
+  }
+  return (2 * common) / (ta.length + tb.length);
+}
+
+/**
+ * Order-preserving pairing of removed and added lines in one change block:
+ * the set of (del, ins) index pairs with similarity ≥ PAIR_MIN_SIMILARITY
+ * that maximises total similarity (an LCS-style DP). Huge blocks fall back
+ * to position-wise pairing, still requiring the similarity.
+ */
+export function pairSimilarLines(dels: readonly string[], ins: readonly string[]): Array<readonly [number, number]> {
+  const n = dels.length;
+  const m = ins.length;
+  if (n === 0 || m === 0) return [];
+  if (n * m > PAIR_MAX_CELLS) {
+    const out: Array<readonly [number, number]> = [];
+    for (let k = 0; k < Math.min(n, m); k++) if (lineSimilarity(dels[k], ins[k]) >= PAIR_MIN_SIMILARITY) out.push([k, k]);
+    return out;
+  }
+  const sim = new Float64Array(n * m);
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) sim[i * m + j] = lineSimilarity(dels[i], ins[j]);
+  // score[(i)*(m+1)+j] = best total for dels[0..i) × ins[0..j)
+  const w = m + 1;
+  const score = new Float64Array((n + 1) * w);
+  for (let i = 1; i <= n; i++) {
+    for (let j = 1; j <= m; j++) {
+      let best = Math.max(score[(i - 1) * w + j], score[i * w + j - 1]);
+      const sij = sim[(i - 1) * m + (j - 1)];
+      if (sij >= PAIR_MIN_SIMILARITY) best = Math.max(best, score[(i - 1) * w + j - 1] + sij);
+      score[i * w + j] = best;
+    }
+  }
+  const out: Array<readonly [number, number]> = [];
+  let i = n;
+  let j = m;
+  while (i > 0 && j > 0) {
+    const sij = sim[(i - 1) * m + (j - 1)];
+    if (sij >= PAIR_MIN_SIMILARITY && score[i * w + j] === score[(i - 1) * w + j - 1] + sij) {
+      out.push([i - 1, j - 1]);
+      i--;
+      j--;
+    } else if (score[i * w + j] === score[(i - 1) * w + j]) i--;
+    else j--;
+  }
+  return out.reverse();
+}
+
 // ── Side-by-side rows ───────────────────────────────────────────────────
 
 /**
  * Re-shapes a flat line-op stream into paired rows suitable for a
- * side-by-side renderer. Adjacent `delete` + `insert` pairs become a
- * single `changed` row with a word-diff between them. Standalone
- * insert/delete ops become rows with one empty side.
+ * side-by-side renderer. Within a block of deletes + inserts, a removed
+ * line and an added line that are similar (`pairSimilarLines`) become one
+ * `changed` row with a word diff; every other line becomes a row with one
+ * empty side.
  */
 export type SideRow =
   | { kind: "equal"; leftLine: number; rightLine: number; text: string }
@@ -638,10 +708,11 @@ export function buildSideRows(ops: LineOp[]): SideRow[] {
       i++;
     }
 
-    const pairs = Math.min(dels.length, ins.length);
-    for (let p = 0; p < pairs; p++) {
-      const d = dels[p];
-      const n = ins[p];
+    // Pair a removed line with an added one only when they're actually the
+    // same line edited (similar words), in order — "Tools: 23" ↔ "Tools: 56",
+    // never "Price: free" ↔ "Tools: 56" just because they share a position.
+    // Unpaired lines stay plain removed / added rows.
+    const pushChanged = (d: (typeof dels)[number], n: (typeof ins)[number]) => {
       // Word diff is the expensive part — budget it per pair and per call
       // so one huge line (or thousands of changed lines) can't stall the
       // main thread. Over budget → whole line shown as changed.
@@ -674,12 +745,21 @@ export function buildSideRows(ops: LineOp[]): SideRow[] {
           coarse: true,
         });
       }
-    }
-    for (let p = pairs; p < dels.length; p++) {
-      rows.push({ kind: "delete", leftLine: dels[p].left, text: dels[p].text });
-    }
-    for (let p = pairs; p < ins.length; p++) {
-      rows.push({ kind: "insert", rightLine: ins[p].right, text: ins[p].text });
+    };
+    const pairs = pairSimilarLines(
+      dels.map((d) => d.text),
+      ins.map((n) => n.text),
+    );
+    let di = 0;
+    let ni = 0;
+    for (const [pd, pn] of [...pairs, [dels.length, ins.length] as const]) {
+      for (; di < pd; di++) rows.push({ kind: "delete", leftLine: dels[di].left, text: dels[di].text });
+      for (; ni < pn; ni++) rows.push({ kind: "insert", rightLine: ins[ni].right, text: ins[ni].text });
+      if (pd < dels.length && pn < ins.length) {
+        pushChanged(dels[pd], ins[pn]);
+        di = pd + 1;
+        ni = pn + 1;
+      }
     }
   }
   return rows;
