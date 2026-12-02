@@ -160,7 +160,7 @@ export interface FetchedPage {
   ms: number;
 }
 
-const UA = "Mozilla/5.0 (compatible; utilyx-seo-checker/1.0; +https://www.utilyx.dev/tools/seo-checker)";
+const UA = "Mozilla/5.0 (compatible; utilyx-seo-checker/1.0; +https://utilyx.dev/tools/seo-checker)";
 const KEEP_HEADERS = ["content-type", "content-length", "content-range", "x-robots-tag", "link", "last-modified", "cache-control", "content-language", "server", "location"];
 
 interface Raw {

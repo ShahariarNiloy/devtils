@@ -34,8 +34,8 @@ export const LARGE_RATIO = 1.91;
 export const SAMPLE_OG: OgFields = {
   title: "utilyx — every tool you need, none you don't",
   desc: "Merge PDFs, compress images, format JSON, decode JWTs and more. Free, no sign-up — nothing leaves your browser.",
-  url: "https://www.utilyx.dev/",
-  image: "https://www.utilyx.dev/og/default.png",
+  url: "https://utilyx.dev/",
+  image: "https://utilyx.dev/og/default.png",
   alt: "utilyx — every tool you need, none you don't",
   site: "utilyx",
   type: "website",

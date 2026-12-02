@@ -28,7 +28,7 @@ const FIX: Partial<Record<SectionId, { slug: string; label: string }>> = {
   data: { slug: "json-ld-generator", label: "JSON-LD generator" },
 };
 
-const EXAMPLES = ["www.utilyx.dev", "example.com", "github.com"];
+const EXAMPLES = ["utilyx.dev", "example.com", "github.com"];
 
 const FIELD = "min-h-11 rounded-[10px] border border-white/10 bg-[#0d0d0c] px-3 text-[14px] text-[#f0ece2] outline-none placeholder:text-placeholder focus-visible:border-border-strong";
 
