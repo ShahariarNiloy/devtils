@@ -1,8 +1,7 @@
 /**
  * Path-building helpers — pure, React-free. Lives in its own module so
  * non-UI callers (fuzzy search, codegen, schema infer) can use it without
- * dragging in React or the "use client" boundary that the tree-breadcrumb
- * component sits behind.
+ * dragging in React or a "use client" boundary.
  */
 
 const IDENT = /^[A-Za-z_$][A-Za-z0-9_$]*$/;

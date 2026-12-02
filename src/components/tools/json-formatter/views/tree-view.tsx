@@ -2,7 +2,6 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { TreeRow } from "./tree-node";
-import { TreeBreadcrumb } from "./tree-breadcrumb";
 import { collectExpanded, flattenTree, type FlatRow } from "./tree-flatten";
 import { useVirtualList } from "./use-virtual-list";
 import { useMeasuredVirtualList } from "./use-measured-virtual-list";
@@ -31,15 +30,11 @@ export function TreeView({
   collapseAll = 0,
   wrap = false,
 }: TreeViewProps) {
-  // Focus path drives the breadcrumb. String form so memoized rows see stable
-  // identities and the breadcrumb can tokenize it on the fly.
-  const [focusPath, setFocusPath] = useState("$");
   const [expanded, setExpanded] = useState<Set<string>>(() =>
     collectExpanded(value, DEFAULT_DEPTH, DEFAULT_CAP),
   );
 
   const handleActivate = useCallback((row: FlatRow) => {
-    setFocusPath(row.path);
     if (row.kind === "leaf") return;
     setExpanded((prev) => {
       const next = new Set(prev);
@@ -105,14 +100,13 @@ export function TreeView({
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      {focusPath !== "$" && <TreeBreadcrumb path={focusPath} />}
       {wrap ? (
         // Wrap mode: variable-height rows, measured as they render.
         <div
           key="wrap"
           ref={wrapRef}
           onScroll={wrapOnScroll}
-          className="flex-1 overflow-auto px-2 py-2.5 font-mono text-[13px]"
+          className="flex-1 overflow-auto px-2 py-2.5 font-mono text-base"
         >
           <div style={{ height: wrapTotal, position: "relative" }}>
             <div style={{ transform: `translateY(${wrapOffset}px)` }}>
@@ -129,7 +123,7 @@ export function TreeView({
           key="fixed"
           ref={fixedRef}
           onScroll={fixedOnScroll}
-          className="flex-1 overflow-auto px-2 py-2.5 font-mono text-[13px]"
+          className="flex-1 overflow-auto px-2 py-2.5 font-mono text-base"
         >
           <div style={{ height: fixedTotal, position: "relative" }}>
             <div style={{ transform: `translateY(${fixedOffset}px)` }}>

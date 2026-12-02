@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/cn";
-import { Braces, Copy } from "lucide-react";
+import { Braces, ChevronRight, Copy } from "lucide-react";
 import { memo } from "react";
 import { toast } from "sonner";
 import type { FlatRow } from "./tree-flatten";
@@ -139,11 +139,15 @@ function TreeRowImpl({
         // h-6 matches the text-base line-height (24px) so the icon centers on
         // the key's first line in both wrap (items-start) and non-wrap
         // (items-center) rows — without it the arrow floats above the key.
-        <span aria-hidden="true" className="flex h-6 w-3 shrink-0 items-center justify-center text-[10px] text-text-faint">
-          {expanded ? "▾" : "▸"}
+        <span aria-hidden="true" className="flex h-6 w-4 shrink-0 items-center justify-center text-text-muted">
+          <ChevronRight
+            size={16}
+            strokeWidth={2.25}
+            className={cn("transition-transform duration-150 ease-out", expanded && "rotate-90")}
+          />
         </span>
       ) : (
-        <span className="h-6 w-3 shrink-0" />
+        <span className="h-6 w-4 shrink-0" />
       )}
 
       {keySpan}
