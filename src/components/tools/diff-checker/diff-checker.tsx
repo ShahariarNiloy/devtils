@@ -1,24 +1,30 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { TriangleAlert } from "lucide-react";
 import { ToolShell } from "@/components/layout/tool-shell";
-import { useShortcut } from "@/lib/keyboard";
+import { isMac, useShortcut } from "@/lib/keyboard";
 import type { Tool } from "@/lib/tools-registry";
 import { DiffCheckerContent, seoData } from "./content";
 import { differenceLabel } from "./diff-checker.lib";
 import { DiffStatusBar, useBelowSm, type StatusTone } from "./parts/chrome";
 import { SplitView, UnifiedView } from "./parts/diff-view";
 import { DropOverlay } from "./parts/drop-overlay";
-import { focusInput, InputsPanel, InputsStrip } from "./parts/inputs";
+import { CompareColumn, focusInput, InputsPanel } from "./parts/inputs";
 import { Toolbar } from "./parts/toolbar";
 import { useDiffChecker } from "./use-diff-checker";
 
+const noSubscribe = () => () => {};
+
 /**
- * Diff checker — v2 workspace window: toolbar (pills · Ignore whitespace ·
- * Unified/Split · Swap · ⋯), the two inputs, the live diff listing and the
- * status bar. Owns drag-and-drop, keyboard shortcuts (n / p / e / /) and
+ * Diff checker — v2 workspace in two steps, each using the whole window
+ * (same model as the JSON diff):
+ *   1. Edit: toolbar (Ignore whitespace · Unified/Split · Swap · ⋯), the two
+ *      full-height inputs with the Compare column between them (⌘↵).
+ *   2. Result: toolbar with ← Edit inputs, the counts and change navigation,
+ *      then the diff listing.
+ * Then the status bar. Owns drag-and-drop, keyboard shortcuts (n / p / e / /) and
  * toast feedback; state lives in `useDiffChecker`.
  */
 export function DiffChecker({ tool }: { tool: Tool }) {
@@ -34,6 +40,7 @@ export function DiffChecker({ tool }: { tool: Tool }) {
   const [dragOver, setDragOver] = useState(false);
 
   const changeCount = s.opChangeStarts.length;
+  const modKey = useSyncExternalStore(noSubscribe, () => (isMac() ? "⌘" : "Ctrl"), () => "Ctrl");
 
   // ── Change navigation ───────────────────────────────────────────────
   const gotoChange = useCallback(
@@ -136,10 +143,20 @@ export function DiffChecker({ tool }: { tool: Tool }) {
 
   // ── Status ──────────────────────────────────────────────────────────
   const bothEmpty = s.left === "" && s.right === "";
-  const total = s.stats.added + s.stats.removed;
+  // Changed lines as shown: an edited line counts once, not as − and +.
+  const total = s.shown.added + s.shown.removed + s.shown.modified;
   let statusTone: StatusTone = "ok";
   if (bothEmpty) statusTone = "idle";
   else if (total) statusTone = "diff";
+  const compare = () => {
+    if (bothEmpty) return;
+    s.setEditing(false);
+  };
+  useShortcut({ key: "Enter", meta: true, label: "Compare" }, (e) => {
+    if (!s.editing) return;
+    e.preventDefault();
+    compare();
+  });
   const detail = `${s.options.ignoreWhitespace ? "ignoring whitespace · " : ""}${view === "unified" ? "unified" : "split"}`;
 
   return (
@@ -149,9 +166,10 @@ export function DiffChecker({ tool }: { tool: Tool }) {
 
         <div className="overflow-hidden rounded-[14px] bg-canvas shadow-window-tool sm:rounded-[18px]">
           <Toolbar
-            added={s.stats.added}
-            removed={s.stats.removed}
-            unchanged={s.stats.unchanged}
+            added={s.shown.added}
+            removed={s.shown.removed}
+            modified={s.shown.modified}
+            unchanged={s.shown.unchanged}
             view={view}
             onChangeView={s.setView}
             canSplit={!isPhone}
@@ -180,20 +198,36 @@ export function DiffChecker({ tool }: { tool: Tool }) {
               onPasteError={() => toast.error("Clipboard access was blocked", { description: "Paste into the box with ⌘V / Ctrl+V." })}
               leftRef={leftRef}
               rightRef={rightRef}
+              middle={<CompareColumn ready={!bothEmpty} total={total} onCompare={compare} onSample={s.loadSample} modKey={modKey} />}
             />
           ) : (
-            <InputsStrip leftLines={s.stats.leftLines} rightLines={s.stats.rightLines} onEdit={() => s.setEditing(true)} />
-          )}
-
-          {bothEmpty && (
-            <p className="m-0 px-4 py-10 text-center text-[13px] text-text-faint">Paste text on both sides — or drop two files — to compare.</p>
-          )}
-          {!bothEmpty && <LimitsNotice approximate={s.limits.approximate} coarseRows={view === "side-by-side" ? s.limits.coarseRows : 0} />}
-          {!bothEmpty && view === "unified" && (
-            <UnifiedView ops={s.ops} changeStarts={s.opChangeStarts} activeChange={s.activeChange} changeRefs={changeRefs} />
-          )}
-          {!bothEmpty && view === "side-by-side" && (
-            <SplitView rows={s.sideRows} changeStarts={s.rowChangeStarts} activeChange={s.activeChange} changeRefs={changeRefs} />
+            // Same height as the edit step (the editor height in parts/inputs.tsx
+            // plus its 43px side header), so the window doesn't shrink on
+            // Compare; long diffs grow past it and the page scrolls.
+            <div className="min-h-[calc(max(var(--ws-min,520px),calc(100dvh-var(--chrome-top,165px)-150px))+43px)] bg-[#0d0d0c]">
+              <LimitsNotice approximate={s.limits.approximate} coarseRows={view === "side-by-side" ? s.limits.coarseRows : 0} />
+              {view === "unified" && (
+                <UnifiedView
+                  ops={s.ops}
+                  modified={s.modifiedLines}
+                  changeStarts={s.opChangeStarts}
+                  activeChange={s.activeChange}
+                  changeRefs={changeRefs}
+                />
+              )}
+              {view === "side-by-side" && (
+                <SplitView
+                  rows={s.sideRows}
+                  changeStarts={s.rowChangeStarts}
+                  activeChange={s.activeChange}
+                  changeRefs={changeRefs}
+                  meta={{
+                    left: `${s.stats.leftLines.toLocaleString()} lines`,
+                    right: `${s.stats.rightLines.toLocaleString()} lines`,
+                  }}
+                />
+              )}
+            </div>
           )}
 
           <DiffStatusBar

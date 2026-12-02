@@ -20,7 +20,7 @@ interface ListingProps {
   changeRefs: React.RefObject<Array<HTMLDivElement | null>>;
 }
 
-const CODE = "py-2 font-mono text-[12.5px] leading-[1.75] sm:text-[13px]";
+const CODE = "py-2 font-mono text-base leading-[1.75]";
 const ACTIVE_EDGE = "shadow-[inset_2px_0_0_var(--color-clay-light)]";
 
 /** Folded-run state that resets whenever the diff itself changes. */
@@ -46,7 +46,7 @@ function GapRow({ item, onExpand }: { item: Extract<ListingItem, { type: "gap" }
     <button
       type="button"
       onClick={() => onExpand(item.start)}
-      className="flex w-full cursor-pointer items-center gap-2 bg-text/2 py-0.5 pl-[86px] text-left text-xs text-text-faint transition-colors hover:bg-text/4 hover:text-text max-sm:pl-[52px]"
+      className="flex w-full cursor-pointer items-center gap-2 bg-text/2 py-0.5 pl-[98px] text-left text-xs text-text-faint transition-colors hover:bg-text/4 hover:text-text max-sm:pl-[52px]"
     >
       <span aria-hidden>⋯</span>
       Show {n.toLocaleString()} unchanged line{n === 1 ? "" : "s"}
@@ -54,17 +54,58 @@ function GapRow({ item, onExpand }: { item: Extract<ListingItem, { type: "gap" }
   );
 }
 
+// ── Look ("E · hybrid", shared with the JSON diff) ──────────────────────
+// Changed lines get an opaque muted fill in their kind's hue with a solid
+// edge bar, the line number in that hue with a −/+/~ sign, and changed
+// words a dark chip with a thin outline. Text stays readable (no pastel
+// recolouring). Removed red, added green, modified (a line edited in place,
+// split view) blue — the same semantic palette as the JSON diff.
+
+type Tone = "equal" | "delete" | "insert" | "modified" | "empty";
+
+const STRIPE = "bg-[repeating-linear-gradient(135deg,rgba(255,255,255,.035)_0_6px,transparent_6px_12px)]";
+
+const LOOK: Record<Tone, { bg: string; ln: string; sign: string; text: string }> = {
+  equal: { bg: "", ln: "text-text-ghost", sign: " ", text: "text-text-muted" },
+  delete: {
+    bg: "bg-[color-mix(in_oklab,rgb(224_121_95)_12%,#0d0d0c)] shadow-[inset_2px_0_0_rgb(224_121_95/.75)]",
+    ln: "text-[rgb(224_121_95/.9)]",
+    sign: "−",
+    text: "text-text",
+  },
+  insert: {
+    bg: "bg-[color-mix(in_oklab,rgb(132_179_106)_12%,#0d0d0c)] shadow-[inset_2px_0_0_rgb(132_179_106/.75)]",
+    ln: "text-[rgb(132_179_106/.9)]",
+    sign: "+",
+    text: "text-text",
+  },
+  modified: {
+    bg: "bg-[color-mix(in_oklab,rgb(108_156_240)_12%,#0d0d0c)] shadow-[inset_2px_0_0_rgb(108_156_240/.75)]",
+    ln: "text-[rgb(108_156_240/.9)]",
+    sign: "~",
+    text: "text-text",
+  },
+  empty: { bg: STRIPE, ln: "", sign: "", text: "" },
+};
+
+/** Outlined chip around a changed word (modified lines). */
+const WORD_CHIP = "-mx-[2px] rounded-[4px] bg-black/28 px-[2px] py-px ring-1 ring-[rgb(108_156_240/.8)]";
+
 // ── Unified ────────────────────────────────────────────────────────────
 
 const isEqualOp = (o: LineOp) => o.kind === "equal";
 
-const UNI = {
-  equal: { bg: "", sign: " ", signTone: "text-text-ghost", text: "text-text-muted" },
-  insert: { bg: "bg-success/13", sign: "+", signTone: "text-success", text: "text-code-sage" },
-  delete: { bg: "bg-error/13", sign: "−", signTone: "text-error", text: "text-code-rose" },
-} as const;
-
-export function UnifiedView({ ops, changeStarts, activeChange, changeRefs }: ListingProps & { ops: LineOp[] }) {
+export function UnifiedView({
+  ops,
+  modified,
+  changeStarts,
+  activeChange,
+  changeRefs,
+}: ListingProps & {
+  ops: LineOp[];
+  /** Lines edited in place: shown blue "~" (old line, then new line) instead of red / green. */
+  modified?: { left: ReadonlySet<number>; right: ReadonlySet<number> };
+}) {
   const { items, expand } = useFolding(ops, isEqualOp);
   const changeAt = useChangeIndex(changeStarts);
 
@@ -73,7 +114,9 @@ export function UnifiedView({ ops, changeStarts, activeChange, changeRefs }: Lis
       {items.map((item) => {
         if (item.type === "gap") return <GapRow key={`g${item.start}`} item={item} onExpand={expand} />;
         const op = ops[item.index];
-        const look = UNI[op.kind];
+        const edited =
+          (op.kind === "delete" && modified?.left.has(op.left)) || (op.kind === "insert" && modified?.right.has(op.right));
+        const look = LOOK[edited ? "modified" : op.kind];
         const ci = changeAt.get(item.index);
         return (
           <div
@@ -81,12 +124,12 @@ export function UnifiedView({ ops, changeStarts, activeChange, changeRefs }: Lis
             ref={ci === undefined ? undefined : (el) => void (changeRefs.current[ci] = el)}
             className={cn("flex scroll-mt-24", look.bg, ci !== undefined && ci === activeChange && ACTIVE_EDGE)}
           >
-            <span className="w-[34px] shrink-0 pr-1.5 text-right text-text-ghost select-none">{op.kind === "insert" ? "" : op.left}</span>
-            <span className="w-[34px] shrink-0 pr-2 text-right text-text-ghost select-none">{op.kind === "delete" ? "" : op.right}</span>
-            <span aria-hidden className={cn("w-[18px] shrink-0 font-bold select-none", look.signTone)}>
+            <span className={cn("w-10 shrink-0 pr-1.5 text-right select-none", look.ln)}>{op.kind === "insert" ? "" : op.left}</span>
+            <span className={cn("w-10 shrink-0 pr-2 text-right select-none", look.ln)}>{op.kind === "delete" ? "" : op.right}</span>
+            <span aria-hidden className={cn("w-[18px] shrink-0 font-medium select-none", look.ln)}>
               {look.sign}
             </span>
-            {op.kind !== "equal" && <span className="sr-only">{op.kind === "insert" ? "added: " : "removed: "}</span>}
+            {op.kind !== "equal" && <span className="sr-only">{srLabel(op.kind, Boolean(edited))}</span>}
             <span className={cn("min-w-0 grow pr-3.5 break-words whitespace-pre-wrap", look.text)}>{op.text}</span>
           </div>
         );
@@ -95,30 +138,40 @@ export function UnifiedView({ ops, changeStarts, activeChange, changeRefs }: Lis
   );
 }
 
+function srLabel(kind: "insert" | "delete", edited: boolean): string {
+  if (edited) return kind === "insert" ? "edited, new: " : "edited, old: ";
+  return kind === "insert" ? "added: " : "removed: ";
+}
+
 // ── Split ──────────────────────────────────────────────────────────────
 
 const isEqualRow = (r: SideRow) => r.kind === "equal";
 
-type HalfTone = "equal" | "delete" | "insert" | "empty";
-
-const HALF_BG: Record<HalfTone, string> = {
-  equal: "",
-  delete: "bg-error/13",
-  insert: "bg-success/13",
-  empty: "bg-text/2",
-};
-const HALF_TEXT: Record<HalfTone, string> = {
-  equal: "text-text-muted",
-  delete: "text-code-rose",
-  insert: "text-code-sage",
-  empty: "",
-};
-
-export function SplitView({ rows, changeStarts, activeChange, changeRefs }: ListingProps & { rows: SideRow[] }) {
+export function SplitView({
+  rows,
+  changeStarts,
+  activeChange,
+  changeRefs,
+  meta,
+}: ListingProps & { rows: SideRow[]; meta?: { left: string; right: string } }) {
   const { items, expand } = useFolding(rows, isEqualRow);
   const changeAt = useChangeIndex(changeStarts);
 
   return (
+    <div>
+      {/* Column header, as in the JSON diff: which side is which. */}
+      <div className="sticky top-0 z-[1] grid grid-cols-2 border-b border-border-subtle bg-surface text-xs font-bold">
+        <span className="flex items-center gap-[7px] border-r border-border-subtle px-3.5 py-2">
+          <span aria-hidden className="size-[7px] rounded-[2px] bg-error" />
+          Original
+          {meta && <span className="font-mono font-normal text-text-faint">{meta.left}</span>}
+        </span>
+        <span className="flex items-center gap-[7px] px-3.5 py-2">
+          <span aria-hidden className="size-[7px] rounded-[2px] bg-success" />
+          Changed
+          {meta && <span className="font-mono font-normal text-text-faint">{meta.right}</span>}
+        </span>
+      </div>
     <div className={CODE}>
       {items.map((item) => {
         if (item.type === "gap") return <GapRow key={`g${item.start}`} item={item} onExpand={expand} />;
@@ -134,6 +187,7 @@ export function SplitView({ rows, changeStarts, activeChange, changeRefs }: List
           </div>
         );
       })}
+    </div>
     </div>
   );
 }
@@ -164,8 +218,8 @@ function SplitRowHalves({ row }: { row: SideRow }) {
     case "changed":
       return (
         <>
-          <Half tone="delete" num={row.leftLine} words={row.leftWords} divider />
-          <Half tone="insert" num={row.rightLine} words={row.rightWords} />
+          <Half tone="modified" num={row.leftLine} words={row.leftWords} divider />
+          <Half tone="modified" num={row.rightLine} words={row.rightWords} />
         </>
       );
   }
@@ -178,28 +232,80 @@ function Half({
   words,
   divider,
 }: {
-  tone: HalfTone;
+  tone: Tone;
   num?: number;
   text?: string;
   words?: WordOp[];
   divider?: boolean;
 }) {
+  const look = LOOK[tone];
   return (
-    <div className={cn("flex min-w-0", HALF_BG[tone], divider && "border-r border-border-subtle")}>
-      <span className="w-[38px] shrink-0 pr-2.5 text-right text-text-ghost select-none">{num ?? ""}</span>
-      <span className={cn("min-w-0 grow pr-3 break-words whitespace-pre-wrap", HALF_TEXT[tone])}>
-        {words ? words.map((w, i) => <Word key={`${i}-${w.kind}`} word={w} />) : text}
+    <div className={cn("flex min-w-0", look.bg, divider && "border-r border-border-subtle")}>
+      <span className={cn("flex w-14 shrink-0 pr-2.5 select-none", look.ln)}>
+        <span aria-hidden className="w-4 pl-1.5 font-medium">{num !== undefined ? look.sign : ""}</span>
+        <span className="flex-1 text-right">{num ?? ""}</span>
+      </span>
+      <span className={cn("min-w-0 grow pr-3 break-words whitespace-pre-wrap", look.text)}>
+        {words ? <Words words={words} /> : text}
       </span>
     </div>
   );
 }
 
-/** Word-level highlight inside a changed line — shows WHICH word moved. */
-function Word({ word }: { word: WordOp }) {
-  if (word.kind === "equal") return <>{word.text}</>;
+/** Below this share of unchanged characters a line counts as rewritten: the tint alone marks it. */
+const REWRITE_RATIO = 0.3;
+
+/**
+ * Word-level highlight inside a modified line — shows WHICH words changed.
+ * Neighbouring changed words (and the spaces between them) share one chip,
+ * so "upload your files" is one mark, not three. A line that was mostly
+ * rewritten gets no chips: they would cover the whole line and add noise.
+ */
+function Words({ words }: { words: WordOp[] }) {
+  const parts = useMemo(() => {
+    let kept = 0;
+    let all = 0;
+    for (const w of words) {
+      const n = w.text.replace(/\s+/g, "").length;
+      all += n;
+      if (w.kind === "equal") kept += n;
+    }
+    if (all > 0 && kept / all < REWRITE_RATIO) return [{ changed: false, text: words.map((w) => w.text).join("") }];
+    const out: Array<{ changed: boolean; text: string }> = [];
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i];
+      // Whitespace between two changed words joins the chip.
+      const bridging = w.kind === "equal" && !w.text.trim() && out.at(-1)?.changed && words[i + 1] && words[i + 1].kind !== "equal";
+      const changed = w.kind !== "equal" || Boolean(bridging);
+      const last = out.at(-1);
+      if (last && last.changed === changed) last.text += w.text;
+      else out.push({ changed, text: w.text });
+    }
+    // Chips hug the words: leading / trailing spaces move outside them.
+    return out.flatMap((p) => {
+      if (!p.changed) return [p];
+      const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(p.text);
+      if (!m || !m[2]) return [{ changed: false, text: p.text }];
+      return [
+        ...(m[1] ? [{ changed: false, text: m[1] }] : []),
+        { changed: true, text: m[2] },
+        ...(m[3] ? [{ changed: false, text: m[3] }] : []),
+      ];
+    });
+  }, [words]);
   return (
-    <span className={cn("rounded-sm", word.kind === "insert" ? "bg-success/30 text-success-text" : "bg-error/30 text-error-text")}>
-      {word.text}
-    </span>
+    <>
+      {parts.map((p, i) =>
+        p.changed ? (
+          // eslint-disable-next-line react/no-array-index-key -- parts are positional and rebuilt with `words`
+          <span key={i} className={WORD_CHIP}>
+            {p.text}
+          </span>
+        ) : (
+          // eslint-disable-next-line react/no-array-index-key -- see above
+          <span key={i}>{p.text}</span>
+        ),
+      )}
+    </>
   );
 }

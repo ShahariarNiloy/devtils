@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Clipboard, Trash2 } from "lucide-react";
 import { flushPendingEdits, LazyCodeEditor } from "@/components/primitives/code-editor";
 import { SideAction, SideHeader } from "./chrome";
@@ -8,14 +8,13 @@ import { SideAction, SideHeader } from "./chrome";
 /**
  * Two flavours of the input UI:
  *
- *   - `InputsPanel` — the mockup: two labelled, vertically resizable
- *     code editors side by side (stacked on phones), with synced scroll so
+ *   - `InputsPanel` — the edit step: two labelled, full-height code
+ *     editors side by side with the Compare column between them (stacked on
+ *     narrow screens, Compare as a row between), with synced scroll so
  *     the two sides stay aligned while reading. The editors are the shared
  *     lazily-loaded CodeMirror (plain text): it renders only the visible
  *     lines, so typing in a multi-MB input stays instant where a textarea
  *     re-laid-out the whole document on every key.
- *   - `InputsStrip` — collapsed ("Hide inputs" / `e`). One line with the
- *     side line counts and a "Show inputs" button.
  *
  * Synced scroll uses a guard flag (`syncingFrom`) to prevent the cyclic
  * "A scrolled → set B → B fires onScroll → set A" feedback loop. The
@@ -23,31 +22,6 @@ import { SideAction, SideHeader } from "./chrome";
  * capture-phase one on each side's box (scroll doesn't bubble, but it
  * does capture) and the scrollers are looked up when an event arrives.
  */
-
-export interface InputsStripProps {
-  leftLines: number;
-  rightLines: number;
-  onEdit: () => void;
-}
-
-export function InputsStrip({ leftLines, rightLines, onEdit }: InputsStripProps) {
-  return (
-    <div className="flex min-h-[42px] items-center gap-3 border-b border-border-subtle px-4 text-[13px]">
-      <span className="font-bold">Inputs hidden</span>
-      <span className="font-mono text-xs text-text-faint">
-        {leftLines.toLocaleString()} ↔ {rightLines.toLocaleString()} lines
-      </span>
-      <span className="grow" />
-      <button
-        type="button"
-        onClick={onEdit}
-        className="inline-flex min-h-9 cursor-pointer items-center rounded-lg px-2.5 font-semibold text-text-key transition-colors hover:bg-surface-soft"
-      >
-        Show inputs
-      </button>
-    </div>
-  );
-}
 
 export interface InputsPanelProps {
   left: string;
@@ -58,6 +32,8 @@ export interface InputsPanelProps {
   /** Each side's box (wraps its editor) — for synced scroll and `focusInput`. */
   leftRef: React.RefObject<HTMLDivElement | null>;
   rightRef: React.RefObject<HTMLDivElement | null>;
+  /** Between the two inputs (the Compare column); a row between them when stacked. */
+  middle?: ReactNode;
 }
 
 const scrollerOf = (box: HTMLElement | null) => box?.querySelector<HTMLElement>(".cm-scroller") ?? null;
@@ -73,7 +49,7 @@ export function focusInput(box: () => HTMLElement | null, tries = 30) {
   else if (tries > 0) requestAnimationFrame(() => focusInput(box, tries - 1));
 }
 
-export function InputsPanel({ left, right, onChangeLeft, onChangeRight, onPasteError, leftRef, rightRef }: InputsPanelProps) {
+export function InputsPanel({ left, right, onChangeLeft, onChangeRight, onPasteError, leftRef, rightRef, middle }: InputsPanelProps) {
   const syncingFrom = useRef<"left" | "right" | null>(null);
 
   useEffect(() => {
@@ -107,8 +83,9 @@ export function InputsPanel({ left, right, onChangeLeft, onChangeRight, onPasteE
   }, [leftRef, rightRef]);
 
   return (
-    <div className="flex flex-wrap border-b border-border-subtle">
+    <div className="flex flex-col border-b border-border-subtle md:flex-row">
       <InputSide side="left" label="Original" value={left} onChange={onChangeLeft} onPasteError={onPasteError} boxRef={leftRef} />
+      {middle}
       <InputSide side="right" label="Changed" value={right} onChange={onChangeRight} onPasteError={onPasteError} boxRef={rightRef} />
     </div>
   );
@@ -145,7 +122,7 @@ function InputSide({
   };
 
   return (
-    <div ref={boxRef} className={`flex min-w-0 flex-[1_1_340px] flex-col ${side === "left" ? "border-r border-border-subtle" : ""}`}>
+    <div ref={boxRef} className="flex min-w-0 flex-col md:flex-1">
       <SideHeader side={side} label={label} meta={value ? `${value.length.toLocaleString()} chars` : undefined}>
         <SideAction label={`Paste into ${label}`} onClick={() => void paste()}>
           <Clipboard size={14} aria-hidden />
@@ -172,9 +149,60 @@ function InputSide({
         padding="14px 16px"
         ariaLabel={`${label} text`}
         placeholder={`Paste the ${label.toLowerCase()} text…`}
-        // Vertically resizable like the textarea was (the editor fills the host).
-        className="h-[220px] resize-y overflow-hidden text-[12.5px] sm:text-[13px]"
+        // The inputs get the workspace (the diff is a separate step).
+        className="h-[40dvh] overflow-hidden text-base md:h-[max(var(--ws-min,520px),calc(100dvh-var(--chrome-top,165px)-150px))]"
       />
+    </div>
+  );
+}
+
+/**
+ * Edit step's Compare column (jsondiff.com layout): Compare vertically
+ * centred between the inputs, what it will find underneath, and a sample to
+ * try. A plain row between the stacked inputs on narrow screens.
+ */
+export function CompareColumn({
+  ready,
+  total,
+  onCompare,
+  onSample,
+  modKey,
+}: {
+  ready: boolean;
+  total: number;
+  onCompare: () => void;
+  onSample: () => void;
+  modKey: string;
+}) {
+  let msg: ReactNode = <span className="text-text-faint">Paste text on both sides</span>;
+  if (ready)
+    msg = total ? (
+      <span className="text-text-muted">
+        <b className="font-mono text-text tabular-nums">{total.toLocaleString()}</b> {total === 1 ? "difference" : "differences"}
+      </span>
+    ) : (
+      <span className="font-semibold text-success-text">Identical</span>
+    );
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-3 border-y border-border-subtle bg-surface px-3 py-3 text-center text-xs md:w-[148px] md:flex-col md:flex-nowrap md:border-x md:border-y-0">
+      <button
+        type="button"
+        onClick={onCompare}
+        disabled={!ready}
+        className="btn-action inline-flex min-h-11 cursor-pointer flex-col items-center justify-center rounded-[10px] px-5 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40 md:w-full md:px-3"
+      >
+        Compare
+        <span aria-hidden className="hidden font-mono text-[11px] font-semibold opacity-60 sm:inline">
+          {modKey} ↵
+        </span>
+      </button>
+      <span aria-live="polite">{msg}</span>
+      <span className="text-text-faint">
+        or try some{" "}
+        <button type="button" onClick={onSample} className="cursor-pointer text-clay-light underline-offset-2 hover:underline">
+          sample text
+        </button>
+      </span>
     </div>
   );
 }
