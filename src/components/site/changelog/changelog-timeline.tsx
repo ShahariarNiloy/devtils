@@ -74,7 +74,7 @@ export function ChangelogTimeline({ releases, tags }: { releases: ReleaseView[];
         </p>
       </div>
 
-      <ol className="m-0 ml-1.5 flex list-none flex-col border-l border-white/10 p-0">
+      <ol className="m-0 ml-1.5 flex list-none flex-col border-l border-ink/10 p-0">
         {shown.map((r) => (
           <li key={`${r.date}:${r.title}`} className="relative pb-9 pl-7">
             <span
@@ -94,7 +94,7 @@ export function ChangelogTimeline({ releases, tags }: { releases: ReleaseView[];
               {r.highlights.map((h) => (
                 <li
                   key={h}
-                  className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5 border-b border-white/[.05] py-2.5 last:border-b-0"
+                  className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5 border-b border-ink/[.05] py-2.5 last:border-b-0"
                 >
                   <span
                     className={cn(

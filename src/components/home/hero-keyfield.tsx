@@ -45,8 +45,8 @@ export function HeroKeyfield() {
           >
             <defs>
               <linearGradient id="hk-fill" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#1d1c19" />
-                <stop offset="1" stopColor="#0f0f0d" />
+                <stop offset="0" stopColor="var(--color-key-top)" />
+                <stop offset="1" stopColor="var(--color-canvas)" />
               </linearGradient>
               <symbol id="hk-key" overflow="visible">
                 <g transform="rotate(45)">
@@ -57,7 +57,7 @@ export function HeroKeyfield() {
                     height="62"
                     rx="13"
                     fill="url(#hk-fill)"
-                    stroke="rgba(246,242,234,.15)"
+                    stroke="var(--hero-key-line)"
                     strokeWidth="1"
                   />
                   <rect
@@ -85,8 +85,8 @@ export function HeroKeyfield() {
                 height="62"
                 rx="13"
                 transform={`translate(${x} ${y}) rotate(45)`}
-                fill="#16150f"
-                stroke="rgba(246,242,234,.15)"
+                fill="var(--color-toolbar)"
+                stroke="var(--hero-key-line)"
                 strokeWidth="1"
               />
             ))}
@@ -111,7 +111,7 @@ export function HeroKeyfield() {
                   y={y}
                   fontSize={accent ? 22 : 18}
                   fill={
-                    accent ? "rgba(240,201,160,.45)" : "rgba(246,242,234,.22)"
+                    accent ? "color-mix(in oklab, var(--color-tier-pro-text) 45%, transparent)" : "color-mix(in oklab, var(--color-text) 22%, transparent)"
                   }
                 >
                   {ch}
@@ -123,7 +123,7 @@ export function HeroKeyfield() {
       </div>
       {/* Fade the floor out before the next section's heading (the board let
           keys run behind "Paste anything, or press ⌘K"; clearer without). */}
-      <div className="absolute inset-x-0 bottom-0 h-[300px] bg-[linear-gradient(to_bottom,rgba(11,11,10,0),var(--color-bg)_62%)]" />
+      <div className="absolute inset-x-0 bottom-0 h-[300px] bg-[linear-gradient(to_bottom,transparent,var(--color-bg)_62%)]" />
     </div>
   );
 }

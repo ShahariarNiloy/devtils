@@ -67,7 +67,7 @@ export function CatalogueView({ json, sections, featured, roadmap, total, live, 
     <main id="main" className="mx-auto w-full max-w-[1160px] flex-1 px-6 pb-24">
       {/* HEADER */}
       <div className="relative flex flex-col items-center gap-6 pt-16 text-center">
-        <div aria-hidden="true" className="pointer-events-none absolute top-2.5 left-1/2 h-[300px] w-[760px] max-w-full -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(197,142,94,.16),rgba(197,142,94,0))]" />
+        <div aria-hidden="true" className="pointer-events-none absolute top-2.5 left-1/2 h-[300px] w-[760px] max-w-full -translate-x-1/2 bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-accent)_16%,transparent),transparent)] [[data-theme=light]_&]:hidden" />
         <h1 className="relative m-0 font-sans text-[clamp(34px,4vw,48px)] leading-[1.06] font-bold tracking-[-0.04em]">
           All tools<span className="text-text-faint"> · {total}</span>
         </h1>
@@ -78,7 +78,7 @@ export function CatalogueView({ json, sections, featured, roadmap, total, live, 
           </Link>
         </p>
 
-        <div className="relative flex w-full max-w-[660px] items-center gap-3 rounded-[14px] bg-[rgba(28,28,26,.96)] px-4 py-3.5 text-left shadow-search-glow">
+        <div className="relative flex w-full max-w-[660px] items-center gap-3 rounded-[14px] bg-[color-mix(in_oklab,var(--color-surface-soft)_96%,transparent)] [[data-theme=light]_&]:bg-editor px-4 py-3.5 text-left shadow-search-glow">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-faint)" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           <label htmlFor="tools-q" className="sr-only">Search tools</label>
           <input
@@ -111,7 +111,7 @@ export function CatalogueView({ json, sections, featured, roadmap, total, live, 
                 onClick={() => setTask(k.id)}
                 className={cn(
                   "min-h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium transition-colors",
-                  on ? "border-brand bg-brand text-on-brand" : "border-white/10 text-text-tertiary hover:text-text",
+                  on ? "border-brand bg-brand text-on-brand" : "border-ink/10 text-text-tertiary hover:text-text",
                 )}
               >
                 {k.label}
@@ -152,7 +152,7 @@ export function CatalogueView({ json, sections, featured, roadmap, total, live, 
           {/* JSON — full width */}
           {jsonRows.length > 0 && (
             <section id="cat-json" aria-labelledby="h-cat-json" className="surface-panel relative scroll-mt-6 overflow-hidden rounded-[18px] p-[18px]">
-              <div aria-hidden="true" className="pointer-events-none absolute -top-[120px] -left-20 h-[260px] w-[360px] bg-[radial-gradient(closest-side,rgba(197,142,94,.16),rgba(197,142,94,0))]" />
+              <div aria-hidden="true" className="pointer-events-none absolute -top-[120px] -left-20 h-[260px] w-[360px] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-accent)_16%,transparent),transparent)] [[data-theme=light]_&]:hidden" />
               <PanelHead id="h-cat-json" tint={json.tint} name={json.name} count={jsonRows.length} className="relative mb-3" longLink />
               {jsonPlain.length > 0 && (
                 <div className="relative grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-x-3 gap-y-1">
@@ -170,7 +170,7 @@ export function CatalogueView({ json, sections, featured, roadmap, total, live, 
                       key={r.slug}
                       href={`/tools/${r.slug}`}
                       aria-label={r.name}
-                      className="surface-key inline-flex min-h-[34px] items-center gap-[7px] rounded-[9px] px-[11px] text-[13px] font-semibold text-[#ece7dc] transition-colors hover:border-clay-light/60 hover:text-[#ece7dc]"
+                      className="surface-key inline-flex min-h-[34px] items-center gap-[7px] rounded-[9px] px-[11px] text-[13px] font-semibold text-text-key transition-colors hover:border-clay-light/60 hover:text-text-key"
                     >
                       <span aria-hidden="true" className="font-mono text-[10px] text-clay-light">{r.glyph}</span>
                       {r.conv?.short}
@@ -178,14 +178,14 @@ export function CatalogueView({ json, sections, featured, roadmap, total, live, 
                   ))}
                   {jsonIn.length > 0 && (
                     <>
-                      {jsonOut.length > 0 && <span aria-hidden="true" className="mx-1.5 h-5 w-px bg-white/10" />}
+                      {jsonOut.length > 0 && <span aria-hidden="true" className="mx-1.5 h-5 w-px bg-ink/10" />}
                       <span className="font-mono text-xs text-text-faint">→ JSON</span>
                       {jsonIn.map((r) => (
                         <Link
                           key={r.slug}
                           href={`/tools/${r.slug}`}
                           aria-label={`${r.name} (coming soon)`}
-                          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-[9px] border border-dashed border-white/16 px-[11px] text-[13px] font-semibold text-text-tertiary transition-colors hover:border-clay-light/60 hover:text-text"
+                          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-[9px] border border-dashed border-ink/16 px-[11px] text-[13px] font-semibold text-text-tertiary transition-colors hover:border-clay-light/60 hover:text-text"
                         >
                           {r.conv?.short}
                           {!r.live && <span className="text-[11px] text-text-faint">soon</span>}
@@ -241,11 +241,11 @@ export function CatalogueView({ json, sections, featured, roadmap, total, live, 
 
       {/* ROADMAP */}
       {roadmap.length > 0 && (
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-2xl border border-clay-light/22 [background:radial-gradient(120%_120%_at_100%_0%,rgba(197,142,94,.12),rgba(20,18,15,.5)_60%),#121110] px-[18px] py-3.5">
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-2xl border border-clay-light/22 [background:radial-gradient(120%_120%_at_100%_0%,color-mix(in_oklab,var(--color-accent)_12%,transparent),transparent_60%),var(--color-surface)] px-[18px] py-3.5 [[data-theme=light]_&]:border-border [[data-theme=light]_&]:[background:var(--color-surface)]">
           <span className="text-sm font-bold">Coming next</span>
           <span className="flex flex-wrap gap-1.5">
             {roadmap.map((r) => (
-              <span key={r} className="rounded-lg border border-dashed border-white/16 px-2.5 py-[3px] text-[13px] text-text-muted">{r}</span>
+              <span key={r} className="rounded-lg border border-dashed border-ink/16 px-2.5 py-[3px] text-[13px] text-text-muted">{r}</span>
             ))}
           </span>
           <span className="grow" />
@@ -304,7 +304,7 @@ function ToolRow({ row, tint, tall }: { row: CatalogueRow; tint: Tint; tall?: bo
     <Link
       href={`/tools/${row.slug}`}
       className={cn(
-        "group flex items-center gap-3 rounded-[10px] text-text transition-colors duration-[140ms] hover:bg-white/[.045] hover:text-text",
+        "group flex items-center gap-3 rounded-[10px] text-text transition-colors duration-[140ms] hover:bg-ink/[.045] hover:text-text",
         tall ? "min-h-14 px-2.5 py-1.5" : "min-h-[52px] px-2 py-1.5",
         !row.live && "opacity-80",
       )}
@@ -316,7 +316,7 @@ function ToolRow({ row, tint, tall }: { row: CatalogueRow; tint: Tint; tall?: bo
         <span className="text-sm font-semibold">{row.name}</span>
         {row.desc && <span className="text-[12.5px] text-text-faint">{row.desc}</span>}
       </span>
-      {!row.live && <span className="rounded-md border border-white/10 px-[7px] py-0.5 text-[11px] text-text-tertiary">soon</span>}
+      {!row.live && <span className="rounded-md border border-ink/10 px-[7px] py-0.5 text-[11px] text-text-tertiary">soon</span>}
       <span aria-hidden="true" className="-translate-x-1 text-text-faint opacity-0 transition-[opacity,transform] duration-[140ms] group-hover:translate-x-0 group-hover:opacity-100">
         →
       </span>

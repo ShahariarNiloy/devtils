@@ -64,9 +64,9 @@ export function WhySection() {
           {PILLARS.map((p) => (
             <li
               key={p.n}
-              className="flex flex-col gap-3.5 rounded-[18px] border border-white/[.07] bg-[rgba(18,18,17,.6)] p-6"
+              className="flex flex-col gap-3.5 rounded-[18px] border border-ink/[.07] bg-surface/60 p-6"
             >
-              <div className="flex h-[190px] items-center justify-center rounded-xl bg-[#0d0d0c] px-1 py-1.5">
+              <div className="flex h-[190px] items-center justify-center rounded-xl bg-editor px-1 py-1.5">
                 {p.art}
               </div>
               <span className="font-mono text-xs text-clay-light">{p.n}</span>

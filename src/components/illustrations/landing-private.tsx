@@ -7,7 +7,7 @@ const DASH_WIDE = { strokeDasharray: "4 6" } as const;
  * inside the browser window; the request to servers outside is crossed out.
  */
 export function LandingPrivateArt({ className }: { className?: string }) {
-  const label = "rgba(246,242,234,.45)";
+  const label = "color-mix(in oklab, var(--color-text) 45%, transparent)";
   return (
     <LineArt
       viewBox="0 0 560 320"
@@ -20,7 +20,7 @@ export function LandingPrivateArt({ className }: { className?: string }) {
       <circle cx="60" cy="50" r="4.5" stroke="var(--illus-mid)" />
       <circle cx="76" cy="50" r="4.5" stroke="var(--illus-mid)" />
       <rect x="120" y="40" width="200" height="20" rx="10" stroke="var(--illus-faint)" />
-      <text x="220" y="54" textAnchor="middle" fill="rgba(246,242,234,.5)" fontSize="10">utilyx.dev</text>
+      <text x="220" y="54" textAnchor="middle" fill="color-mix(in oklab, var(--color-text) 50%, transparent)" fontSize="10">utilyx.dev</text>
 
       <rect x="48" y="104" width="92" height="132" rx="10" stroke="var(--illus-strong)" />
       <path d="M62 124H106" stroke="var(--illus-mid)" />
@@ -42,7 +42,7 @@ export function LandingPrivateArt({ className }: { className?: string }) {
 
       {/* the utilyx mark */}
       <g transform="translate(220 170) rotate(45)">
-        <rect x="-21" y="-21" width="19" height="19" rx="5" stroke="var(--illus-accent)" fill="rgba(224,160,114,.18)" />
+        <rect x="-21" y="-21" width="19" height="19" rx="5" stroke="var(--illus-accent)" fill="color-mix(in oklab, var(--color-clay-light) 18%, transparent)" />
         <rect x="2" y="-21" width="19" height="19" rx="5" stroke="var(--illus-strong)" />
         <rect x="2" y="2" width="19" height="19" rx="5" stroke="var(--illus-strong)" />
         <rect x="-21" y="2" width="19" height="19" rx="5" stroke="var(--illus-strong)" />
@@ -61,7 +61,7 @@ export function LandingPrivateArt({ className }: { className?: string }) {
         <rect x="474" y="178" width="66" height="22" rx="6" />
         <circle cx="488" cy="189" r="2.5" />
       </g>
-      <text x="507" y="218" textAnchor="middle" fill="rgba(246,242,234,.35)" fontSize="10">0 requests</text>
+      <text x="507" y="218" textAnchor="middle" fill="color-mix(in oklab, var(--color-text) 35%, transparent)" fontSize="10">0 requests</text>
     </LineArt>
   );
 }

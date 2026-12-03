@@ -6,16 +6,16 @@ import { PasteDemo } from "./paste-demo";
  */
 export function HeroDemo() {
   return (
-    <div className="flex w-full max-w-[1000px] flex-col overflow-hidden rounded-[20px] [background:radial-gradient(120%_80%_at_50%_100%,rgba(167,111,62,.22),rgba(11,11,10,0)_60%),#0f0f0e] shadow-window">
+    <div className="flex w-full max-w-[1000px] flex-col overflow-hidden rounded-[20px] [background:radial-gradient(120%_80%_at_50%_100%,color-mix(in_oklab,var(--color-clay)_22%,transparent),transparent_60%),var(--color-canvas)] shadow-window [[data-theme=light]_&]:[background:radial-gradient(120%_80%_at_50%_100%,color-mix(in_oklab,var(--color-accent)_7%,transparent),transparent_60%),var(--color-surface)]">
       {/* browser chrome */}
       <div className="flex items-center gap-3.5 border-b border-border-subtle px-4 py-3">
         <span aria-hidden="true" className="flex gap-[7px]">
-          <span className="size-[11px] rounded-full bg-[#3a3833]" />
-          <span className="size-[11px] rounded-full bg-[#3a3833]" />
-          <span className="size-[11px] rounded-full bg-[#3a3833]" />
+          <span className="size-[11px] rounded-full bg-ink/15" />
+          <span className="size-[11px] rounded-full bg-ink/15" />
+          <span className="size-[11px] rounded-full bg-ink/15" />
         </span>
         <span className="flex grow justify-center">
-          <span className="inline-flex items-center gap-2 rounded-lg bg-white/[.04] px-3.5 py-[5px] font-mono text-xs text-text-tertiary">
+          <span className="inline-flex items-center gap-2 rounded-lg bg-ink/[.04] px-3.5 py-[5px] font-mono text-xs text-text-tertiary">
             <svg
               width="12"
               height="12"

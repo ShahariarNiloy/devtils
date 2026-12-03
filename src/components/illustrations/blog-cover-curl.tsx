@@ -7,8 +7,8 @@ const S = "var(--illus-strong)";
 const M = "var(--illus-mid)";
 const F = "var(--illus-faint)";
 const A = "var(--illus-accent)";
-const T45 = "rgba(246,242,234,.45)";
-const T65 = "rgba(246,242,234,.65)";
+const T45 = "color-mix(in oklab, var(--color-text) 45%, transparent)";
+const T65 = "color-mix(in oklab, var(--color-text) 65%, transparent)";
 
 export const coverCurl = (
   <>

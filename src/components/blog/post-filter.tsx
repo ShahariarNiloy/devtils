@@ -31,7 +31,7 @@ export function PostFilter({ tags, items }: { tags: string[]; items: FilterItem[
               onClick={() => setTag(t)}
               className={cn(
                 "min-h-9 cursor-pointer rounded-full border px-3.5 text-[13px] font-semibold transition-colors",
-                on ? "border-brand bg-brand text-on-brand" : "border-white/[.12] text-text-tertiary hover:text-text",
+                on ? "border-brand bg-brand text-on-brand" : "border-ink/[.12] text-text-tertiary hover:text-text",
               )}
             >
               {t}

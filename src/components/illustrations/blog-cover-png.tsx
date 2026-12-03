@@ -9,8 +9,8 @@ const S = "var(--illus-strong)";
 const M = "var(--illus-mid)";
 const F = "var(--illus-faint)";
 const A = "var(--illus-accent)";
-const T45 = "rgba(246,242,234,.45)";
-const T50 = "rgba(246,242,234,.5)";
+const T45 = "color-mix(in oklab, var(--color-text) 45%, transparent)";
+const T50 = "color-mix(in oklab, var(--color-text) 50%, transparent)";
 
 /** 6×4 pixel grid; stroke strength fades left→right like a gradient. */
 const GRID_STROKES = [S, S, M, M, F, F];

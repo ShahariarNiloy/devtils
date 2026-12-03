@@ -117,7 +117,7 @@ export function CategoriesIndex() {
         </div>
         <Link
           href="/request"
-          className="inline-flex min-h-11 items-center rounded-[11px] border border-white/16 px-[18px] text-sm font-bold text-text hover:border-white/30 hover:text-text"
+          className="inline-flex min-h-11 items-center rounded-[11px] border border-ink/16 px-[18px] text-sm font-bold text-text hover:border-ink/30 hover:text-text"
         >
           Request a tool
         </Link>

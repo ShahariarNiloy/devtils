@@ -12,7 +12,7 @@ export function LandingFastArt({ className }: { className?: string }) {
       <text x="88" y="68" textAnchor="middle" fill="var(--illus-accent)" fontSize="17">K</text>
       <path className="illus-flow" d="M118 62H140" stroke="var(--illus-mid)" />
       <rect x="146" y="44" width="70" height="36" rx="18" stroke="var(--illus-strong)" />
-      <text x="181" y="67" textAnchor="middle" fill="rgba(246,242,234,.8)" fontSize="13">jwt</text>
+      <text x="181" y="67" textAnchor="middle" fill="color-mix(in oklab, var(--color-text) 80%, transparent)" fontSize="13">jwt</text>
       <path className="illus-flow" d="M222 62H240" stroke="var(--illus-mid)" />
       <rect x="246" y="40" width="44" height="44" rx="10" stroke="var(--illus-strong)" />
       <path d="M276 54v10h-14M266 60l-4 4 4 4" stroke="var(--illus-strong)" />

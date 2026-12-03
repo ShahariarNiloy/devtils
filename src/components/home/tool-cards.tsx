@@ -89,7 +89,7 @@ export function ToolCards({
               </span>
             </div>
             <p className="m-0 text-sm text-text-muted">{c.desc}</p>
-            <pre className={cn("m-0 mt-auto overflow-hidden rounded-xl border border-border-subtle bg-[rgba(11,11,10,.55)] p-3.5 font-mono text-[12.5px] leading-[1.6] whitespace-pre", CODE[c.tint])}>
+            <pre className={cn("m-0 mt-auto overflow-hidden rounded-xl border border-border-subtle bg-bg/55 p-3.5 font-mono text-[12.5px] leading-[1.6] whitespace-pre", CODE[c.tint])}>
               {c.sample}
             </pre>
           </Link>

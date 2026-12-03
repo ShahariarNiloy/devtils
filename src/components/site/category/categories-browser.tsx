@@ -24,10 +24,10 @@ export interface BrowseCategory {
 }
 
 const TINT_HEX: Record<Tint, { solid: string; glow: string }> = {
-  clay: { solid: "#e0a072", glow: "rgba(224,160,114,.16)" },
-  teal: { solid: "#6fa6af", glow: "rgba(111,166,175,.16)" },
-  sage: { solid: "#adb99a", glow: "rgba(173,185,154,.16)" },
-  rose: { solid: "#d08070", glow: "rgba(208,128,112,.16)" },
+  clay: { solid: "var(--color-cat-clay)", glow: "color-mix(in oklab, var(--color-cat-clay) 16%, transparent)" },
+  teal: { solid: "var(--color-cat-teal)", glow: "color-mix(in oklab, var(--color-cat-teal) 16%, transparent)" },
+  sage: { solid: "var(--color-cat-sage)", glow: "color-mix(in oklab, var(--color-cat-sage) 16%, transparent)" },
+  rose: { solid: "var(--color-cat-rose)", glow: "color-mix(in oklab, var(--color-cat-rose) 16%, transparent)" },
 };
 
 interface Built {
@@ -71,8 +71,8 @@ function Chip({
         "inline-flex items-center gap-[7px] rounded-[7px] border px-[9px] text-[12.5px]",
         glyph ? "min-h-[30px] rounded-lg px-2.5 text-[13px]" : "min-h-[26px]",
         hit
-          ? "border-[rgba(224,160,114,.45)] bg-[rgba(224,160,114,.14)] text-text"
-          : "border-white/7 bg-white/[.04] text-[#d6d2c6]",
+          ? "border-clay-light/45 bg-clay-light/14 text-text"
+          : "border-ink/7 bg-ink/[.04] text-text-strong",
         !tool.live && "opacity-60",
       )}
     >
@@ -115,7 +115,7 @@ export function CategoriesBrowser({
   return (
     <>
       <div className="-mt-2 mb-7 flex flex-wrap items-center gap-3">
-        <label className="flex min-h-12 max-w-[560px] flex-[1_1_360px] items-center gap-2.5 rounded-xl border border-white/10 bg-[#121211] px-3.5 focus-within:border-white/20">
+        <label className="flex min-h-12 max-w-[560px] flex-[1_1_360px] items-center gap-2.5 rounded-xl border border-ink/10 bg-surface px-3.5 focus-within:border-ink/20">
           <Search size={16} className="shrink-0 text-text-faint" aria-hidden />
           <input
             type="search"
@@ -143,11 +143,11 @@ export function CategoriesBrowser({
       {feat ? (
         <Link
           href={feat.cat.href}
-          className="surface-panel relative mb-3.5 grid items-center gap-x-9 gap-y-6 overflow-hidden rounded-[22px] [background:radial-gradient(70%_120%_at_100%_0%,rgba(197,142,94,.16),transparent_60%),#121211] p-5 text-text transition-colors duration-[140ms] hover:border-clay-light/40 hover:text-text sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] sm:px-8 sm:py-7"
+          className="surface-panel relative mb-3.5 grid items-center gap-x-9 gap-y-6 overflow-hidden rounded-[22px] [background:radial-gradient(70%_120%_at_100%_0%,color-mix(in_oklab,var(--color-accent)_16%,transparent),transparent_60%),var(--color-surface)] p-5 text-text transition-colors duration-[140ms] hover:border-clay-light/40 hover:text-text sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] sm:px-8 sm:py-7"
         >
           <div className="flex min-w-0 flex-col gap-3.5">
             <div className="flex items-center gap-2.5">
-              <span className="rounded-full bg-[rgba(224,160,114,.14)] px-2.5 py-[3px] text-xs font-bold text-clay-cream">
+              <span className="rounded-full bg-clay-light/14 px-2.5 py-[3px] text-xs font-bold text-clay-cream">
                 Most used
               </span>
               <span className="font-mono text-xs text-text-faint">
@@ -199,9 +199,9 @@ export function CategoriesBrowser({
               >
                 <div
                   aria-hidden="true"
-                  className="flex h-[132px] items-center justify-center border-b border-white/5 px-10 py-3.5"
+                  className="flex h-[132px] items-center justify-center border-b border-ink/5 px-10 py-3.5"
                   style={{
-                    background: `radial-gradient(80% 100% at 50% 100%, ${tint.glow}, transparent 70%), #0d0d0c`,
+                    background: `radial-gradient(80% 100% at 50% 100%, ${tint.glow}, transparent 70%), var(--color-editor)`,
                   }}
                 >
                   <div className="w-full max-w-[210px]">{art[cat.key]}</div>
@@ -219,8 +219,8 @@ export function CategoriesBrowser({
                         className={cn(
                           "rounded-full px-2 py-0.5 text-[11px] font-bold",
                           cat.badge === "New"
-                            ? "bg-[rgba(111,166,175,.16)] text-[#9fcbd2]"
-                            : "bg-white/7 text-text-tertiary",
+                            ? "bg-tier-ai-bg text-tier-ai-text"
+                            : "bg-ink/7 text-text-tertiary",
                         )}
                       >
                         {cat.badge}

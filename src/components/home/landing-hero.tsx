@@ -9,16 +9,16 @@ export function LandingHero() {
     // (and its wandering clay key) shows below the buttons.
     <section className="relative flex flex-col items-center px-6 pt-[110px] pb-[112px] text-center lg:pb-10">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute top-10 left-1/2 h-[520px] w-[900px] max-w-[120%] -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(197,142,94,.30),rgba(197,142,94,.08)_55%,rgba(197,142,94,0))] opacity-[.85]" />
+        <div className="absolute top-10 left-1/2 h-[520px] w-[900px] max-w-[120%] -translate-x-1/2 bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-accent)_30%,transparent),color-mix(in_oklab,var(--color-accent)_8%,transparent)_55%,transparent)] opacity-[.85] [[data-theme=light]_&]:opacity-[.3]" />
         <HeroKeyfield />
         {/* Readability: a soft dark pool under the lede and buttons so the
             keycaps that reach up behind them never compete with the text. */}
-        <div className="absolute top-[300px] left-1/2 h-[300px] w-[760px] max-w-full -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(11,11,10,.62),rgba(11,11,10,0))]" />
+        <div className="absolute top-[300px] left-1/2 h-[300px] w-[760px] max-w-full -translate-x-1/2 bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-bg)_62%,transparent),transparent)]" />
       </div>
 
       <Link
         href="/#changelog"
-        className="relative mb-8 inline-flex items-center gap-2 rounded-full border border-clay-light/40 bg-[rgba(26,20,14,.7)] px-3.5 py-1.5 text-[13px] text-clay-cream hover:text-clay-cream"
+        className="relative mb-8 inline-flex items-center gap-2 rounded-full border border-clay-light/40 bg-[color-mix(in_oklab,color-mix(in_oklab,var(--color-accent)_8%,var(--color-bg))_70%,transparent)] px-3.5 py-1.5 text-[13px] text-clay-cream hover:text-clay-cream"
       >
         {LIVE_COUNT} tools live · {PRIVACY_PROMISE.toLowerCase()}
         <svg
@@ -51,13 +51,13 @@ export function LandingHero() {
           className="btn-action inline-flex min-h-[46px] items-center gap-2.5 rounded-[11px] px-5 text-[15px] font-semibold shadow-btn-primary"
         >
           Browse all tools
-          <kbd className="rounded-[5px] bg-[rgba(26,26,24,.1)] px-1.5 py-px font-mono text-xs text-[#3d4435]">
+          <kbd className="rounded-[5px] bg-on-brand/10 px-1.5 py-px font-mono text-xs text-on-brand/80">
             ↵
           </kbd>
         </Link>
         <Link
           href="/tools/json-formatter"
-          className="inline-flex min-h-[46px] items-center rounded-[11px] border border-border-strong bg-white/[.03] px-5 text-[15px] font-medium text-text hover:text-white"
+          className="inline-flex min-h-[46px] items-center rounded-[11px] border border-border-strong bg-ink/[.03] px-5 text-[15px] font-medium text-text hover:text-brand-hover"
         >
           Try JSON Formatter
         </Link>

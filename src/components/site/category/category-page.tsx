@@ -77,7 +77,7 @@ export function CategoryPage({ view }: { view: CategoryView }) {
         {Drawing && (
           <div
             aria-hidden="true"
-            className="w-full max-w-[320px] flex-[0_1_360px] rounded-[18px] border border-white/6 bg-[#0d0d0c] bg-[radial-gradient(80%_90%_at_50%_100%,rgba(197,142,94,.12),transparent_70%)] px-[22px] py-[18px] sm:max-w-[380px]"
+            className="w-full max-w-[320px] flex-[0_1_360px] rounded-[18px] border border-ink/6 bg-editor bg-[radial-gradient(80%_90%_at_50%_100%,color-mix(in_oklab,var(--color-accent)_12%,transparent),transparent_70%)] px-[22px] py-[18px] sm:max-w-[380px]"
           >
             <Drawing className="w-full" />
           </div>
@@ -106,7 +106,7 @@ export function CategoryPage({ view }: { view: CategoryView }) {
         {view.stats.map((s) => (
           <li
             key={s}
-            className="inline-flex min-h-8 items-center rounded-full bg-white/5 px-3 text-[13px] text-text-strong"
+            className="inline-flex min-h-8 items-center rounded-full bg-ink/5 px-3 text-[13px] text-text-strong"
           >
             {s}
           </li>
@@ -138,7 +138,7 @@ export function CategoryPage({ view }: { view: CategoryView }) {
                 </span>
                 <span className="grow text-base font-bold">{t.name}</span>
                 {!t.live && (
-                  <span className="rounded-full border border-white/12 px-2 py-0.5 text-[11px] text-text-tertiary">
+                  <span className="rounded-full border border-ink/12 px-2 py-0.5 text-[11px] text-text-tertiary">
                     soon
                   </span>
                 )}

@@ -10,7 +10,7 @@ import { CopyButton } from "./copy-button";
  * Server component; the code-block Copy button is the only client island.
  */
 
-const LINK = "text-[#e8b48a] underline decoration-clay-light/40 underline-offset-[3px] hover:decoration-clay-light";
+const LINK = "text-[color-mix(in_oklab,var(--color-clay-light)_70%,var(--color-clay-cream))] underline decoration-clay-light/40 underline-offset-[3px] hover:decoration-clay-light";
 
 function Inline({ spans }: { spans: Span[] }) {
   return spans.map((s, i) => {
@@ -33,7 +33,7 @@ function Inline({ spans }: { spans: Span[] }) {
           <code
             key={i}
             className={cn(
-              "rounded-[5px] bg-white/[.07] px-1.5 py-px font-mono [font-variant-ligatures:none] text-[0.86em] text-text",
+              "rounded-[5px] bg-ink/[.07] px-1.5 py-px font-mono [font-variant-ligatures:none] text-[0.86em] text-text",
               s.bold && "font-bold",
             )}
           >
@@ -52,7 +52,7 @@ function Inline({ spans }: { spans: Span[] }) {
 
 function CodeBlock({ lang, code }: { lang: string; code: string }) {
   return (
-    <figure className="m-0 overflow-hidden rounded-xl border border-white/[.08] bg-[#0d0d0c]">
+    <figure className="m-0 overflow-hidden rounded-xl border border-ink/[.08] bg-editor">
       <figcaption className="flex items-center border-b border-border-subtle px-3.5 py-2 font-mono text-[11px] text-text-faint">
         <span className="grow">{lang}</span>
         <CopyButton text={code} />
@@ -88,7 +88,7 @@ function ListBlock({ ordered, items }: { ordered: boolean; items: Span[][] }) {
 
 function TableBlock({ head, rows }: { head: Span[][]; rows: Span[][][] }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-white/[.08]">
+    <div className="overflow-hidden rounded-xl border border-ink/[.08]">
       <table className="w-full table-fixed border-collapse text-[13px] leading-normal sm:text-sm">
         <thead>
           <tr className="bg-toolbar">
@@ -139,7 +139,7 @@ function BlockView({ block }: { block: Block }) {
       );
     case "quote":
       return (
-        <aside className="rounded-xl border-l-[3px] border-clay-light bg-clay-light/[.08] px-[18px] py-3.5 text-[#f0e2d0]">
+        <aside className="rounded-xl border-l-[3px] border-clay-light bg-clay-light/[.08] px-[18px] py-3.5 text-[color-mix(in_oklab,var(--color-clay-cream)_45%,var(--color-text))]">
           <Inline spans={block.s} />
         </aside>
       );

@@ -9,7 +9,7 @@ import { Dropdown } from "@/components/primitives/select";
 const EMPTY = (category: string): RequestDraft => ({ name: "", what: "", category, email: "" });
 
 const FIELD =
-  "w-full rounded-[10px] border bg-bg text-[15px] text-text font-[inherit] placeholder:text-placeholder outline-none transition-[border-color,box-shadow] duration-150 focus:border-[rgba(224,160,114,0.6)] focus:shadow-[0_0_0_3px_rgba(224,160,114,0.15)]";
+  "w-full rounded-[10px] border bg-bg text-[15px] text-text font-[inherit] placeholder:text-placeholder outline-none transition-[border-color,box-shadow] duration-150 focus:border-clay-light/60 focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-clay-light)_15%,transparent)]";
 
 function Field({
   id,

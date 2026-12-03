@@ -11,7 +11,7 @@ const CARD_HOVER = "transition-colors hover:border-clay-light/45";
 
 /** Featured cover: teal glow top-left, clay glow bottom-right (design). */
 const FEATURED_COVER_BG =
-  "radial-gradient(90% 90% at 20% 20%, rgba(111,166,175,.28), transparent 60%), radial-gradient(70% 80% at 90% 90%, rgba(224,160,114,.22), transparent 60%), #0d0d0c";
+  "radial-gradient(90% 90% at 20% 20%, color-mix(in oklab, var(--color-cat-teal) 28%, transparent), transparent 60%), radial-gradient(70% 80% at 90% 90%, color-mix(in oklab, var(--color-clay-light) 22%, transparent), transparent 60%), var(--color-editor)";
 
 function PostMeta({ date, readingTime }: { date: string; readingTime: string }) {
   return (
@@ -26,7 +26,7 @@ export function FeaturedPostCard({ post }: { post: BlogPost }) {
     <Link
       href={postHref(post.slug)}
       className={cn(
-        "mb-7 flex flex-wrap overflow-hidden rounded-[20px] border border-white/[.08] bg-surface text-text hover:text-text",
+        "mb-7 flex flex-wrap overflow-hidden rounded-[20px] border border-ink/[.08] bg-surface text-text hover:text-text",
         CARD_HOVER,
       )}
     >
@@ -62,7 +62,7 @@ interface GridCardProps {
 function GridCardBody({ title, description, tag, cover, meta, badge }: GridCardProps) {
   return (
     <>
-      <div className="-mx-5 -mt-5 mb-1.5 flex h-[132px] items-center justify-center border-b border-border-subtle bg-[#0d0d0c] p-3.5">
+      <div className="-mx-5 -mt-5 mb-1.5 flex h-[132px] items-center justify-center border-b border-border-subtle bg-editor p-3.5">
         <div className="w-full max-w-[210px]">
           <BlogCover cover={cover} />
         </div>
@@ -83,7 +83,7 @@ function GridCardBody({ title, description, tag, cover, meta, badge }: GridCardP
   );
 }
 
-const GRID_CARD = "flex flex-col gap-2.5 overflow-hidden rounded-2xl border border-white/[.07] bg-surface p-5";
+const GRID_CARD = "flex flex-col gap-2.5 overflow-hidden rounded-2xl border border-ink/[.07] bg-surface p-5";
 
 export function PostCard({ post }: { post: BlogPost }) {
   return (
@@ -120,7 +120,7 @@ export function ReadNextCard({ post }: { post: BlogPost }) {
     <Link
       href={postHref(post.slug)}
       className={cn(
-        "flex flex-col gap-2 rounded-[14px] border border-white/[.07] bg-surface p-[18px] text-text hover:text-text",
+        "flex flex-col gap-2 rounded-[14px] border border-ink/[.07] bg-surface p-[18px] text-text hover:text-text",
         CARD_HOVER,
       )}
     >

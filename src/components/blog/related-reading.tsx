@@ -22,7 +22,7 @@ export function RelatedReading({ slug }: { slug: string }) {
               href={postHref(p.slug)}
               className="surface-panel flex h-full items-center gap-4 rounded-xl p-3 text-text transition-colors duration-[140ms] hover:border-clay-light/40 hover:text-text"
             >
-              <span aria-hidden="true" className="flex h-[56px] w-[96px] shrink-0 items-center justify-center rounded-lg bg-[#0d0d0c] px-2">
+              <span aria-hidden="true" className="flex h-[56px] w-[96px] shrink-0 items-center justify-center rounded-lg bg-editor px-2">
                 <BlogCover cover={p.cover} className="h-full w-full" />
               </span>
               <span className="flex min-w-0 flex-col gap-1">

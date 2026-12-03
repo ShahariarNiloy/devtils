@@ -22,8 +22,8 @@ function cells() {
         ch: SET[h % SET.length],
         color:
           k > 0.3
-            ? `rgba(224,160,114,${Math.min(0.75, k).toFixed(2)})`
-            : `rgba(246,242,234,${Math.max(0.04, k * 0.35).toFixed(2)})`,
+            ? `color-mix(in oklab, var(--color-clay-light) ${Math.round(Math.min(0.75, k) * 100)}%, transparent)`
+            : `color-mix(in oklab, var(--color-text) ${Math.round(Math.max(0.04, k * 0.35) * 100)}%, transparent)`,
       });
     }
   }

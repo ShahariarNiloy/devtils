@@ -35,7 +35,7 @@ export function ToolSearch({ tools, popular }: { tools: readonly NotFoundTool[];
 
   return (
     <>
-      <label className="relative mt-1.5 flex min-h-[52px] w-full max-w-[560px] items-center gap-2.5 rounded-xl border border-border bg-toolbar px-4 transition-[border-color,box-shadow] duration-150 focus-within:border-[rgba(224,160,114,0.6)] focus-within:shadow-[0_0_0_3px_rgba(224,160,114,0.15)]">
+      <label className="relative mt-1.5 flex min-h-[52px] w-full max-w-[560px] items-center gap-2.5 rounded-xl border border-border bg-toolbar px-4 transition-[border-color,box-shadow] duration-150 focus-within:border-clay-light/60 focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-clay-light)_15%,transparent)]">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="shrink-0 text-text-faint">
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5" />
@@ -61,7 +61,7 @@ export function ToolSearch({ tools, popular }: { tools: readonly NotFoundTool[];
             <li key={t.slug}>
               <Link
                 href={`/tools/${t.slug}`}
-                className="surface-panel flex h-full items-center gap-2.5 rounded-xl p-3 text-text transition-colors hover:border-[rgba(224,160,114,0.4)] hover:text-text"
+                className="surface-panel flex h-full items-center gap-2.5 rounded-xl p-3 text-text transition-colors hover:border-clay-light/40 hover:text-text"
               >
                 <span
                   aria-hidden="true"

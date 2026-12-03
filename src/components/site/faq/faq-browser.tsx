@@ -13,7 +13,7 @@ export function FaqBrowser({ groups }: { groups: FaqGroup[] }) {
 
   return (
     <>
-      <label className="mb-7 flex min-h-[52px] items-center gap-2.5 rounded-xl border border-white/10 bg-toolbar px-4 transition-[border-color,box-shadow] focus-within:border-clay-light/60 focus-within:shadow-[0_0_0_3px_rgba(224,160,114,.15)]">
+      <label className="mb-7 flex min-h-[52px] items-center gap-2.5 rounded-xl border border-ink/10 bg-toolbar px-4 transition-[border-color,box-shadow] focus-within:border-clay-light/60 focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-clay-light)_15%,transparent)]">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="shrink-0 text-text-faint">
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5" />

@@ -38,7 +38,7 @@ export function CategoryImage({ className }: { className?: string }) {
         x="68"
         y="118"
         textAnchor="middle"
-        fill="rgba(246,242,234,.45)"
+        fill="color-mix(in oklab, var(--color-text) 45%, transparent)"
         fontSize="10"
       >
         3.4 MB

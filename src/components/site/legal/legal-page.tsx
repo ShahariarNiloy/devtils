@@ -72,7 +72,7 @@ export function LegalPage({ title, lede, tldr, sections, lastUpdated }: LegalPag
               <a
                 key={s.id}
                 href={`#${s.id}`}
-                className="flex min-h-9 items-center rounded-lg px-2.5 text-[14px] text-text-muted transition-colors hover:bg-white/[0.04] hover:text-text"
+                className="flex min-h-9 items-center rounded-lg px-2.5 text-[14px] text-text-muted transition-colors hover:bg-ink/[0.04] hover:text-text"
               >
                 {i + 1}. {s.title}
               </a>
@@ -85,7 +85,7 @@ export function LegalPage({ title, lede, tldr, sections, lastUpdated }: LegalPag
                 <h2 className="m-0 text-[20px] font-bold tracking-[-0.02em] text-text">
                   {i + 1}. {s.title}
                 </h2>
-                <div className="flex flex-col gap-2.5 text-[15px] leading-[1.75] text-[#c9c5b8] [&_p]:m-0 [&_strong]:text-text">
+                <div className="flex flex-col gap-2.5 text-[15px] leading-[1.75] text-text-strong [&_p]:m-0 [&_strong]:text-text">
                   {s.body}
                 </div>
               </section>

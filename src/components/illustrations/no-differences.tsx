@@ -21,7 +21,7 @@ export function NoDifferences({ className }: { className?: string }) {
         <path key={d} d={d} stroke="var(--illus-mid)" />
       ))}
       <path d="M96 64h8M96 70h8" stroke="var(--illus-accent)" />
-      <circle cx="100" cy="112" r="13" stroke="var(--illus-accent)" fill="#0f0f0e" />
+      <circle cx="100" cy="112" r="13" stroke="var(--illus-accent)" fill="var(--color-canvas)" />
       <path d="M94 112l4 4 8-8" stroke="var(--illus-accent)" />
     </LineArt>
   );

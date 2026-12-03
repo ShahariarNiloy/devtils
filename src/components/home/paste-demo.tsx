@@ -72,7 +72,7 @@ export function PasteDemo() {
 
   return (
     <>
-      <div className="flex min-h-0 w-full max-w-[860px] flex-[1_1_0] flex-col overflow-hidden rounded-2xl bg-[rgba(24,24,22,.96)] text-left shadow-search">
+      <div className="flex min-h-0 w-full max-w-[860px] flex-[1_1_0] flex-col overflow-hidden rounded-2xl bg-[color-mix(in_oklab,var(--color-surface-soft)_96%,transparent)] [[data-theme=light]_&]:bg-surface text-left shadow-search">
         <div className="flex items-start gap-3 border-b border-border-subtle px-[18px] py-4">
           <svg
             width="18"
@@ -122,7 +122,7 @@ export function PasteDemo() {
         </p>
         {det ? (
           <>
-            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-3 border-b border-border-subtle bg-white/[.015] px-[18px] py-3.5">
+            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-3 border-b border-border-subtle bg-ink/[.015] px-[18px] py-3.5">
               <span
                 aria-hidden="true"
                 className={cn(
@@ -138,7 +138,7 @@ export function PasteDemo() {
                   <span className="text-[19px] font-bold tracking-[-0.02em] text-text">
                     {det.type}
                   </span>
-                  <span className="rounded-full bg-[rgba(132,179,106,.14)] px-2 py-0.5 text-[11px] font-bold text-success-text">
+                  <span className="rounded-full bg-success/14 px-2 py-0.5 text-[11px] font-bold text-success-text">
                     {det.confidence}
                   </span>
                 </span>
@@ -149,7 +149,7 @@ export function PasteDemo() {
                 className="btn-action inline-flex min-h-[42px] items-center gap-2.5 rounded-[10px] px-4 text-sm font-bold"
               >
                 Open {det.tool}
-                <kbd className="rounded-[5px] bg-[rgba(26,26,24,.1)] px-1.5 py-px font-mono text-[11px]">
+                <kbd className="rounded-[5px] bg-on-brand/10 px-1.5 py-px font-mono text-[11px]">
                   ↵
                 </kbd>
               </Link>
@@ -222,7 +222,7 @@ function PreviewBody({ det }: { det: Detection }) {
           <div
             // Keys are unique except repeated URL parameters; add the value.
             key={`${r.k}\u0000${r.v}`}
-            className="grid grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] gap-3 border-b border-white/5 py-1.5"
+            className="grid grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] gap-3 border-b border-ink/5 py-1.5"
           >
             <span className="truncate text-syntax-key">{r.k}</span>
             <span className={cn("truncate", TONE_TEXT[r.tone])}>{r.v}</span>
@@ -235,7 +235,7 @@ function PreviewBody({ det }: { det: Detection }) {
     return (
       <span
         aria-hidden="true"
-        className="block h-[72px] w-full shrink-0 rounded-[10px] border border-white/[.08]"
+        className="block h-[72px] w-full shrink-0 rounded-[10px] border border-ink/[.08]"
         style={{ background: det.swatch }}
       />
     );

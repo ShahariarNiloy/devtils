@@ -39,7 +39,7 @@ export function CategoryDesign({ className }: { className?: string }) {
         x="120"
         y="132"
         textAnchor="middle"
-        fill="rgba(246,242,234,.45)"
+        fill="color-mix(in oklab, var(--color-text) 45%, transparent)"
         fontSize="10"
       >
         16px = 1rem

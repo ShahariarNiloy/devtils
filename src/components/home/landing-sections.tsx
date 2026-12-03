@@ -114,12 +114,12 @@ export function ShippingSection() {
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="text-[15px] font-bold">{e.title}</span>
                     {e.kind === "new" && (
-                      <span className="rounded-full bg-[rgba(132,179,106,.16)] px-[7px] py-0.5 text-[11px] font-bold text-success-text">
+                      <span className="rounded-full bg-success/16 px-[7px] py-0.5 text-[11px] font-bold text-success-text">
                         New
                       </span>
                     )}
                     {e.kind === "improved" && (
-                      <span className="rounded-full bg-[rgba(111,166,175,.16)] px-[7px] py-0.5 text-[11px] font-bold text-info-text">
+                      <span className="rounded-full bg-info/16 px-[7px] py-0.5 text-[11px] font-bold text-info-text">
                         Improved
                       </span>
                     )}
@@ -133,7 +133,7 @@ export function ShippingSection() {
           </ul>
         </div>
 
-        <div className="flex flex-col rounded-[18px] border border-clay-light/[.26] [background:radial-gradient(120%_80%_at_100%_0%,rgba(197,142,94,.18),rgba(20,18,15,.5)_60%),#121110] px-[22px] pt-2 pb-[22px]">
+        <div className="flex flex-col rounded-[18px] border border-clay-light/[.26] [background:radial-gradient(120%_80%_at_100%_0%,color-mix(in_oklab,var(--color-accent)_18%,transparent),transparent_60%),var(--color-surface)] px-[22px] pt-2 pb-[22px]">
           <div className="flex items-center gap-2 pt-4 pb-3.5 text-[13px] text-text-faint">
             <span
               aria-hidden="true"
@@ -204,8 +204,8 @@ export function InstallSection() {
         sub="No installer. No account. Pick how you want it."
       />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-3.5">
-        <div className="flex flex-col gap-4 rounded-[18px] border border-clay-light/30 [background:radial-gradient(120%_90%_at_0%_0%,rgba(197,142,94,.24),rgba(20,18,15,.5)_60%),#121110] p-6">
-          <span className={cn(PILL, "bg-accent-soft text-[#f0c9a0]")}>
+        <div className="flex flex-col gap-4 rounded-[18px] border border-clay-light/30 [background:radial-gradient(120%_90%_at_0%_0%,color-mix(in_oklab,var(--color-accent)_24%,transparent),transparent_60%),var(--color-surface)] p-6">
+          <span className={cn(PILL, "bg-accent-soft text-tier-pro-text")}>
             Recommended
           </span>
           <div
@@ -235,11 +235,11 @@ export function InstallSection() {
           <InstallButton />
         </div>
         <div className="surface-key flex flex-col gap-4 rounded-[18px] p-6">
-          <span className={cn(PILL, "bg-white/[.06] text-text-muted")}>
+          <span className={cn(PILL, "bg-ink/[.06] text-text-muted")}>
             Zero setup
           </span>
           <div aria-hidden="true" className="flex gap-1.5">
-            <span className="flex items-center gap-1.5 rounded-t-[9px] bg-white/[.08] px-3 py-2 text-xs text-text">
+            <span className="flex items-center gap-1.5 rounded-t-[9px] bg-ink/[.08] px-3 py-2 text-xs text-text">
               <span className="size-2.5 rounded-[3px] bg-clay-light" />
               utilyx
             </span>
@@ -253,7 +253,7 @@ export function InstallSection() {
           </p>
         </div>
         <div className="surface-key flex flex-col gap-4 rounded-[18px] p-6">
-          <span className={cn(PILL, "bg-white/[.06] text-text-muted")}>
+          <span className={cn(PILL, "bg-ink/[.06] text-text-muted")}>
             Power move
           </span>
           <div className="flex items-center gap-2">
@@ -326,7 +326,7 @@ export function ClosingSection() {
     <section className="relative flex flex-col items-center gap-7 px-6 pt-[100px] pb-[140px] text-center">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-10 left-1/2 h-[260px] w-[520px] max-w-[90%] -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(197,142,94,.28),rgba(197,142,94,0))] blur-[10px]"
+        className="pointer-events-none absolute top-10 left-1/2 h-[260px] w-[520px] max-w-[90%] -translate-x-1/2 bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-accent)_28%,transparent),transparent)] blur-[10px] [[data-theme=light]_&]:opacity-60"
       />
       <div aria-hidden="true" className="relative flex gap-3.5">
         <span className="surface-key flex size-24 items-center justify-center rounded-[22px] text-[40px] text-text">
@@ -350,7 +350,7 @@ export function ClosingSection() {
         </Link>
         <Link
           href="/tools/json-formatter"
-          className="inline-flex min-h-[46px] items-center rounded-[11px] border border-border-strong px-5 text-[15px] font-medium text-text hover:text-white"
+          className="inline-flex min-h-[46px] items-center rounded-[11px] border border-border-strong px-5 text-[15px] font-medium text-text hover:text-brand-hover"
         >
           Try JSON Formatter
         </Link>

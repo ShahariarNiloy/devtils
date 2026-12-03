@@ -11,7 +11,7 @@ interface TocEntry {
 /** Collapsible "On this page" shown above the article below `lg`. */
 export function PostTocDisclosure({ entries }: { entries: TocEntry[] }) {
   return (
-    <details className="rounded-xl border border-white/[.07] bg-surface px-4 lg:hidden">
+    <details className="rounded-xl border border-ink/[.07] bg-surface px-4 lg:hidden">
       <summary className="flex min-h-12 cursor-pointer list-none items-center text-sm font-bold text-text [&::-webkit-details-marker]:hidden">
         On this page
       </summary>
@@ -42,7 +42,7 @@ export function PostTocRail({ entries, tool }: { entries: TocEntry[]; tool: Post
           <a
             key={h.id}
             href={`#${h.id}`}
-            className="block border-l-2 border-white/[.08] px-2.5 py-1.5 text-[13px] leading-[1.45] text-text-tertiary transition-colors hover:text-text"
+            className="block border-l-2 border-ink/[.08] px-2.5 py-1.5 text-[13px] leading-[1.45] text-text-tertiary transition-colors hover:text-text"
           >
             {h.v}
           </a>
@@ -50,7 +50,7 @@ export function PostTocRail({ entries, tool }: { entries: TocEntry[]; tool: Post
       </nav>
       <Link
         href={tool.href}
-        className="flex items-center gap-2.5 rounded-xl border border-white/[.08] bg-surface p-3 text-text hover:text-text"
+        className="flex items-center gap-2.5 rounded-xl border border-ink/[.08] bg-surface p-3 text-text hover:text-text"
       >
         <ToolKey tool={tool} className="size-[34px] rounded-[9px] text-[11px]" />
         <span className="flex flex-col">

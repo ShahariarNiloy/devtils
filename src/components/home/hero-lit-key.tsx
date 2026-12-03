@@ -185,9 +185,8 @@ export function HeroLitKey({
           height="62"
           rx="13"
           transform="rotate(45)"
-          fill="#e0a072"
           fillOpacity=".85"
-          style={{ filter: "drop-shadow(0 0 10px rgba(224,160,114,.7))" }}
+          className="fill-clay-light [filter:drop-shadow(0_0_10px_color-mix(in_oklab,var(--color-clay-light)_70%,transparent))] [[data-theme=light]_&]:fill-accent [[data-theme=light]_&]:[filter:drop-shadow(0_0_10px_color-mix(in_oklab,var(--color-accent)_45%,transparent))]"
         />
       </svg>
     </div>

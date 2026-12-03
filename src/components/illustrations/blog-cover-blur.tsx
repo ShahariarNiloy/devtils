@@ -9,9 +9,9 @@ const S = "var(--illus-strong)";
 const M = "var(--illus-mid)";
 const F = "var(--illus-faint)";
 const A = "var(--illus-accent)";
-const T45 = "rgba(246,242,234,.45)";
-const T50 = "rgba(246,242,234,.5)";
-const T65 = "rgba(246,242,234,.65)";
+const T45 = "color-mix(in oklab, var(--color-text) 45%, transparent)";
+const T50 = "color-mix(in oklab, var(--color-text) 50%, transparent)";
+const T65 = "color-mix(in oklab, var(--color-text) 65%, transparent)";
 
 /** 4×3 grid of 14px cells; one cell is the clay accent. */
 const CELLS: { x: number; y: number; stroke: string }[] = [];
