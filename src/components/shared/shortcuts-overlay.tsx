@@ -67,7 +67,7 @@ export function ShortcutsOverlay() {
             <section key={title} aria-label={title} className="flex flex-col gap-0.5">
               <h3 className="m-0 mb-1.5 font-sans text-xs font-bold tracking-normal text-text-faint">{title}</h3>
               {items.map((s) => (
-                <div key={s.label + s.keys.join()} className="flex min-h-10 items-center gap-3 border-b border-white/[.05]">
+                <div key={s.label + s.keys.join()} className="flex min-h-10 items-center gap-3 border-b border-ink/[.05]">
                   <span className="grow text-sm text-text-key">{s.label}</span>
                   <span className="flex gap-1">
                     {s.keys.map((k) => (

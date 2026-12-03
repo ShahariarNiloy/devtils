@@ -48,7 +48,7 @@ export const RelatedToolsFooter = memo(function RelatedToolsFooter({ tool, slugs
             <Link
               key={t.slug}
               href={`/tools/${t.slug}`}
-              className="surface-panel flex items-center gap-3 rounded-[14px] p-3.5 text-text transition-colors hover:border-white/18 hover:text-text"
+              className="surface-panel flex items-center gap-3 rounded-[14px] p-3.5 text-text transition-colors hover:border-ink/18 hover:text-text"
             >
               <span aria-hidden="true" className={cn("surface-key flex size-[34px] shrink-0 items-center justify-center rounded-[9px] font-mono text-xs", TINT_TEXT[p?.tint ?? CATEGORY_TINT[t.category]])}>
                 <KeyIcon icon={toolIcon(t.slug)} box={32} />

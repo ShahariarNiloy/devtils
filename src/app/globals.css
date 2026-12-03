@@ -4,9 +4,18 @@
 
 @theme {
   /* ── Color ────────────────────────────────────────────
-     utilyx v2 is dark-only (warm near-black, cream type, one clay accent).
-     Source of truth: the "Colour palette" artboard of the v2 redesign.
-     Lines are white-at-low-opacity so they adapt to any surface. */
+     These are the DARK values (warm near-black, cream type, one clay
+     accent) — source of truth: the "Colour palette" artboard of the v2
+     redesign. The light theme overrides every colour token in the
+     `[data-theme="light"]` block below @theme; components only ever read
+     tokens, so they follow the theme for free.
+     Lines and hover fills are `ink`-at-low-opacity (`border-ink/10`,
+     `bg-ink/6`): ink is white on dark and warm charcoal on light. Use
+     `white` only for things that must stay white in both themes (marks
+     drawn over images, colour swatches). */
+
+  --color-ink: #ffffff;
+  --color-editor: #0d0d0c; /* recessed wells: editors, inputs, search */
 
   /* Ground and surfaces — layered by lightness */
   --color-bg: #0b0b0a; /* ground: page background everywhere */
@@ -188,37 +197,18 @@
   --color-token-literal-text: var(--color-text-faint);
 
   /* ── Shadows ──────────────────────────────────────── */
-  --shadow-card:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-float: 0 12px 30px -12px rgba(0, 0, 0, 0.8);
-  --shadow-search:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 0 0 1px rgba(255, 255, 255, 0.08), 0 30px 60px -20px rgba(0, 0, 0, 0.8);
+  --shadow-card: var(--sh-card);
+  --shadow-float: var(--sh-float);
+  --shadow-search: var(--sh-search);
   /* Tool workspace window (tool pages). */
-  --shadow-window-tool:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 0 0 1px rgba(255, 255, 255, 0.07),
-    0 0 80px -10px rgba(197, 142, 94, 0.28),
-    0 40px 80px -40px rgba(0, 0, 0, 0.9);
+  --shadow-window-tool: var(--sh-window-tool);
   /* Search box with a faint clay halo (catalogue). */
-  --shadow-search-glow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 0 0 1px rgba(255, 255, 255, 0.08),
-    0 0 60px -18px rgba(197, 142, 94, 0.22),
-    0 24px 50px -20px rgba(0, 0, 0, 0.8);
-  --shadow-focus: 0 0 0 3px rgba(246, 242, 234, 0.22);
-  --shadow-btn-primary:
-    0 0 0 1px rgba(255, 255, 255, 0.2),
-    0 8px 30px -8px rgba(246, 242, 234, 0.35);
+  --shadow-search-glow: var(--sh-search-glow);
+  --shadow-focus: var(--sh-focus);
+  --shadow-btn-primary: var(--sh-btn-primary);
   /* keycap: inset highlight + 2px "travel" edge + soft drop */
-  --shadow-key:
-    inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 2px 0 #050505,
-    0 10px 24px -8px rgba(0, 0, 0, 0.7);
-  --shadow-window:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 0 0 1px rgba(255, 255, 255, 0.07),
-    0 0 80px -10px rgba(197, 142, 94, 0.28),
-    0 60px 120px -40px rgba(0, 0, 0, 0.9);
+  --shadow-key: var(--sh-key);
+  --shadow-window: var(--sh-window);
 
   /* ── Line heights (unitless ratios) ───────────────── */
   --leading-hero: 1.04; /* landing hero headline */
@@ -241,6 +231,194 @@
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Shadow values live in plain custom properties: Tailwind v4 inlines
+   @theme shadow values into each utility at build time, so a per-theme
+   override of --shadow-* would never reach `shadow-card` etc. The @theme
+   tokens point here; the light block overrides --sh-*. */
+:where(:root) {
+  --sh-card:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --sh-float: 0 12px 30px -12px rgba(0, 0, 0, 0.8);
+  --sh-search:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 0 0 1px rgba(255, 255, 255, 0.08), 0 30px 60px -20px rgba(0, 0, 0, 0.8);
+  --sh-window-tool:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 0 80px -10px rgba(197, 142, 94, 0.28),
+    0 40px 80px -40px rgba(0, 0, 0, 0.9);
+  --sh-search-glow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 0 60px -18px rgba(197, 142, 94, 0.22),
+    0 24px 50px -20px rgba(0, 0, 0, 0.8);
+  --sh-focus: 0 0 0 3px rgba(246, 242, 234, 0.22);
+  --sh-btn-primary:
+    0 0 0 1px rgba(255, 255, 255, 0.2),
+    0 8px 30px -8px rgba(246, 242, 234, 0.35);
+  --sh-key:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 2px 0 #050505,
+    0 10px 24px -8px rgba(0, 0, 0, 0.7);
+  --sh-window:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 0 80px -10px rgba(197, 142, 94, 0.28),
+    0 60px 120px -40px rgba(0, 0, 0, 0.9);
+}
+
+/* ── Light theme ─────────────────────────────────────────────────────────
+   Warm paper ground, charcoal type and charcoal as the action colour (the
+   inverse of dark's cream). Clay, category and status hues are the dark
+   families taken down in lightness so text stays AA on paper. Overrides
+   the @theme defaults above; nothing below this block should need a
+   light-specific rule except multi-layer recipes (surfaces, tints). */
+:root {
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  /* Light is its own palette, not dark inverted (refs: jwt.io, Diffchecker,
+     Vercel): a stone-grey page (neutral with a hint of warmth that sits with
+     the clay, never cream), white work surfaces, hairline lines, near-black
+     type, clay primary buttons (Diffchecker's one-brand-hue idea), vivid
+     syntax. */
+
+  --color-ink: #1c1917;
+  --color-editor: #ffffff;
+
+  --color-bg: #f5f5f4; /* page (stone: neutral with a hint of warmth for the clay) */
+  --color-canvas: #ffffff; /* tool window */
+  --color-surface: #ffffff; /* cards, panels */
+  --color-toolbar: #fafaf9; /* toolbars, status bars */
+  --color-surface-soft: #f2f2f0; /* inputs, hover fills */
+  --color-key-top: #ffffff;
+  --color-selected: #e9e7e4; /* active tab / segment */
+  --color-glass: rgba(255, 255, 255, 0.82);
+  --color-surface-sage: #e9e7e4;
+  --color-silver: #f2f2f0;
+
+  --color-border-subtle: rgba(28, 25, 23, 0.07);
+  --color-border: rgba(28, 25, 23, 0.1);
+  --color-key-border: rgba(28, 25, 23, 0.12);
+  --color-border-strong: rgba(28, 25, 23, 0.18);
+
+  /* contrast vs #F5F5F4 */
+  --color-text: #1c1917; /* 16.4:1 */
+  --color-text-key: #292524;
+  --color-text-strong: #44403c;
+  --color-text-muted: #57534e;
+  --color-text-tertiary: #615c57;
+  --color-text-faint: #736d68; /* 4.7:1 */
+  --color-text-ghost: #a8a29e;
+  --color-placeholder: #8f8984;
+  --color-text-on-sage: #1c1917;
+
+  --color-brand: #1c1917;
+  --color-brand-hover: #000000;
+  --color-on-brand: #fafaf9;
+  --color-clay-light: #c2541b; /* accent text */
+  --color-accent: #e2672f; /* glows, fills */
+  --color-clay: #b4461a;
+  --color-clay-cream: #9a3412;
+  --color-accent-soft: rgba(226, 103, 47, 0.12);
+
+  --color-cat-clay: #c2541b;
+  --color-cat-teal: #0e7490;
+  --color-cat-sage: #4d7c0f;
+  --color-cat-rose: #be2f55;
+  --color-code-clay: #9a3412;
+  --color-code-teal: #155e75;
+  --color-code-sage: #3f6212;
+  --color-code-rose: #9f1239;
+
+  --color-olive-ink: #57534e;
+  --color-sage-olive: #736d68;
+  --color-mist-sage: #e9e7e4;
+  --color-bone-cream: #1c1917;
+
+  --color-tier-free-bg: rgba(28, 25, 23, 0.05);
+  --color-tier-free-text: #57534e;
+  --color-tier-pro-bg: rgba(226, 103, 47, 0.12);
+  --color-tier-pro-text: #9a3412;
+  --color-tier-ai-bg: rgba(14, 116, 144, 0.1);
+  --color-tier-ai-text: #155e75;
+
+  --color-error: #dc2626;
+  --color-error-bg: #fef2f2;
+  --color-error-text: #b91c1c;
+  --color-error-border: #fecaca;
+
+  --color-warning: #d97706;
+  --color-warning-bg: #fffbeb;
+  --color-warning-text: #b45309;
+  --color-warning-border: #fde68a;
+
+  --color-success: #16a34a;
+  --color-success-bg: #f0fdf4;
+  --color-success-text: #15803d;
+  --color-success-border: #bbf7d0;
+
+  --color-info: #0891b2;
+  --color-info-bg: #ecfeff;
+  --color-info-text: #0e7490;
+  --color-info-border: #a5f3fc;
+
+  /* utilyx brand: dark semi-bold keys, emerald strings, blue numbers,
+     clay booleans and keywords (echoing the clay buttons), stone
+     punctuation and null. Coloured tokens >= 4.5:1 on white. */
+  --color-syntax-key: #1c1917;
+  --color-syntax-string: #047857;
+  --color-syntax-number: #1d4ed8;
+  --color-syntax-boolean: #c2541b;
+  --color-syntax-punctuation: #8a817a;
+  --color-syntax-comment: #78716c;
+  --color-syntax-error: #b91c1c;
+  --color-syntax-plain: #1c1917;
+
+  --color-dusty-rose: #ffe4e6;
+  --color-rose-deep: #be2f55;
+  --color-charcoal-soft: #e7e5e4;
+
+  --color-token-anchor-bg: #dcfce7;
+  --color-token-anchor-text: #166534;
+  --color-token-class-bg: #ffedd5;
+  --color-token-class-text: #9a3412;
+  --color-token-quant-bg: #ffe4e6;
+  --color-token-quant-text: #9f1239;
+  --color-token-group-text: #3f6212;
+
+  /* Hairlines and soft drops; no coloured glows. */
+  --sh-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --sh-float: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 12px 32px -12px rgba(0, 0, 0, 0.18);
+  --sh-search: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -16px rgba(0, 0, 0, 0.12);
+  --sh-window-tool: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04), 0 16px 40px -24px rgba(0, 0, 0, 0.14);
+  --sh-search-glow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -16px rgba(0, 0, 0, 0.12);
+  --sh-focus: 0 0 0 3px rgba(28, 25, 23, 0.15);
+  --sh-btn-primary: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --sh-key: 0 1px 0 rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --sh-window: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04), 0 24px 56px -32px rgba(0, 0, 0, 0.16);
+
+  /* Line illustrations: ink at three opacities + the clay accent. */
+  --illus-strong: rgba(28, 25, 23, 0.55);
+  --illus-mid: rgba(28, 25, 23, 0.28);
+  --illus-faint: rgba(28, 25, 23, 0.13);
+  --illus-text: rgba(28, 25, 23, 0.6);
+  --illus-accent: #e2672f;
+  --hero-key-line: rgba(28, 25, 23, 0.14);
+
+  --diff-add: 22 163 74;
+  --diff-del: 220 38 38;
+  --diff-mod: 37 99 235;
+  --diff-type: 147 51 234;
+  --diff-move: 8 145 178;
+  --diff-mod-text: 29 78 216;
+  --diff-type-text: 126 34 206;
+  --seg-header: 194 65 12;
+  --seg-payload: 109 40 217;
+  --seg-signature: 21 128 61;
+  --gutter-num: 168 162 158;
 }
 
 html {
@@ -348,6 +526,10 @@ h3,
     background: linear-gradient(#141413, #0f0f0e);
     border: 1px solid rgba(255, 255, 255, 0.04);
   }
+  [data-theme="light"] .surface-key-ghost {
+    background: linear-gradient(#fafafa, #f0f0f2);
+    border-color: rgba(9, 9, 11, 0.06);
+  }
   /* Category-tinted glow cards: set --tint (r,g,b) and --tint-base. */
   .surface-tint {
     border: 1px solid rgb(var(--tint-line, var(--tint)) / var(--tint-border-a));
@@ -396,8 +578,11 @@ h3,
   /* Catalogue panel (category groups, empty state). */
   .surface-panel {
     background: var(--color-surface);
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    border: 1px solid var(--color-border);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+  [data-theme="light"] .surface-panel {
+    box-shadow: var(--shadow-card);
   }
   /* "Most used" card — softer cousin of .surface-tint (no outer glow). */
   .surface-feat {
@@ -434,7 +619,36 @@ h3,
     --feat-bg-a: 0.2;
     --feat-border-a: 0.26;
   }
-  /* Cream primary action. */
+  /* Light tints: white bases with a pastel wash of the family hue and a
+     clear coloured border. No glow. */
+  [data-theme="light"] :is(.tint-clay, .tint-teal, .tint-sage, .tint-rose) {
+    --tint-deep: 255 255 255;
+    --tint-base: #ffffff;
+    --tint-bg-a: 0.14;
+    --tint-border-a: 0.32;
+    --tint-glow-a: 0;
+    --feat-deep: 255 255 255;
+    --feat-base: #ffffff;
+    --feat-bg-a: 0.12;
+    --feat-border-a: 0.3;
+  }
+  [data-theme="light"] .tint-clay {
+    --tint: 226 103 47;
+    --tint-line: 194 84 27;
+  }
+  [data-theme="light"] .tint-teal {
+    --tint: 14 116 144;
+    --tint-line: 14 116 144;
+  }
+  [data-theme="light"] .tint-sage {
+    --tint: 101 163 13;
+    --tint-line: 77 124 15;
+  }
+  [data-theme="light"] .tint-rose {
+    --tint: 225 29 72;
+    --tint-line: 190 47 85;
+  }
+  /* Primary action: cream on dark, near-black on light (via --color-brand). */
   .btn-action {
     background: var(--color-brand);
     color: var(--color-on-brand);
@@ -443,6 +657,31 @@ h3,
   .btn-action:hover {
     background: var(--color-brand-hover);
     color: var(--color-on-brand);
+  }
+  /* Hairline key edge for any surface-key in light (dark relies on the
+     inset highlight alone). */
+  /* "Most used" cards on light: plain white with a hairline border, the
+     card's hue lives in its icon tile and comes up on the border on hover.
+     (Corner washes read as smudges on white.) */
+  [data-theme="light"] .surface-feat {
+    border-color: var(--color-border);
+    background: var(--color-surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+    transition:
+      transform 180ms,
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+  [data-theme="light"] .surface-feat:hover {
+    border-color: rgb(var(--tint-line, var(--tint)) / 0.45);
+    box-shadow: 0 6px 18px -10px rgb(var(--tint) / 0.35);
+  }
+  [data-theme="light"] .surface-feat .surface-key {
+    background: rgb(var(--tint) / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(var(--tint) / 0.18);
+  }
+  [data-theme="light"] .surface-key {
+    background: linear-gradient(var(--color-key-top), var(--color-surface));
   }
 }
 
@@ -582,8 +821,7 @@ h3,
 }
 
 /* ── ActionColumn button tier tokens ─────────────────── */
-:root,
-[data-theme="light"] {
+html[data-theme="light"] {
   --btn-upload-bg: #c58e5e;
   --btn-upload-text: #fbf8f0;
   --btn-upload-border: transparent;
@@ -598,6 +836,7 @@ h3,
   --btn-ghost-border: #c8c0b0;
 }
 
+:root,
 [data-theme="dark"] {
   --btn-upload-bg: #9e6b3e;
   --btn-upload-text: #fbf8f0;
@@ -1206,12 +1445,30 @@ a {
    states, 404, category headers, blog covers, landing pillars — never in
    tool workspaces, toolbars, errors, FAQ answers or legal text.
    1.5px non-scaling strokes; cream at three opacities + one clay accent. */
-:root {
+/* :where() keeps this at zero specificity so the light block wins. */
+:where(:root) {
+  /* Diff kinds (JSON diff, Diff checker): "r g b" so rows, rings and text
+     can take any alpha. Text variants are readable on the theme's editor. */
+  --diff-add: 132 179 106;
+  --diff-del: 224 121 95;
+  --diff-mod: 108 156 240;
+  --diff-type: 201 163 224;
+  --diff-move: 111 166 175;
+  --diff-mod-text: 157 188 245;
+  --diff-type-text: 217 191 240;
+  /* JWT token segments: header · payload · signature. */
+  --seg-header: 240 162 106;
+  --seg-payload: 185 162 245;
+  --seg-signature: 143 220 95;
+  /* Line numbers in code gutters. */
+  --gutter-num: 79 78 72;
   --illus-strong: rgba(246, 242, 234, 0.55);
   --illus-mid: rgba(246, 242, 234, 0.28);
   --illus-faint: rgba(246, 242, 234, 0.14);
   --illus-text: rgba(246, 242, 234, 0.6);
   --illus-accent: #e0a072;
+  /* Hero keyboard floor key outline (home/hero-keyfield.tsx). */
+  --hero-key-line: rgba(246, 242, 234, 0.15);
 }
 .line-art {
   display: block;

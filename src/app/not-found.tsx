@@ -47,7 +47,7 @@ export default function NotFound() {
           {/* Knock-out disc so the glyph field doesn't run through the drawing. */}
           <div
             aria-hidden="true"
-            className="relative w-full max-w-[320px] bg-[radial-gradient(closest-side,var(--color-bg)_72%,rgba(11,11,10,0))] px-6 pt-[18px] pb-2.5 sm:max-w-[460px]"
+            className="relative w-full max-w-[320px] bg-[radial-gradient(closest-side,var(--color-bg)_72%,transparent)] px-6 pt-[18px] pb-2.5 sm:max-w-[460px]"
           >
             <NotFound404 className="mx-auto w-full max-w-[420px]" />
           </div>

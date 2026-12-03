@@ -10,7 +10,8 @@ import {
 } from "@/lib/site";
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Toaster } from "sonner";
+import { AppToaster } from "@/components/shared/app-toaster";
+import { THEME_COLOR, THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 import { Fredoka, JetBrains_Mono, Noto_Sans } from "next/font/google";
@@ -73,8 +74,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0b0a",
-  colorScheme: "dark",
+  // The inline theme script rewrites this to the light ground when needed.
+  themeColor: THEME_COLOR.dark,
+  colorScheme: "dark light",
 };
 
 export default function RootLayout({
@@ -87,6 +89,11 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${fredoka.variable} ${notoSans.variable} ${jetbrains.variable} h-full antialiased`}
     >
+      <head>
+        {/* Sets data-theme before first paint (no flash) and follows the OS
+            while the preference is "system". See src/lib/theme.ts. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-screen bg-bg text-text font-sans">
         <a href="#main" className="skip-link">
           Skip to main content
@@ -94,18 +101,7 @@ export default function RootLayout({
         {children}
         <WebMcpProvider />
         <ShortcutsOverlay />
-        <Toaster
-          position="bottom-right"
-          theme="dark"
-          toastOptions={{
-            classNames: {
-              toast:
-                "!bg-surface !border !border-border !text-text !font-sans !rounded-xl !shadow-float",
-              description: "!text-text-muted",
-              actionButton: "!bg-brand !text-on-brand",
-            },
-          }}
-        />
+        <AppToaster />
 
         {process.env.NEXT_PUBLIC_CF_BEACON_TOKEN && (
           <Script

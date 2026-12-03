@@ -6,6 +6,7 @@ import { memo } from "react";
 import { CommandPalette, useCommandPalette } from "@/components/primitives/command-palette";
 import { Tooltip } from "@/components/primitives/tooltip";
 import { Keycap, QuadMark } from "@/components/layout/brand/brand-mark";
+import { ThemeSwitch } from "@/components/layout/theme-switch";
 import { cn } from "@/lib/cn";
 import type { Tool } from "@/lib/tools-registry";
 import { CATEGORY_TINT, TOOL_PRESENTATION, type Tint } from "@/lib/tools/presentation";
@@ -100,6 +101,7 @@ export const ToolShellHeader = memo(function ToolShellHeader({ tool, titleStyle 
       </div>
       {/* Own row on mobile, at the end of the title row on wider screens. */}
       <div className="flex basis-full items-center gap-2 sm:basis-auto">
+        <ThemeSwitch compact className="hidden sm:inline-flex" />
         <button
           type="button"
           onClick={() => palette.setOpen(true)}

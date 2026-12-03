@@ -10,6 +10,7 @@ import {
 import { cn } from "@/lib/cn";
 import { BrandMark, Keycap } from "./brand/brand-mark";
 import { MobileMenu } from "./mobile-menu";
+import { ThemeSwitch } from "./theme-switch";
 
 /**
  * Where the nav is rendered. The v2 mockups differ only in the links that
@@ -132,6 +133,8 @@ export function Header({ variant = "landing" }: { variant?: HeaderVariant }) {
           </button>
         )}
 
+        <ThemeSwitch compact className="hidden sm:inline-flex" />
+
         {/* < sm: search + menu */}
         <span className="grow sm:hidden" />
         <button
@@ -146,7 +149,7 @@ export function Header({ variant = "landing" }: { variant?: HeaderVariant }) {
           type="button"
           aria-label="Open menu"
           onClick={() => setMenuOpen(true)}
-          className="flex size-11 items-center justify-center rounded-[10px] border border-white/10 bg-white/[.04] text-text-key sm:hidden"
+          className="flex size-11 items-center justify-center rounded-[10px] border border-ink/10 bg-ink/[.04] text-text-key sm:hidden"
         >
           <Menu size={18} strokeWidth={2} aria-hidden />
         </button>

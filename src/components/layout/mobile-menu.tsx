@@ -6,6 +6,7 @@ import { CATEGORIES, SHOWCASE_TOOLS } from "@/lib/tools-registry";
 import { CATEGORY_TINT, type Tint } from "@/lib/tools/presentation";
 import { Dialog, DialogClose, DialogSheetContent, DialogTitle } from "@/components/primitives/dialog";
 import { BrandMark } from "./brand/brand-mark";
+import { ThemeSwitch } from "./theme-switch";
 
 const TINT_BG: Record<Tint, string> = {
   clay: "bg-cat-clay",
@@ -36,14 +37,14 @@ interface MobileMenuProps {
 
 /**
  * v2 mobile menu (< sm): full-screen sheet with search, main links,
- * categories and the Request CTA. A dialog for focus trapping and Esc; the
- * mockup's theme picker is omitted (site is dark-only).
+ * categories, the theme picker and the Request CTA. A dialog for focus
+ * trapping and Esc.
  */
 export function MobileMenu({ open, onOpenChange, onSearch }: MobileMenuProps) {
   const close = () => onOpenChange(false);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogSheetContent aria-describedby={undefined} className="bg-[#0f0f0e]">
+      <DialogSheetContent aria-describedby={undefined} className="bg-bg">
           <DialogTitle className="sr-only">Menu</DialogTitle>
           <div className="flex items-center gap-2.5 px-4 pt-4 pb-3">
             <Link href="/" onClick={close} className="flex min-h-11 grow items-center text-text hover:text-text">
@@ -51,7 +52,7 @@ export function MobileMenu({ open, onOpenChange, onSearch }: MobileMenuProps) {
             </Link>
             <DialogClose
               aria-label="Close menu"
-              className="flex size-11 items-center justify-center rounded-[10px] border border-white/10 text-text-key"
+              className="flex size-11 items-center justify-center rounded-[10px] border border-ink/10 text-text-key"
             >
               <X size={20} aria-hidden />
             </DialogClose>
@@ -64,7 +65,7 @@ export function MobileMenu({ open, onOpenChange, onSearch }: MobileMenuProps) {
                 close();
                 onSearch();
               }}
-              className="flex min-h-[52px] items-center gap-2.5 rounded-xl border border-white/10 bg-[#161615] px-3.5 text-left text-[15px] text-text-faint"
+              className="flex min-h-[52px] items-center gap-2.5 rounded-xl border border-ink/10 bg-surface px-3.5 text-left text-[15px] text-text-faint"
             >
               <Search size={18} aria-hidden />
               Search {SHOWCASE_TOOLS.length} tools
@@ -76,7 +77,7 @@ export function MobileMenu({ open, onOpenChange, onSearch }: MobileMenuProps) {
                   key={l.href}
                   href={l.href}
                   onClick={close}
-                  className="flex min-h-[52px] items-center border-b border-border-subtle px-1.5 text-lg font-semibold text-text hover:bg-white/5 hover:text-text"
+                  className="flex min-h-[52px] items-center border-b border-border-subtle px-1.5 text-lg font-semibold text-text hover:bg-ink/5 hover:text-text"
                 >
                   <span className="grow">{l.label}</span>
                   {l.meta && <span className="text-[13px] font-medium text-text-faint">{l.meta}</span>}
@@ -93,7 +94,7 @@ export function MobileMenu({ open, onOpenChange, onSearch }: MobileMenuProps) {
                     key={c.name}
                     href={c.href}
                     onClick={close}
-                    className="flex min-h-11 items-center gap-2 rounded-[10px] border border-border-subtle bg-[#161615] px-3 text-sm text-text hover:text-text"
+                    className="flex min-h-11 items-center gap-2 rounded-[10px] border border-border-subtle bg-surface px-3 text-sm text-text hover:text-text"
                   >
                     <span aria-hidden="true" className={`size-[7px] rounded-[2px] ${TINT_BG[c.tint]}`} />
                     <span className="grow">{c.name}</span>
@@ -104,7 +105,8 @@ export function MobileMenu({ open, onOpenChange, onSearch }: MobileMenuProps) {
             </div>
           </div>
 
-          <div className="border-t border-white/[.07] px-4 pt-3 pb-5">
+          <div className="flex flex-col gap-3 border-t border-ink/[.07] px-4 pt-3 pb-5">
+            <ThemeSwitch className="w-full" />
             <Link
               href="/request"
               onClick={close}

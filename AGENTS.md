@@ -23,9 +23,16 @@ ship something that looks like every other Next.js + shadcn site.
 ## Hard rules
 
 1. **Tailwind v4, CSS-first config.** No `tailwind.config.js`. Tokens live in
-   `@theme` inside `src/app/globals.css`. The site is **dark-only** (v2
-   redesign): `<html data-theme="dark">` is fixed and there is no light theme
-   or theme toggle — don't add `[data-theme="light"]` rules.
+   `@theme` inside `src/app/globals.css`. **Light and dark themes**: `@theme`
+   holds the dark values and one `[data-theme="light"]` block overrides every
+   colour token. `data-theme` on `<html>` is set before paint by
+   `THEME_SCRIPT` (`src/lib/theme.ts`, default "system"); `useTheme()` reads
+   and sets it, `<ThemeSwitch>` is the picker. Components use tokens only —
+   no hex/rgba literals for chrome. Lines and hover fills are
+   `border-ink/N` / `bg-ink/N` (ink = white on dark, charcoal on light), never
+   `white/N`; `bg-editor` is the recessed well (editors, inputs). Keep
+   `white`/literal colours only for marks drawn over user images, PDFs or
+   colour swatches. Pair `bg-brand` with `text-on-brand`.
 2. **Don't install shadcn/ui.** Primitives in `src/components/primitives/` wrap
    Radix directly with our own styling. Match that pattern; don't paste shadcn.
 3. **TypeScript strict, no `any`, minimal `as` casts.** If you need a cast, ask

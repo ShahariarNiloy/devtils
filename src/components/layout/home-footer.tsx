@@ -80,7 +80,7 @@ export function HomeFooter({ variant = "full", wide = false }: { variant?: "full
           </nav>
         ))}
       </div>
-      <div className="mx-auto flex max-w-[1100px] flex-wrap gap-2.5 border-t border-white/[.05] px-6 pt-[18px] pb-7 text-[13px] text-text-faint">
+      <div className="mx-auto flex max-w-[1100px] flex-wrap gap-2.5 border-t border-ink/[.05] px-6 pt-[18px] pb-7 text-[13px] text-text-faint">
         <span className="grow">
           © {new Date().getFullYear()} {SITE_NAME} · made with care
         </span>
