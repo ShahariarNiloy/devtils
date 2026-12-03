@@ -76,7 +76,7 @@ type Tone = "add" | "del" | "empty";
 const ROW_BG: Record<Tone, string> = {
   add: "bg-success-bg",
   del: "bg-error-bg",
-  empty: "bg-white/[.02]",
+  empty: "bg-ink/[.02]",
 };
 
 function Gutter({ num, tone }: { num?: number; tone?: Exclude<Tone, "empty"> }) {

@@ -52,7 +52,7 @@ const OPTIONS: readonly (readonly [
 const METHOD_OPTIONS = METHODS.map((m) => ({ value: m, label: m }));
 
 const REMOVE =
-  "flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[7px] border-0 bg-transparent text-[15px] text-text-faint hover:bg-white/5 hover:text-text max-sm:size-11";
+  "flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[7px] border-0 bg-transparent text-[15px] text-text-faint hover:bg-ink/5 hover:text-text max-sm:size-11";
 
 function Rows({
   F,
@@ -84,7 +84,7 @@ function Rows({
         placeholder={ph[0]}
         aria-label={`${ph[0]} ${i + 1}`}
         spellCheck={false}
-        className={cn(FIELD, "text-[#8fd0d8]")}
+        className={cn(FIELD, "text-[#8fd0d8] [[data-theme=light]_&]:text-cat-teal")}
       />
       <input
         value={r[1]}
@@ -138,12 +138,12 @@ export const BuildFormView = memo(function BuildFormView({
             setImportOpen((o) => !o);
             setImportErr("");
           }}
-          className="min-h-[30px] cursor-pointer self-start rounded-lg border border-white/12 bg-white/3 px-3 text-[12.5px] font-semibold text-text-key hover:border-border-strong max-sm:min-h-11"
+          className="min-h-[30px] cursor-pointer self-start rounded-lg border border-ink/12 bg-ink/3 px-3 text-[12.5px] font-semibold text-text-key hover:border-border-strong max-sm:min-h-11"
         >
           ⇣ Import a cURL command
         </button>
         {importOpen && (
-          <div className="flex flex-col gap-2 rounded-[10px] border border-white/8 bg-[#0d0d0c] p-2.5">
+          <div className="flex flex-col gap-2 rounded-[10px] border border-ink/8 bg-editor p-2.5">
             <textarea
               value={importText}
               onChange={(e) => setImportText(e.target.value)}
@@ -152,10 +152,10 @@ export const BuildFormView = memo(function BuildFormView({
               autoComplete="off"
               placeholder="curl https://… -H '…'"
               aria-label="cURL command to import"
-              className="h-[90px] resize-y rounded-lg border border-white/8 bg-bg px-2.5 py-2 font-mono text-base text-text-key outline-none focus-visible:border-border-strong"
+              className="h-[90px] resize-y rounded-lg border border-ink/8 bg-bg px-2.5 py-2 font-mono text-base text-text-key outline-none focus-visible:border-border-strong"
             />
             {importErr && (
-              <span role="alert" className="text-xs text-[#f0a892]">
+              <span role="alert" className="text-xs text-error-text">
                 {importErr}
               </span>
             )}
@@ -180,7 +180,7 @@ export const BuildFormView = memo(function BuildFormView({
       {error && (
         <div
           role="alert"
-          className="rounded-[9px] border border-[rgba(224,121,95,.3)] bg-[rgba(224,121,95,.1)] px-3 py-[9px] text-[13px] text-[#f0a892]"
+          className="rounded-[9px] border border-error/3 bg-error/1 px-3 py-[9px] text-[13px] text-error-text"
         >
           {error}
         </div>
@@ -232,7 +232,7 @@ export const BuildFormView = memo(function BuildFormView({
               key={h[0]}
               type="button"
               onClick={() => set({ headers: [...F.headers, h] })}
-              className="min-h-7 cursor-pointer rounded-[7px] border-0 bg-white/4 px-[9px] font-mono text-[11px] text-text-faint hover:text-text max-sm:min-h-11"
+              className="min-h-7 cursor-pointer rounded-[7px] border-0 bg-ink/4 px-[9px] font-mono text-[11px] text-text-faint hover:text-text max-sm:min-h-11"
             >
               + {h[0]}
             </button>
@@ -295,13 +295,13 @@ export const BuildFormView = memo(function BuildFormView({
               onChange={(e) => set({ json: e.target.value })}
               spellCheck={false}
               aria-label="JSON body"
-              className="h-[150px] resize-y rounded-lg border border-white/10 bg-[#0d0d0c] px-2.5 py-2 font-mono text-base leading-[1.6] text-syntax-plain outline-none focus-visible:border-border-strong"
+              className="h-[150px] resize-y rounded-lg border border-ink/10 bg-editor px-2.5 py-2 font-mono text-base leading-[1.6] text-syntax-plain outline-none focus-visible:border-border-strong"
             />
             <div className="flex items-center gap-2.5">
               <span
                 className={cn(
                   "min-w-0 truncate text-xs",
-                  js?.ok === false ? "text-[#f0a892]" : "text-success-text",
+                  js?.ok === false ? "text-error-text" : "text-success-text",
                 )}
               >
                 {js?.label}
@@ -314,7 +314,7 @@ export const BuildFormView = memo(function BuildFormView({
                   const pretty = formatJsonBody(F.json);
                   if (pretty !== null) set({ json: pretty });
                 }}
-                className="min-h-7 cursor-pointer rounded-[7px] border border-white/16 bg-transparent px-2.5 text-xs text-text-tertiary hover:text-text disabled:cursor-default disabled:opacity-40 max-sm:min-h-11"
+                className="min-h-7 cursor-pointer rounded-[7px] border border-ink/16 bg-transparent px-2.5 text-xs text-text-tertiary hover:text-text disabled:cursor-default disabled:opacity-40 max-sm:min-h-11"
               >
                 Format
               </button>
@@ -353,16 +353,16 @@ export const BuildFormView = memo(function BuildFormView({
                     placeholder="field"
                     aria-label={`Field name ${i + 1}`}
                     spellCheck={false}
-                    className={cn(FIELD, "text-[#8fd0d8]")}
+                    className={cn(FIELD, "text-[#8fd0d8] [[data-theme=light]_&]:text-cat-teal")}
                   />
                   <button
                     type="button"
                     aria-pressed={r.file}
                     onClick={() => upd({ file: !r.file })}
                     className={cn(
-                      "min-h-[34px] cursor-pointer rounded-lg border border-white/10 text-[11.5px] font-semibold max-sm:min-h-11",
+                      "min-h-[34px] cursor-pointer rounded-lg border border-ink/10 text-[11.5px] font-semibold max-sm:min-h-11",
                       r.file
-                        ? "bg-[rgba(224,160,114,.12)] text-tier-pro-text"
+                        ? "bg-clay-light/12 text-tier-pro-text"
                         : "bg-transparent text-text-faint",
                     )}
                   >
@@ -411,7 +411,7 @@ export const BuildFormView = memo(function BuildFormView({
             onChange={(e) => set({ raw: e.target.value })}
             spellCheck={false}
             aria-label="Raw body"
-            className="h-[110px] resize-y rounded-lg border border-white/10 bg-[#0d0d0c] px-2.5 py-2 font-mono text-base text-syntax-plain outline-none focus-visible:border-border-strong"
+            className="h-[110px] resize-y rounded-lg border border-ink/10 bg-editor px-2.5 py-2 font-mono text-base text-syntax-plain outline-none focus-visible:border-border-strong"
           />
         )}
       </Section>
@@ -427,8 +427,8 @@ export const BuildFormView = memo(function BuildFormView({
               className={cn(
                 "inline-flex min-h-[30px] cursor-pointer items-center gap-[7px] rounded-full border px-2.5 text-xs transition-colors max-sm:min-h-11",
                 F[key]
-                  ? "border-[rgba(224,160,114,.6)] bg-[rgba(224,160,114,.1)] text-tier-pro-text"
-                  : "border-white/10 bg-transparent text-text-tertiary hover:text-text",
+                  ? "border-clay-light/6 bg-clay-light/1 text-tier-pro-text"
+                  : "border-ink/10 bg-transparent text-text-tertiary hover:text-text",
               )}
             >
               {label}{" "}

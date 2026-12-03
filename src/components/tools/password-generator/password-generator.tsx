@@ -212,7 +212,7 @@ export function PasswordGenerator({ tool }: { tool: Tool }) {
             <DropdownMenu>
               <DropdownMenuTrigger
                 aria-label="More actions"
-                className="inline-flex size-12 cursor-pointer items-center justify-center rounded-xl text-text-tertiary hover:bg-white/[0.06] hover:text-text"
+                className="inline-flex size-12 cursor-pointer items-center justify-center rounded-xl text-text-tertiary hover:bg-ink/[0.06] hover:text-text"
               >
                 <MoreHorizontal size={18} />
               </DropdownMenuTrigger>
@@ -231,7 +231,7 @@ export function PasswordGenerator({ tool }: { tool: Tool }) {
               aria-label="Generate new"
               title="Generate new (⌘/Ctrl + Enter)"
               onClick={regenerate}
-              className="size-12 cursor-pointer rounded-xl border border-white/[0.12] text-xl text-text-key hover:bg-white/[0.06]"
+              className="size-12 cursor-pointer rounded-xl border border-ink/[0.12] text-xl text-text-key hover:bg-ink/[0.06]"
             >
               ↻
             </button>
@@ -247,7 +247,7 @@ export function PasswordGenerator({ tool }: { tool: Tool }) {
           <div className="flex items-center gap-3">
             <div aria-hidden="true" className="grid grow grid-cols-4 gap-1">
               {([0, 1, 2, 3] as const).map((i) => (
-                <span key={i} className={cn("h-1.5 rounded-full", i <= level ? LEVEL_BAR[level] : "bg-white/[0.08]")} />
+                <span key={i} className={cn("h-1.5 rounded-full", i <= level ? LEVEL_BAR[level] : "bg-ink/[0.08]")} />
               ))}
             </div>
             <span className={cn("text-[13px] font-bold", LEVEL_TEXT[level])}>{STRENGTH_LABEL[level]}</span>

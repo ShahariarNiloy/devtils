@@ -19,7 +19,7 @@ const HS_ALGS = [
 const OTHER_ALGS = ["RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512", "none"] as const;
 
 const editor =
-  "rounded-xl border border-border bg-bg px-3 py-2.5 font-mono text-base leading-[1.6] text-syntax-plain outline-none focus:border-white/20";
+  "rounded-xl border border-border bg-bg px-3 py-2.5 font-mono text-base leading-[1.6] text-syntax-plain outline-none focus:border-ink/20";
 
 const QUICK = [
   { kind: "plusHour", label: "exp +1 h" },
@@ -70,7 +70,7 @@ export function EncodePanel({ state }: { state: JwtDecoderState }) {
 
   return (
     <div className="grid items-stretch lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
-      <div className="flex min-w-0 flex-col gap-3 p-4 lg:border-r lg:border-white/6">
+      <div className="flex min-w-0 flex-col gap-3 p-4 lg:border-r lg:border-ink/6">
         <label className="flex flex-col gap-1.5 text-[13px] font-bold">
           <span className="inline-flex items-center gap-2">
             <Swatch className={SEG_TONE.header.bg} />
@@ -99,7 +99,7 @@ export function EncodePanel({ state }: { state: JwtDecoderState }) {
         </label>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick claim edits">
           {QUICK.map((q) => (
-            <OutlineButton key={q.kind} mono onClick={() => state.payloadAction(q.kind)} className="min-h-[30px] rounded-lg border-white/12 px-2.5">
+            <OutlineButton key={q.kind} mono onClick={() => state.payloadAction(q.kind)} className="min-h-[30px] rounded-lg border-ink/12 px-2.5">
               {q.label}
             </OutlineButton>
           ))}
@@ -123,8 +123,8 @@ export function EncodePanel({ state }: { state: JwtDecoderState }) {
                 <button
                   type="button"
                   className={cn(
-                    "inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-[10px] border border-white/7 px-2.5 font-mono text-xs transition-colors max-md:min-h-11",
-                    otherActive ? "bg-selected text-text" : "bg-[#0d0d0c] text-text-tertiary hover:text-text",
+                    "inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-[10px] border border-ink/7 px-2.5 font-mono text-xs transition-colors max-md:min-h-11",
+                    otherActive ? "bg-selected text-text" : "bg-editor text-text-tertiary hover:text-text",
                   )}
                 >
                   {otherActive ? encAlg : "RS · PS · ES"}
@@ -153,7 +153,7 @@ export function EncodePanel({ state }: { state: JwtDecoderState }) {
               spellCheck={false}
               autoComplete="off"
               autoCapitalize="off"
-              className="min-h-10 rounded-[10px] border border-border bg-bg px-3 font-mono text-base font-normal text-syntax-plain outline-none focus:border-white/20 max-md:min-h-11"
+              className="min-h-10 rounded-[10px] border border-border bg-bg px-3 font-mono text-base font-normal text-syntax-plain outline-none focus:border-ink/20 max-md:min-h-11"
             />
           </label>
         )}
@@ -187,7 +187,7 @@ export function EncodePanel({ state }: { state: JwtDecoderState }) {
           <span className="text-xs text-error-text">alg none makes an unsigned token. Use it to check that your server rejects it.</span>
         )}
 
-        <div className="flex flex-col gap-2 rounded-[14px] border border-white/7 bg-[#0d0d0c] p-3.5" aria-live="polite">
+        <div className="flex flex-col gap-2 rounded-[14px] border border-ink/7 bg-editor p-3.5" aria-live="polite">
           <span className="text-[13px] font-bold">Signed token</span>
           {encState.kind === "ok" && (
             <>

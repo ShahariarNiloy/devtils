@@ -14,7 +14,8 @@ const MODES = [
   { id: "upload", label: "Upload", Icon: ImageUp },
 ] as const satisfies readonly { id: SigMode; label: string; Icon: typeof PenLine }[];
 
-const CREAM = "bg-[#f6f2ea]";
+/** Paper behind a signature preview: fixed cream in both themes (it is content, not chrome). */
+const CREAM = "bg-[#f6f2ea] [[data-theme=light]_&]:ring-1 [[data-theme=light]_&]:ring-ink/10";
 
 export interface SignatureState {
   mode: SigMode;
@@ -68,7 +69,7 @@ export function SignatureDialog({
         </div>
 
         <div className="flex min-h-0 flex-col gap-4 overflow-auto px-5 pb-5">
-          <div role="tablist" aria-label="Signature style" className="grid grid-cols-3 gap-1 rounded-[11px] border border-white/7 bg-[#0d0d0c] p-1">
+          <div role="tablist" aria-label="Signature style" className="grid grid-cols-3 gap-1 rounded-[11px] border border-ink/7 bg-editor p-1">
             {MODES.map(({ id, label, Icon }) => {
               const on = s.mode === id;
               return (
@@ -103,15 +104,15 @@ export function SignatureDialog({
                     aria-pressed={s.ink === k.id}
                     onClick={() => s.setInk(k.id)}
                     className={cn(
-                      "size-7 cursor-pointer rounded-full border-2 ring-1 ring-white/20 max-sm:size-10",
+                      "size-7 cursor-pointer rounded-full border-2 ring-1 ring-ink/20 max-sm:size-10",
                       s.ink === k.id ? "border-text" : "border-transparent",
                     )}
                     style={{ background: k.id }}
                   />
                 ))}
-                <span aria-hidden="true" className="mx-1 h-6 w-px bg-white/10" />
+                <span aria-hidden="true" className="mx-1 h-6 w-px bg-ink/10" />
                 <span className="text-xs text-text-faint">Pen</span>
-                <div role="radiogroup" aria-label="Pen width" className="flex gap-0.5 rounded-lg border border-white/7 bg-[#0d0d0c] p-0.5">
+                <div role="radiogroup" aria-label="Pen width" className="flex gap-0.5 rounded-lg border border-ink/7 bg-editor p-0.5">
                   {STROKES.map((w) => (
                     <button
                       key={w.px}
@@ -123,10 +124,10 @@ export function SignatureDialog({
                       onClick={() => s.setStroke(w.px)}
                       className={cn(
                         "flex h-8 w-11 cursor-pointer items-center justify-center rounded-md border-0 max-sm:h-11",
-                        s.stroke === w.px ? "bg-selected" : "bg-transparent hover:bg-white/5",
+                        s.stroke === w.px ? "bg-selected" : "bg-transparent hover:bg-ink/5",
                       )}
                     >
-                      <span className="block w-6 rounded-full" style={{ height: w.px, background: s.ink === "#111111" ? "#e8e4da" : s.ink }} />
+                      <span className="block w-6 rounded-full" style={{ height: w.px, background: s.ink === "#111111" ? "var(--color-text-key)" : s.ink }} />
                     </button>
                   ))}
                 </div>
@@ -135,7 +136,7 @@ export function SignatureDialog({
                   type="button"
                   onClick={() => s.setDrawn(null)}
                   disabled={!s.drawn}
-                  className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/12 bg-transparent px-3 text-[13px] text-text-strong hover:border-white/25 disabled:cursor-default disabled:opacity-40 max-sm:min-h-11"
+                  className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-ink/12 bg-transparent px-3 text-[13px] text-text-strong hover:border-ink/25 disabled:cursor-default disabled:opacity-40 max-sm:min-h-11"
                 >
                   <Eraser size={14} aria-hidden /> Clear
                 </button>
@@ -152,7 +153,7 @@ export function SignatureDialog({
                 placeholder="Type your name"
                 autoComplete="name"
                 autoFocus
-                className="min-h-11 rounded-[10px] border border-white/10 bg-[#0d0d0c] px-3.5 text-[15px] text-[#f0ece2] outline-none placeholder:text-placeholder focus-visible:border-border-strong"
+                className="min-h-11 rounded-[10px] border border-ink/10 bg-editor px-3.5 text-[15px] text-text outline-none placeholder:text-placeholder focus-visible:border-border-strong"
               />
               <div role="radiogroup" aria-label="Handwriting style" className="grid gap-2 sm:grid-cols-3">
                 {fonts.map((f, i) => (
@@ -182,7 +183,7 @@ export function SignatureDialog({
                     aria-label={`${k.label} ink`}
                     aria-pressed={s.ink === k.id}
                     onClick={() => s.setInk(k.id)}
-                    className={cn("size-7 cursor-pointer rounded-full border-2 ring-1 ring-white/20 max-sm:size-10", s.ink === k.id ? "border-text" : "border-transparent")}
+                    className={cn("size-7 cursor-pointer rounded-full border-2 ring-1 ring-ink/20 max-sm:size-10", s.ink === k.id ? "border-text" : "border-transparent")}
                     style={{ background: k.id }}
                   />
                 ))}
@@ -214,7 +215,7 @@ export function SignatureDialog({
                 onClick={() => upRef.current?.click()}
                 className={cn(
                   "flex aspect-[1400/620] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-0 p-4",
-                  s.uploaded ? CREAM : "border-[1.5px] border-dashed border-white/16 bg-transparent hover:border-white/30",
+                  s.uploaded ? CREAM : "border-[1.5px] border-dashed border-ink/16 bg-transparent hover:border-ink/30",
                 )}
               >
                 {s.uploaded ? (
@@ -234,7 +235,7 @@ export function SignatureDialog({
                 </button>
               )}
               {upErr && (
-                <span role="alert" className="text-[13px] text-[#f0a892]">
+                <span role="alert" className="text-[13px] text-error-text">
                   {upErr}
                 </span>
               )}
@@ -250,7 +251,7 @@ export function SignatureDialog({
               value={s.initials}
               onChange={(e) => s.setInitials(e.target.value.slice(0, 4))}
               placeholder={s.initialsText || "AL"}
-              className="min-h-9 w-24 rounded-lg border border-white/10 bg-[#0d0d0c] px-2.5 font-mono text-sm text-[#f0ece2] outline-none focus-visible:border-border-strong max-sm:min-h-11"
+              className="min-h-9 w-24 rounded-lg border border-ink/10 bg-editor px-2.5 font-mono text-sm text-text outline-none focus-visible:border-border-strong max-sm:min-h-11"
             />
             <span className={cn("flex h-10 w-20 items-center justify-center rounded-lg px-2", CREAM)} aria-hidden="true">
               {s.initAsset && (
@@ -266,7 +267,7 @@ export function SignatureDialog({
               onClick={() => s.setRemember(!s.remember)}
               className="inline-flex min-h-9 cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 text-[13px] text-text-key max-sm:min-h-11"
             >
-              <span aria-hidden="true" className={cn("relative h-5 w-[34px] shrink-0 rounded-full transition-colors", s.remember ? "bg-cat-clay" : "bg-white/14")}>
+              <span aria-hidden="true" className={cn("relative h-5 w-[34px] shrink-0 rounded-full transition-colors", s.remember ? "bg-cat-clay" : "bg-ink/14")}>
                 <span className={cn("absolute top-[3px] left-[3px] size-3.5 rounded-full bg-text transition-transform", s.remember && "translate-x-3.5")} />
               </span>
               Remember on this device
@@ -274,7 +275,7 @@ export function SignatureDialog({
           </div>
         </div>
 
-        <div className="flex items-center gap-3 border-t border-border-subtle bg-[#121211] px-5 py-3.5">
+        <div className="flex items-center gap-3 border-t border-border-subtle bg-surface px-5 py-3.5">
           <span className="grow text-[12.5px] text-text-faint">{s.sigAsset ? "Changes apply to every signature on the document." : "Make a signature to continue."}</span>
           <button
             type="button"

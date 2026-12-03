@@ -200,7 +200,7 @@ function OutputPanelImpl({
                   onClick={() => switchView(mode)}
                   className={cn(
                     "min-h-10 min-w-0 rounded-full border px-1.5 text-[13px] font-semibold disabled:opacity-40",
-                    on ? "border-brand bg-brand text-on-brand" : "border-white/12 text-text-tertiary",
+                    on ? "border-brand bg-brand text-on-brand" : "border-ink/12 text-text-tertiary",
                   )}
                 >
                   {label}
@@ -225,7 +225,7 @@ function OutputPanelImpl({
                   onClick={() => !isDisabled && switchView(mode)}
                   className={cn(
                     "min-h-[34px] rounded-lg px-3 text-[13px] font-semibold transition-colors select-none",
-                    isActive ? "bg-white/[.07] text-text" : "text-text-tertiary hover:text-text",
+                    isActive ? "bg-ink/[.07] text-text" : "text-text-tertiary hover:text-text",
                     isDisabled && "cursor-not-allowed opacity-40 hover:text-text-tertiary",
                   )}
                 >
@@ -255,7 +255,7 @@ function OutputPanelImpl({
                 <button
                   type="button"
                   aria-label="More views"
-                  className="flex size-[34px] items-center justify-center rounded-lg text-text-faint transition-colors hover:bg-white/6 hover:text-text"
+                  className="flex size-[34px] items-center justify-center rounded-lg text-text-faint transition-colors hover:bg-ink/6 hover:text-text"
                 >
                   <MoreHorizontal size={15} aria-hidden />
                 </button>
@@ -288,7 +288,7 @@ function OutputPanelImpl({
               type="button"
               onClick={() => void handleCopy()}
               disabled={!hasText}
-              className="ml-1 inline-flex min-h-[34px] items-center gap-[7px] rounded-lg border border-white/12 bg-white/[.04] px-3 text-[13px] font-semibold text-text transition-colors hover:bg-white/[.07] disabled:opacity-40"
+              className="ml-1 inline-flex min-h-[34px] items-center gap-[7px] rounded-lg border border-ink/12 bg-ink/[.04] px-3 text-[13px] font-semibold text-text transition-colors hover:bg-ink/[.07] disabled:opacity-40"
             >
               <Copy size={14} aria-hidden />
               {copied ? "Copied" : "Copy"}
@@ -420,7 +420,7 @@ function IconBtn({
         aria-pressed={pressed}
         className={cn(
           "flex size-[34px] items-center justify-center rounded-lg transition-colors disabled:opacity-40",
-          pressed ? "bg-white/6 text-text" : "text-text-faint enabled:hover:bg-white/6 enabled:hover:text-text",
+          pressed ? "bg-ink/6 text-text" : "text-text-faint enabled:hover:bg-ink/6 enabled:hover:text-text",
         )}
       >
         {children}

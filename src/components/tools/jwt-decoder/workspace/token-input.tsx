@@ -25,12 +25,12 @@ export function TokenInput({ value, onChange, onClear }: { value: string; onChan
         <button
           type="button"
           onClick={onClear}
-          className="min-h-7 cursor-pointer rounded-[7px] border-0 bg-transparent px-2.5 text-xs text-text-tertiary transition-colors hover:bg-white/6 hover:text-text max-md:min-h-11"
+          className="min-h-7 cursor-pointer rounded-[7px] border-0 bg-transparent px-2.5 text-xs text-text-tertiary transition-colors hover:bg-ink/6 hover:text-text max-md:min-h-11"
         >
           Clear
         </button>
       </div>
-      <div className="max-h-[460px] overflow-auto rounded-xl border border-border bg-bg focus-within:border-white/16 lg:max-h-none lg:min-h-0 lg:flex-1">
+      <div className="max-h-[460px] overflow-auto rounded-xl border border-border bg-bg focus-within:border-ink/16 lg:max-h-none lg:min-h-0 lg:flex-1">
         <div className="relative min-h-24 lg:min-h-full">
           <pre aria-hidden="true" className={`${metrics} min-h-24 text-syntax-plain lg:min-h-full`}>
             {three ? (

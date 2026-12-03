@@ -7,9 +7,9 @@ import type { Warning } from "../curl-parse.lib";
 export const SECTION =
   "text-[11.5px] font-bold tracking-[.05em] text-text-faint";
 export const FIELD =
-  "min-h-[34px] w-full min-w-0 rounded-lg border border-white/10 bg-[#0d0d0c] px-2.5 font-mono text-[12.5px] text-text-key outline-none placeholder:text-placeholder focus-visible:border-border-strong max-sm:min-h-11";
+  "min-h-[34px] w-full min-w-0 rounded-lg border border-ink/10 bg-editor px-2.5 font-mono text-[12.5px] text-text-key outline-none placeholder:text-placeholder focus-visible:border-border-strong max-sm:min-h-11";
 export const DASHED =
-  "min-h-7 cursor-pointer rounded-[7px] border border-dashed border-white/16 bg-transparent px-2.5 text-xs text-text-tertiary hover:text-text max-sm:min-h-11";
+  "min-h-7 cursor-pointer rounded-[7px] border border-dashed border-ink/16 bg-transparent px-2.5 text-xs text-text-tertiary hover:text-text max-sm:min-h-11";
 
 /** Method colours (board): GET sage-green, POST clay, PUT teal… */
 export const METHOD_TEXT: Record<string, string> = {
@@ -49,7 +49,7 @@ export function Switch({
         aria-hidden="true"
         className={cn(
           "relative h-5 w-[34px] shrink-0 rounded-full transition-colors",
-          checked ? "bg-cat-clay" : "bg-white/14",
+          checked ? "bg-cat-clay" : "bg-ink/14",
         )}
       >
         <span
@@ -93,7 +93,7 @@ export function Segmented<T extends string>({
       role={tabs ? "tablist" : "group"}
       aria-label={label}
       className={cn(
-        "flex w-fit flex-wrap gap-0.5 border border-white/7 bg-[#0d0d0c]",
+        "flex w-fit flex-wrap gap-0.5 border border-ink/7 bg-editor",
         size === "md" ? "rounded-[10px] p-[3px]" : "rounded-lg p-0.5",
       )}
     >
@@ -137,8 +137,8 @@ export function Warnings({ items }: { items: readonly Warning[] }) {
             className={cn(
               "flex gap-[9px] rounded-[9px] border px-2.5 py-2",
               warn
-                ? "border-[rgba(224,160,114,.25)] bg-[rgba(224,160,114,.08)] text-tier-pro-text"
-                : "border-white/6 bg-white/3 text-text-tertiary",
+                ? "border-clay-light/25 bg-clay-light/8 text-tier-pro-text"
+                : "border-ink/6 bg-ink/3 text-text-tertiary",
             )}
           >
             <span
@@ -178,7 +178,7 @@ export function Section({
 /** Key/value table rows used by the parsed view. */
 export function KvTable({ children }: { children: ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-[10px] border border-white/6">
+    <div className="overflow-hidden rounded-[10px] border border-ink/6">
       {children}
     </div>
   );

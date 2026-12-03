@@ -199,7 +199,7 @@ const StageView = memo(function StageView({
       <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
         {/* The split is set with the handle on the image (pointer or keyboard);
             a second slider here only repeated it. */}
-        <div role="group" aria-label="Zoom" className="flex gap-0.5 rounded-lg border border-white/7 bg-[#0d0d0c] p-0.5">
+        <div role="group" aria-label="Zoom" className="flex gap-0.5 rounded-lg border border-ink/7 bg-editor p-0.5">
           {ZOOMS.map((z) => (
             <button
               key={z.label}
@@ -232,7 +232,7 @@ const StageView = memo(function StageView({
 
       <Notices file={file} onEditSettings={onEditSettings} onPickFormat={(f) => onPickFormat(file.id, f)} />
 
-      <div className="flex flex-col overflow-hidden rounded-[14px] border border-white/7 bg-[#0d0d0c]">
+      <div className="flex flex-col overflow-hidden rounded-[14px] border border-ink/7 bg-editor">
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-b border-border-subtle px-3.5 py-3">
           <div className="flex min-w-0 grow flex-col">
             <span className="truncate font-mono text-[13px] text-text-key">{name}</span>
@@ -244,7 +244,7 @@ const StageView = memo(function StageView({
           <button
             type="button"
             onClick={copyTag}
-            className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border-strong px-3 text-xs font-semibold text-text transition-colors hover:bg-white/6 max-sm:min-h-11"
+            className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border-strong px-3 text-xs font-semibold text-text transition-colors hover:bg-ink/6 max-sm:min-h-11"
           >
             <span aria-live="polite">{copied ? "Copied" : "Copy tag"}</span>
             <span className="font-mono text-[10.5px] text-text-faint">&lt;img&gt;</span>
@@ -366,12 +366,12 @@ function FormatBars({
         </span>
       </div>
       {file.formatOverride !== null ? (
-        <span className="flex flex-wrap items-center gap-2 text-xs text-[#f0c9a0]">
+        <span className="flex flex-wrap items-center gap-2 text-xs text-tier-pro-text">
           This image uses its own format ({OUTPUT_FORMAT_LABEL[file.formatOverride]}); the others use {OUTPUT_FORMAT_LABEL[globalFormat]}.
           <button
             type="button"
             onClick={onFollowGlobal}
-            className="cursor-pointer rounded px-1 font-semibold text-text-tertiary underline decoration-white/20 underline-offset-2 hover:text-text max-sm:min-h-11"
+            className="cursor-pointer rounded px-1 font-semibold text-text-tertiary underline decoration-ink/20 underline-offset-2 hover:text-text max-sm:min-h-11"
           >
             Use {OUTPUT_FORMAT_LABEL[globalFormat]} like the others
           </button>
@@ -436,7 +436,7 @@ function FormatBars({
         );
       })}
       {busy ? (
-        <span aria-live="polite" className="text-xs text-[#f0c9a0]">
+        <span aria-live="polite" className="text-xs text-tier-pro-text">
           {s.outputFormat === "auto"
             ? "Encoding AVIF, WebP and JPEG to pick the smallest…"
             : `Encoding ${s.outputFormat === "original" ? "in the original format" : `as ${OUTPUT_FORMAT_LABEL[s.outputFormat]}`}… sizes become exact when it’s done.`}
@@ -486,7 +486,7 @@ function Bar({
   onPick?: () => void;
   pickLabel?: string;
 }) {
-  const fill = { orig: "bg-white/22", best: "bg-success-text", fmt: "bg-clay-light" }[tone];
+  const fill = { orig: "bg-ink/22", best: "bg-success-text", fmt: "bg-clay-light" }[tone];
   const body = (
     <>
       <span className="flex items-center gap-1.5 font-mono text-[11.5px] whitespace-nowrap text-text-strong">
@@ -494,7 +494,7 @@ function Bar({
         {label}
         {chosen ? <span className="sr-only"> (delivered)</span> : null}
       </span>
-      <span className="relative h-[18px] overflow-hidden rounded-[5px] bg-white/4">
+      <span className="relative h-[18px] overflow-hidden rounded-[5px] bg-ink/4">
         <span className={cn("absolute inset-y-0 left-0 rounded-[5px] transition-[width] duration-300", fill, estimated ? "opacity-45" : "opacity-85")} style={{ width }} />
         <span className={cn("absolute top-0 text-[10.5px] leading-[18px] font-semibold whitespace-nowrap", tagTone)} style={{ left: `calc(${width} + 8px)` }}>
           {tag}
@@ -514,7 +514,7 @@ function Bar({
   );
   const cls = cn("grid grid-cols-[112px_minmax(0,1fr)_74px] items-center gap-2.5 text-left max-sm:grid-cols-[96px_minmax(0,1fr)_64px]", dim && "opacity-35");
   return onPick ? (
-    <button type="button" onClick={onPick} title={pickLabel} className={cn(cls, "cursor-pointer rounded-md hover:bg-white/3 max-sm:min-h-11")}>
+    <button type="button" onClick={onPick} title={pickLabel} className={cn(cls, "cursor-pointer rounded-md hover:bg-ink/3 max-sm:min-h-11")}>
       {body}
     </button>
   ) : (
@@ -547,7 +547,7 @@ function Placeholder({
     body = describeCompressionError(file.error).hint;
   }
   return (
-    <div className="relative flex h-[300px] flex-col items-center justify-center gap-2 overflow-hidden rounded-[14px] border border-white/7 bg-[#0b0b0a] px-6 text-center sm:h-[440px] lg:h-[520px]">
+    <div className="relative flex h-[300px] flex-col items-center justify-center gap-2 overflow-hidden rounded-[14px] border border-ink/7 bg-bg px-6 text-center sm:h-[440px] lg:h-[520px]">
       {file ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={file.previewUrl} alt="" className="absolute inset-0 m-auto max-h-full max-w-full object-contain opacity-30" draggable={false} />
@@ -564,7 +564,7 @@ function Placeholder({
           <button
             type="button"
             onClick={onExamples}
-            className="inline-flex min-h-10 cursor-pointer items-center rounded-[10px] border border-border-strong px-4 text-[13px] font-semibold text-text transition-colors hover:bg-white/6 max-sm:min-h-11"
+            className="inline-flex min-h-10 cursor-pointer items-center rounded-[10px] border border-border-strong px-4 text-[13px] font-semibold text-text transition-colors hover:bg-ink/6 max-sm:min-h-11"
           >
             Try examples
           </button>

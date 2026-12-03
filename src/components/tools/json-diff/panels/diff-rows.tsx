@@ -29,7 +29,7 @@ import { VirtualList, type ScrollRequest } from "./virtual-list";
  * changed row selects its change.
  */
 
-const STRIPE = "bg-[repeating-linear-gradient(135deg,rgba(255,255,255,.035)_0_6px,transparent_6px_12px)]";
+const STRIPE = "bg-[repeating-linear-gradient(135deg,color-mix(in_oklab,var(--color-ink)_4%,transparent)_0_6px,transparent_6px_12px)]";
 /** Row look for one split row: per side, the kind's look (null = plain / gap side). */
 type KindLook = (typeof KIND_ROW)[DiffKind];
 interface RowLook {
@@ -53,7 +53,7 @@ function rowLook(kind: number, change: DiffKind | undefined): RowLook {
 /** Line number cell; on a marked line it takes the kind's hue and a +/−/~ sign. */
 function LineNo({ n, look }: { n: number | null; look: KindLook | null }) {
   return (
-    <span className={cn("flex flex-[0_0_48px] pr-2.5 select-none", look ? look.ln : "text-[#4f4e48]")}>
+    <span className={cn("flex flex-[0_0_48px] pr-2.5 select-none", look ? look.ln : "text-[rgb(var(--gutter-num))]")}>
       <span aria-hidden className="w-4 pl-1.5 font-medium">{look && n !== null ? look.mark : ""}</span>
       <span className="flex-1 text-right">{n !== null ? n + 1 : ""}</span>
     </span>
@@ -102,7 +102,7 @@ function Code({ rows, table, line, hl }: { rows: RowTable; table: LineTable; lin
  */
 function TypeBadge({ types }: { types: string }) {
   return (
-    <span className="mr-2.5 shrink-0 self-center rounded-[5px] bg-[#c9a3e0]/14 px-1.5 font-mono text-[11px] leading-[1.7] whitespace-nowrap text-[#d9bff0]">
+    <span className="mr-2.5 shrink-0 self-center rounded-[5px] bg-[rgb(var(--diff-type)/.14)] px-1.5 font-mono text-[11px] leading-[1.7] whitespace-nowrap text-[rgb(var(--diff-type-text))]">
       <span className="sr-only">type changed: </span>
       {types}
     </span>
@@ -114,7 +114,7 @@ function Fold({ count, onExpand }: { count: number; onExpand: () => void }) {
     <button
       type="button"
       onClick={onExpand}
-      className="block min-h-11 w-full cursor-pointer border-y border-white/4 bg-white/[0.025] font-mono text-xs text-text-faint transition-colors hover:text-text sm:min-h-[30px]"
+      className="block min-h-11 w-full cursor-pointer border-y border-ink/4 bg-ink/[0.025] font-mono text-xs text-text-faint transition-colors hover:text-text sm:min-h-[30px]"
     >
       ⋯ {count} unchanged lines
     </button>
@@ -176,7 +176,7 @@ export const SplitRows = memo(function SplitRows({
           {r >= 0 ? <Code rows={rows} table={rows.right} line={r} hl={look.val} /> : <span className="flex-auto" />}
           {kind === ROW_CHG && change?.kind === "type" && change.types && <TypeBadge types={change.types} />}
           {kind === ROW_IGN && (l >= 0 || r >= 0) && (
-            <span className="mr-2.5 shrink-0 self-center rounded px-1.5 text-[10px] leading-[1.6] text-text-faint bg-white/6">ignored</span>
+            <span className="mr-2.5 shrink-0 self-center rounded px-1.5 text-[10px] leading-[1.6] text-text-faint bg-ink/6">ignored</span>
           )}
         </div>
       </div>
@@ -244,7 +244,7 @@ export const UnifiedRows = memo(function UnifiedRows({ rows, list, cur, onPick, 
           cid >= 0 && cid === cur && CUR_RING,
         )}
       >
-        <span className="flex-[0_0_40px] pr-1.5 text-right text-[#4f4e48] select-none">{line + 1}</span>
+        <span className="flex-[0_0_40px] pr-1.5 text-right text-[rgb(var(--gutter-num))] select-none">{line + 1}</span>
         <span aria-hidden className={cn("flex-[0_0_14px] select-none", signCls)}>
           {sign}
         </span>

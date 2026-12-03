@@ -28,7 +28,7 @@ export function HexDumpView({ bytes }: HexDumpViewProps) {
         <span className="shrink-0">ASCII</span>
       </div>
       {visible.map((r) => (
-        <div key={r.offset} className="flex gap-4 px-4 hover:bg-white/3">
+        <div key={r.offset} className="flex gap-4 px-4 hover:bg-ink/3">
           <span className="w-[5rem] shrink-0 text-text-ghost">{r.offset}</span>
           <span className="w-[29rem] shrink-0 text-syntax-plain">{r.hex}</span>
           <span className="shrink-0 whitespace-pre text-text-tertiary">{r.ascii}</span>
@@ -38,7 +38,7 @@ export function HexDumpView({ bytes }: HexDumpViewProps) {
         <button
           type="button"
           onClick={() => setShowAll(true)}
-          className="mx-4 mt-2 inline-flex min-h-8 cursor-pointer items-center rounded-lg border border-border px-2.5 font-sans text-xs font-semibold text-text-key transition-colors hover:bg-white/6"
+          className="mx-4 mt-2 inline-flex min-h-8 cursor-pointer items-center rounded-lg border border-border px-2.5 font-sans text-xs font-semibold text-text-key transition-colors hover:bg-ink/6"
         >
           Show all {bytes.length.toLocaleString()} bytes
         </button>

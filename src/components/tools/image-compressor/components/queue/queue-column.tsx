@@ -49,7 +49,7 @@ export const QueueColumn = memo(function QueueColumn({ dropHover, dragCount, onC
   );
 
   return (
-    <section aria-label="Images" className="flex min-w-0 flex-col gap-2.5 bg-[#0e0e0d] p-3 [grid-area:queue] sm:p-3.5 lg:border-r lg:border-border-subtle">
+    <section aria-label="Images" className="flex min-w-0 flex-col gap-2.5 bg-[color-mix(in_oklab,var(--color-editor)_60%,var(--color-canvas))] p-3 [grid-area:queue] sm:p-3.5 lg:border-r lg:border-border-subtle">
       <QueueDropZone hover={dropHover} dragCount={dragCount} onChoose={onChoose} />
 
       {fileCount > 0 ? (
@@ -58,7 +58,7 @@ export const QueueColumn = memo(function QueueColumn({ dropHover, dragCount, onC
             <h2 className="m-0 font-sans text-[13px] font-bold tracking-normal text-text">
               {fileCount} image{fileCount === 1 ? "" : "s"}
             </h2>
-            {examplesOnly ? <span className="rounded-full bg-white/6 px-[7px] py-px text-[11px] text-text-tertiary">examples</span> : null}
+            {examplesOnly ? <span className="rounded-full bg-ink/6 px-[7px] py-px text-[11px] text-text-tertiary">examples</span> : null}
             <span className="grow" />
             {hasResults ? (
               <span className={cn("text-xs font-semibold", totalSavedPct < 0 ? "text-warning-text" : "text-success-text")}>

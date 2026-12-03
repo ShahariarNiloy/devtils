@@ -68,7 +68,7 @@ function DecodeView({ state }: { state: JwtDecoderState }) {
   const { jwt, parseError } = state;
   return (
     <div className="grid items-stretch lg:h-[max(var(--ws-min,560px),calc(100dvh-var(--chrome-top,165px)-117px))] lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
-      <div className="flex min-w-0 flex-col p-4 lg:min-h-0 lg:border-r lg:border-white/6">
+      <div className="flex min-w-0 flex-col p-4 lg:min-h-0 lg:border-r lg:border-ink/6">
         <TokenInput value={state.token} onChange={state.setToken} onClear={state.clear} />
       </div>
       <div className="flex min-w-0 flex-col gap-3.5 p-4 lg:min-h-0 lg:overflow-y-auto [&>*]:shrink-0">
@@ -79,7 +79,7 @@ function DecodeView({ state }: { state: JwtDecoderState }) {
             <PayloadSection state={state} jwt={jwt} />
             <SignaturePanel state={state} jwt={jwt} />
             {jwt.alg.kind === "supported" && (
-              <details className="group rounded-[14px] border border-white/7 max-md:hidden [&_summary::-webkit-details-marker]:hidden">
+              <details className="group rounded-[14px] border border-ink/7 max-md:hidden [&_summary::-webkit-details-marker]:hidden">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 text-[13px] font-semibold text-text-tertiary hover:text-text">
                   <span aria-hidden="true" className="font-mono text-text-faint transition-transform group-open:rotate-90">
                     ›
@@ -111,7 +111,7 @@ function CompareView({ state }: { state: JwtDecoderState }) {
         <button
           type="button"
           onClick={() => state.setMode("decode")}
-          className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-text-tertiary transition-colors hover:bg-white/6 hover:text-text max-md:min-h-11"
+          className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-text-tertiary transition-colors hover:bg-ink/6 hover:text-text max-md:min-h-11"
         >
           <ArrowLeft size={13} aria-hidden />
           Back to decoder

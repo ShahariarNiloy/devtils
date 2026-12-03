@@ -76,7 +76,7 @@ export function ToggleButton({ on, onClick, children }: { on: boolean; onClick: 
       onClick={onClick}
       className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[10px] border border-border px-3 text-[13px] font-semibold text-text-key transition-colors hover:bg-surface-soft"
     >
-      <span aria-hidden className={cn("relative inline-block h-5 w-[34px] rounded-full transition-colors", on ? "bg-accent" : "bg-[#3a3833]")}>
+      <span aria-hidden className={cn("relative inline-block h-5 w-[34px] rounded-full transition-colors", on ? "bg-accent" : "bg-ink/18")}>
         <span
           className={cn(
             "absolute top-0.5 size-4 rounded-full bg-text transition-[left] motion-reduce:transition-none",
@@ -102,7 +102,7 @@ export function Segmented<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex gap-0.5 rounded-[11px] border border-border-subtle bg-[#0d0d0c] p-[3px]">
+    <div role="group" aria-label={label} className="flex gap-0.5 rounded-[11px] border border-border-subtle bg-editor p-[3px]">
       {options.map(([id, text]) => {
         const on = id === value;
         return (

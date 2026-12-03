@@ -64,7 +64,7 @@ export function BatchView({
         onDragLeave={onDragLeave}
         className={cn(
           "flex flex-wrap items-center gap-3 rounded-[14px] border-[1.5px] border-dashed p-4",
-          drag ? "border-cat-clay bg-[rgba(224,160,114,0.07)]" : "border-border-strong bg-[#0d0d0c]",
+          drag ? "border-cat-clay bg-clay-light/7" : "border-border-strong bg-editor",
         )}
       >
         <div className="flex min-w-0 grow flex-col">
@@ -76,24 +76,24 @@ export function BatchView({
         <button
           type="button"
           onClick={onChoose}
-          className="min-h-[34px] cursor-pointer rounded-[9px] border border-border-strong bg-white/4 px-3.5 text-[13px] font-semibold text-text hover:bg-white/8 max-sm:min-h-11"
+          className="min-h-[34px] cursor-pointer rounded-[9px] border border-border-strong bg-ink/4 px-3.5 text-[13px] font-semibold text-text hover:bg-ink/8 max-sm:min-h-11"
         >
           Choose images
         </button>
       </div>
       {err && (
-        <div role="alert" className="rounded-[10px] bg-[rgba(224,121,95,0.12)] px-3 py-2.5 text-[13px] text-error-text">
+        <div role="alert" className="rounded-[10px] bg-error/12 px-3 py-2.5 text-[13px] text-error-text">
           {err}
         </div>
       )}
 
-      <div className="flex flex-col overflow-hidden rounded-[14px] border border-white/7">
+      <div className="flex flex-col overflow-hidden rounded-[14px] border border-ink/7">
         <div className="flex flex-wrap items-center gap-2.5 border-b border-border-subtle bg-surface px-3 py-2.5">
           <span className="text-[13px] font-bold">
             {n} image{n === 1 ? "" : "s"}
           </span>
           {isExample ? (
-            <span className="rounded-full bg-white/6 px-2 py-0.5 text-xs text-text-tertiary">Examples — your files replace these</span>
+            <span className="rounded-full bg-ink/6 px-2 py-0.5 text-xs text-text-tertiary">Examples — your files replace these</span>
           ) : (
             <button type="button" onClick={onClear} className="cursor-pointer rounded-md border-0 bg-transparent px-1.5 text-xs text-text-tertiary hover:text-text max-sm:min-h-11">
               Clear list
@@ -107,7 +107,7 @@ export function BatchView({
         {rows.map(({ item, result }, i) => {
           const id = `row:${item.id}`;
           return (
-            <div key={item.id} className={cn("grid items-center gap-3 border-b border-white/5 px-3 py-2.5 last:border-b-0", cols)}>
+            <div key={item.id} className={cn("grid items-center gap-3 border-b border-ink/5 px-3 py-2.5 last:border-b-0", cols)}>
               <div
                 className="relative max-h-12 w-full overflow-hidden rounded-[7px] bg-surface"
                 style={{ aspectRatio: `${item.w} / ${item.h}` }}
@@ -137,7 +137,7 @@ export function BatchView({
                 disabled={!result}
                 onClick={() => result && copy(id, result.b64, `Base64 for ${item.label}`)}
                 aria-label={`Copy Base64 for ${item.label}`}
-                className="min-h-7 cursor-pointer rounded-[7px] border border-white/12 bg-transparent px-2.5 text-xs text-text-strong hover:border-white/25 max-sm:min-h-11"
+                className="min-h-7 cursor-pointer rounded-[7px] border border-ink/12 bg-transparent px-2.5 text-xs text-text-strong hover:border-ink/25 max-sm:min-h-11"
               >
                 {copied === id ? "Copied" : "Copy"}
                 <span className="sr-only"> row {i + 1}</span>
@@ -147,7 +147,7 @@ export function BatchView({
         })}
       </div>
 
-      <div className="flex flex-col overflow-hidden rounded-[14px] border border-white/7 bg-[#0d0d0c]">
+      <div className="flex flex-col overflow-hidden rounded-[14px] border border-ink/7 bg-editor">
         <div className="flex flex-wrap items-center gap-2 border-b border-border-subtle bg-surface px-2.5 py-2">
           <span className="pl-1 font-mono text-xs text-text-strong">placeholders.json</span>
           <span className="grow" />
@@ -155,7 +155,7 @@ export function BatchView({
             type="button"
             disabled={!manifestText || pendingCount > 0 || Boolean(progress)}
             onClick={() => download("placeholders.json", manifestText)}
-            className="inline-flex min-h-[30px] cursor-pointer items-center rounded-lg border border-border-strong bg-transparent px-3 text-xs font-semibold text-text hover:border-white/30 disabled:opacity-50 max-sm:min-h-11"
+            className="inline-flex min-h-[30px] cursor-pointer items-center rounded-lg border border-border-strong bg-transparent px-3 text-xs font-semibold text-text hover:border-ink/30 disabled:opacity-50 max-sm:min-h-11"
           >
             Download
           </button>

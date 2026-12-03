@@ -63,25 +63,25 @@ function GapRow({ item, onExpand }: { item: Extract<ListingItem, { type: "gap" }
 
 type Tone = "equal" | "delete" | "insert" | "modified" | "empty";
 
-const STRIPE = "bg-[repeating-linear-gradient(135deg,rgba(255,255,255,.035)_0_6px,transparent_6px_12px)]";
+const STRIPE = "bg-[repeating-linear-gradient(135deg,color-mix(in_oklab,var(--color-ink)_4%,transparent)_0_6px,transparent_6px_12px)]";
 
 const LOOK: Record<Tone, { bg: string; ln: string; sign: string; text: string }> = {
   equal: { bg: "", ln: "text-text-ghost", sign: " ", text: "text-text-muted" },
   delete: {
-    bg: "bg-[color-mix(in_oklab,rgb(224_121_95)_12%,#0d0d0c)] shadow-[inset_2px_0_0_rgb(224_121_95/.75)]",
-    ln: "text-[rgb(224_121_95/.9)]",
+    bg: "bg-[color-mix(in_oklab,rgb(var(--diff-del))_12%,var(--color-editor))] shadow-[inset_2px_0_0_rgb(var(--diff-del)/.75)]",
+    ln: "text-[rgb(var(--diff-del)/.9)]",
     sign: "−",
     text: "text-text",
   },
   insert: {
-    bg: "bg-[color-mix(in_oklab,rgb(132_179_106)_12%,#0d0d0c)] shadow-[inset_2px_0_0_rgb(132_179_106/.75)]",
-    ln: "text-[rgb(132_179_106/.9)]",
+    bg: "bg-[color-mix(in_oklab,rgb(var(--diff-add))_12%,var(--color-editor))] shadow-[inset_2px_0_0_rgb(var(--diff-add)/.75)]",
+    ln: "text-[rgb(var(--diff-add)/.9)]",
     sign: "+",
     text: "text-text",
   },
   modified: {
-    bg: "bg-[color-mix(in_oklab,rgb(108_156_240)_12%,#0d0d0c)] shadow-[inset_2px_0_0_rgb(108_156_240/.75)]",
-    ln: "text-[rgb(108_156_240/.9)]",
+    bg: "bg-[color-mix(in_oklab,rgb(var(--diff-mod))_12%,var(--color-editor))] shadow-[inset_2px_0_0_rgb(var(--diff-mod)/.75)]",
+    ln: "text-[rgb(var(--diff-mod)/.9)]",
     sign: "~",
     text: "text-text",
   },
@@ -89,7 +89,7 @@ const LOOK: Record<Tone, { bg: string; ln: string; sign: string; text: string }>
 };
 
 /** Outlined chip around a changed word (modified lines). */
-const WORD_CHIP = "-mx-[2px] rounded-[4px] bg-black/28 px-[2px] py-px ring-1 ring-[rgb(108_156_240/.8)]";
+const WORD_CHIP = "-mx-[2px] rounded-[4px] bg-[color-mix(in_oklab,var(--color-editor)_55%,transparent)] px-[2px] py-px ring-1 ring-[rgb(var(--diff-mod)/.8)]";
 
 // ── Unified ────────────────────────────────────────────────────────────
 

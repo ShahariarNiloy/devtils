@@ -31,7 +31,7 @@ export function ImagePreview({ bytes, mime, onDownload }: ImagePreviewProps) {
 
   return (
     <div className="flex h-full min-h-[220px] flex-col">
-      <div className="flex min-h-0 grow items-center justify-center bg-[repeating-conic-gradient(#171716_0%_25%,#121211_0%_50%)] bg-[length:16px_16px] p-4">
+      <div className="flex min-h-0 grow items-center justify-center bg-[repeating-conic-gradient(color-mix(in_oklab,var(--color-ink)_2.5%,var(--color-surface))_0%_25%,var(--color-surface)_0%_50%)] bg-[length:16px_16px] p-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={url}
@@ -48,7 +48,7 @@ export function ImagePreview({ bytes, mime, onDownload }: ImagePreviewProps) {
         <button
           type="button"
           onClick={onDownload}
-          className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border px-2.5 font-sans text-xs font-semibold text-text-key transition-colors hover:bg-white/6"
+          className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border px-2.5 font-sans text-xs font-semibold text-text-key transition-colors hover:bg-ink/6"
         >
           <Download size={13} aria-hidden /> Download .{ext}
         </button>

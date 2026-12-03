@@ -57,7 +57,7 @@ export function StatusBar({ state, isMobile }: StatusBarProps) {
             type="button"
             disabled={v.status !== "valid"}
             title="Show document stats"
-            className="-mx-1.5 inline-flex items-center gap-x-[18px] rounded-md px-1.5 py-0.5 transition-colors enabled:hover:bg-white/6 enabled:hover:text-text-muted disabled:cursor-default"
+            className="-mx-1.5 inline-flex items-center gap-x-[18px] rounded-md px-1.5 py-0.5 transition-colors enabled:hover:bg-ink/6 enabled:hover:text-text-muted disabled:cursor-default"
           >
             <span>{formatBytes(bytes)}</span>
             {shape && <span>{shape.keys} keys</span>}

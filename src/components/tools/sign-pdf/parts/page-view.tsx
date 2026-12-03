@@ -75,14 +75,14 @@ function DatePopover({ f, onText, onFmt }: { f: Field; onText: Props["onText"]; 
       role="dialog"
       aria-label="Date"
       onClick={(e) => e.stopPropagation()}
-      className="absolute top-full left-0 z-20 mt-2 flex w-[220px] cursor-default flex-col gap-2 rounded-xl border border-white/10 bg-[#1c1c1a] p-2.5 shadow-float"
+      className="absolute top-full left-0 z-20 mt-2 flex w-[220px] cursor-default flex-col gap-2 rounded-xl border border-ink/10 bg-surface-soft p-2.5 shadow-float"
     >
       <input
         type="date"
         value={f.text}
         aria-label="Date"
         onChange={(e) => e.target.value && onText(f.id, e.target.value)}
-        className="min-h-9 rounded-lg border border-white/10 bg-[#0d0d0c] px-2.5 font-mono text-[13px] text-[#f0ece2] [color-scheme:dark] outline-none focus-visible:border-border-strong"
+        className="min-h-9 rounded-lg border border-ink/10 bg-editor px-2.5 font-mono text-[13px] text-text outline-none focus-visible:border-border-strong"
       />
       <div role="radiogroup" aria-label="Date format" className="flex flex-col gap-0.5">
         {FORMATS.map((id) => (
@@ -94,7 +94,7 @@ function DatePopover({ f, onText, onFmt }: { f: Field; onText: Props["onText"]; 
             onClick={() => onFmt(f.id, id)}
             className={cn(
               "flex min-h-8 cursor-pointer items-center justify-between rounded-md border-0 px-2.5 font-mono text-[12.5px]",
-              fmt === id ? "bg-selected text-text" : "bg-transparent text-text-tertiary hover:bg-white/4 hover:text-text",
+              fmt === id ? "bg-selected text-text" : "bg-transparent text-text-tertiary hover:bg-ink/4 hover:text-text",
             )}
           >
             {formatDate(day, id)}
@@ -238,7 +238,7 @@ function FieldBox({
             type="button"
             onClick={() => onRemove(f.id)}
             aria-label={`Remove ${FIELD_LABEL[f.kind]}`}
-            className="absolute -top-3 -right-3 flex size-6 cursor-pointer items-center justify-center rounded-full border-0 bg-[#1a1a18] text-sm leading-none text-text shadow-float"
+            className="absolute -top-3 -right-3 flex size-6 cursor-pointer items-center justify-center rounded-full border-0 bg-charcoal text-sm leading-none text-[#f6f2ea] shadow-float"
           >
             ×
           </button>
@@ -266,7 +266,7 @@ export const PageView = memo(function PageView(p: Props) {
           const r = e.currentTarget.getBoundingClientRect();
           p.onPlace(p.index, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
         }}
-        className={cn("relative bg-white shadow-[0_10px_30px_rgba(0,0,0,.45)]", p.tool ? "cursor-crosshair" : "cursor-default")}
+        className={cn("relative bg-white shadow-[0_10px_30px_rgba(0,0,0,.45)] [[data-theme=light]_&]:shadow-[0_0_0_1px_rgba(26,26,24,.08),0_8px_24px_rgba(26,26,24,.14)]", p.tool ? "cursor-crosshair" : "cursor-default")}
         style={{ width: p.cssWidth, height: p.cssWidth * p.aspect }}
       >
         <canvas ref={canvas} aria-label={`Page ${p.index + 1}`} className="absolute inset-0 block size-full" />

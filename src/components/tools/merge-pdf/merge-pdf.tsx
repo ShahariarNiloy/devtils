@@ -37,7 +37,7 @@ type View = "pages" | "files";
 
 const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes("Files");
 const ICON_BTN =
-  "inline-flex size-[34px] cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-text-strong transition-colors hover:bg-white/6 hover:text-text disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent max-sm:size-11";
+  "inline-flex size-[34px] cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-text-strong transition-colors hover:bg-ink/6 hover:text-text disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent max-sm:size-11";
 
 /** Tile is A4-shaped: width 1, height √2. */
 const TILE_H = 1.414;
@@ -52,7 +52,7 @@ function PageImage({ thumb, rotate }: { thumb: string | undefined; rotate: numbe
   const [aspect, setAspect] = useState(1 / TILE_H);
   const turned = rotate % 180 !== 0;
   return (
-    <span className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-md bg-[#2a2926]">
+    <span className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-md bg-selected">
       {thumb ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -121,7 +121,7 @@ const PageTile = memo(function PageTile({ page, n, label, hue, selected, selecti
         aria-label={`${selected ? "Deselect" : "Select"} page ${n}`}
         onClick={(e) => onToggle(page.id, e.shiftKey)}
         className={cn(
-          "relative block aspect-[1/1.414] w-full cursor-pointer rounded-md border-0 bg-transparent p-0 transition-shadow group-focus-visible:shadow-[0_0_0_2px_rgba(246,242,234,.5)]",
+          "relative block aspect-[1/1.414] w-full cursor-pointer rounded-md border-0 bg-transparent p-0 transition-shadow group-focus-visible:shadow-[0_0_0_2px_color-mix(in_oklab,var(--color-text)_50%,transparent)]",
           selected ? "shadow-[0_0_0_2px_var(--color-cat-clay),0_8px_24px_rgba(0,0,0,.35)]" : "shadow-[0_6px_18px_rgba(0,0,0,.3)]",
         )}
       >
@@ -131,7 +131,7 @@ const PageTile = memo(function PageTile({ page, n, label, hue, selected, selecti
           aria-hidden="true"
           title="Select"
           className={cn(
-            "absolute top-[7px] left-[7px] flex size-[18px] items-center justify-center rounded-[5px] border-[1.5px] text-[#1a1208] transition-opacity",
+            "absolute top-[7px] left-[7px] flex size-[18px] items-center justify-center rounded-[5px] border-[1.5px] text-[#1a1208] [[data-theme=light]_&]:text-white transition-opacity",
             selected ? "border-cat-clay bg-cat-clay opacity-100" : "border-white/60 bg-[rgba(11,11,10,.55)]",
             !selected && (selecting ? "opacity-100" : "opacity-0 group-hover:opacity-100"),
           )}
@@ -148,7 +148,7 @@ const PageTile = memo(function PageTile({ page, n, label, hue, selected, selecti
           type="button"
           onClick={() => onRotate(page.id)}
           aria-label={`Rotate page ${n}`}
-          className="flex size-6 cursor-pointer items-center justify-center rounded-md text-text-tertiary hover:bg-white/6 hover:text-text max-sm:size-9"
+          className="flex size-6 cursor-pointer items-center justify-center rounded-md text-text-tertiary hover:bg-ink/6 hover:text-text max-sm:size-9"
         >
           <RotateCw size={12} aria-hidden />
         </button>
@@ -156,7 +156,7 @@ const PageTile = memo(function PageTile({ page, n, label, hue, selected, selecti
           type="button"
           onClick={() => onRemove(page.id)}
           aria-label={`Delete page ${n}`}
-          className="flex size-6 cursor-pointer items-center justify-center rounded-md text-text-tertiary hover:bg-white/6 hover:text-text max-sm:size-9"
+          className="flex size-6 cursor-pointer items-center justify-center rounded-md text-text-tertiary hover:bg-ink/6 hover:text-text max-sm:size-9"
         >
           <X size={13} aria-hidden />
         </button>
@@ -205,14 +205,14 @@ const FileCard = memo(function FileCard({
       aria-label={`File ${n}, ${file.name}. Space to pick up, arrow keys to move.`}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(
-        "group relative flex touch-none flex-col gap-2 rounded-xl border border-white/7 bg-[#141413] p-2.5 outline-none select-none focus-visible:border-white/30",
-        isDragging ? "z-10 opacity-30" : "cursor-grab hover:border-white/15",
+        "group relative flex touch-none flex-col gap-2 rounded-xl border border-ink/7 bg-toolbar p-2.5 outline-none select-none focus-visible:border-ink/30",
+        isDragging ? "z-10 opacity-30" : "cursor-grab hover:border-ink/15",
       )}
     >
       <span className="relative block aspect-[1/1.414] w-full">
         <PageImage thumb={thumb} rotate={first?.rotate ?? 0} />
-        <span className="absolute top-1.5 left-1.5 flex size-6 items-center justify-center rounded-md bg-[#0b0b0a]/80 font-mono text-[11.5px] font-bold text-text">{n}</span>
-        <span className="absolute right-1.5 bottom-2 rounded-md bg-[#0b0b0a]/80 px-1.5 py-0.5 font-mono text-[10.5px] text-text-strong">{plural(kept, "page")}</span>
+        <span className="absolute top-1.5 left-1.5 flex size-6 items-center justify-center rounded-md bg-bg/80 font-mono text-[11.5px] font-bold text-text">{n}</span>
+        <span className="absolute right-1.5 bottom-2 rounded-md bg-bg/80 px-1.5 py-0.5 font-mono text-[10.5px] text-text-strong">{plural(kept, "page")}</span>
       </span>
       <div className="flex items-start gap-1.5">
         <span aria-hidden="true" className={cn("mt-1 h-3 w-1 shrink-0 rounded-sm", hue)} />
@@ -228,7 +228,7 @@ const FileCard = memo(function FileCard({
           type="button"
           onClick={() => onRemove(file.id)}
           aria-label={`Remove ${file.name}`}
-          className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-text-tertiary hover:bg-white/6 hover:text-text max-sm:size-9"
+          className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-text-tertiary hover:bg-ink/6 hover:text-text max-sm:size-9"
         >
           <X size={13} aria-hidden />
         </button>
@@ -404,7 +404,7 @@ export function MergePdf({ tool }: { tool: Tool }) {
           e.preventDefault();
           void m.addFiles(e.dataTransfer.files);
         }}
-        className={cn("relative overflow-hidden rounded-[18px] bg-[#101010] shadow-window-tool outline-none", dropping && "shadow-[0_0_0_2px_var(--color-cat-clay)]")}
+        className={cn("relative overflow-hidden rounded-[18px] bg-canvas shadow-window-tool outline-none", dropping && "shadow-[0_0_0_2px_var(--color-cat-clay)]")}
       >
         <input
           ref={fileRef}
@@ -425,11 +425,11 @@ export function MergePdf({ tool }: { tool: Tool }) {
           <button
             type="button"
             onClick={choose}
-            className="inline-flex min-h-[34px] cursor-pointer items-center gap-[7px] rounded-[9px] border border-white/14 bg-white/4 px-[13px] text-[13px] font-semibold text-text hover:border-white/25 max-sm:min-h-11"
+            className="inline-flex min-h-[34px] cursor-pointer items-center gap-[7px] rounded-[9px] border border-ink/14 bg-ink/4 px-[13px] text-[13px] font-semibold text-text hover:border-ink/25 max-sm:min-h-11"
           >
             <Plus size={14} aria-hidden className="text-cat-clay" /> Add PDFs
           </button>
-          <div role="tablist" aria-label="Arrange by" className="flex gap-0.5 rounded-[9px] border border-white/7 bg-[#0d0d0c] p-0.5">
+          <div role="tablist" aria-label="Arrange by" className="flex gap-0.5 rounded-[9px] border border-ink/7 bg-editor p-0.5">
             {(
               [
                 ["pages", "By page", LayoutGrid],
@@ -459,7 +459,7 @@ export function MergePdf({ tool }: { tool: Tool }) {
           </div>
           {view === "pages" && (
             <>
-              <span aria-hidden="true" className="h-5 w-px bg-white/8" />
+              <span aria-hidden="true" className="h-5 w-px bg-ink/8" />
               <div role="group" aria-label="Selected pages" className="flex gap-0.5">
                 <button type="button" disabled={!nSel} onClick={() => rotateSel(270)} aria-label="Rotate selected pages left" title="Rotate selected left" className={ICON_BTN}>
                   <RotateCcw size={15} aria-hidden />
@@ -473,7 +473,7 @@ export function MergePdf({ tool }: { tool: Tool }) {
                 <button type="button" disabled={!nSel} onClick={() => shiftSel(1)} aria-label="Move selected pages later" title="Move selected later" className={ICON_BTN}>
                   <ArrowRight size={15} aria-hidden />
                 </button>
-                <button type="button" disabled={!nSel} onClick={deleteSel} aria-label="Delete selected pages" title="Delete selected" className={cn(ICON_BTN, "text-[#f0a892] hover:text-[#f0a892]")}>
+                <button type="button" disabled={!nSel} onClick={deleteSel} aria-label="Delete selected pages" title="Delete selected" className={cn(ICON_BTN, "text-error-text hover:text-error-text")}>
                   <Trash2 size={15} aria-hidden />
                 </button>
               </div>
@@ -488,7 +488,7 @@ export function MergePdf({ tool }: { tool: Tool }) {
               {allSelected ? "Clear selection" : "Select all"}
             </button>
           )}
-          <div role="group" aria-label="Thumbnail size" className="hidden gap-0.5 rounded-lg border border-white/7 bg-[#0d0d0c] p-0.5 sm:flex">
+          <div role="group" aria-label="Thumbnail size" className="hidden gap-0.5 rounded-lg border border-ink/7 bg-editor p-0.5 sm:flex">
             {SIZES.map((z, k) => (
               <button
                 key={z.px}
@@ -506,9 +506,9 @@ export function MergePdf({ tool }: { tool: Tool }) {
 
         <div className="grid lg:grid-cols-[minmax(0,1fr)_320px]">
           {/* pages / files */}
-          <div className="box-border min-w-0 overflow-auto p-[18px] [background:radial-gradient(70%_60%_at_50%_0%,rgba(197,142,94,.06),transparent_70%)] lg:h-[max(var(--ws-min,440px),calc(100dvh-var(--chrome-top,165px)-110px))]">
+          <div className="box-border min-w-0 overflow-auto p-[18px] [background:radial-gradient(70%_60%_at_50%_0%,color-mix(in_oklab,var(--color-accent)_6%,transparent),transparent_70%)] [[data-theme=light]_&]:[background:none] lg:h-[max(var(--ws-min,440px),calc(100dvh-var(--chrome-top,165px)-110px))]">
             {m.error && (
-              <div role="alert" className="mb-3.5 rounded-[9px] border border-[rgba(224,121,95,.3)] bg-[rgba(224,121,95,.1)] px-3 py-[9px] text-[13px] text-[#f0a892]">
+              <div role="alert" className="mb-3.5 rounded-[9px] border border-error/3 bg-error/1 px-3 py-[9px] text-[13px] text-error-text">
                 {m.error}
               </div>
             )}
@@ -564,7 +564,7 @@ export function MergePdf({ tool }: { tool: Tool }) {
                     </div>
                   )}
                   {activeFile && (
-                    <div className="flex rotate-2 cursor-grabbing items-center gap-2 rounded-xl border border-cat-clay/60 bg-[#1c1c1a] px-3 py-2.5 shadow-[0_18px_40px_rgba(0,0,0,.55)]">
+                    <div className="flex rotate-2 cursor-grabbing items-center gap-2 rounded-xl border border-cat-clay/60 bg-surface-soft px-3 py-2.5 shadow-[0_18px_40px_rgba(0,0,0,.55)]">
                       <GripVertical size={14} aria-hidden className="text-text-faint" />
                       <span className="truncate font-mono text-xs text-text-key">{activeFile.name}</span>
                     </div>
@@ -575,7 +575,7 @@ export function MergePdf({ tool }: { tool: Tool }) {
               <button
                 type="button"
                 onClick={choose}
-                className="flex min-h-[320px] w-full cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[14px] border-[1.5px] border-dashed border-white/16 bg-transparent text-sm text-text-tertiary hover:border-white/30 lg:h-full"
+                className="flex min-h-[320px] w-full cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[14px] border-[1.5px] border-dashed border-ink/16 bg-transparent text-sm text-text-tertiary hover:border-ink/30 lg:h-full"
               >
                 <FileUp size={28} aria-hidden className="text-cat-clay" />
                 <span className="text-[17px] font-bold text-text">{m.loading ? "Opening…" : "Drop PDFs here"}</span>
@@ -595,7 +595,7 @@ export function MergePdf({ tool }: { tool: Tool }) {
                 {files.map((f) => {
                   const kept = pages.filter((p) => p.file === f.id).length;
                   return (
-                    <li key={f.id} className="flex items-center gap-2.5 rounded-[10px] border border-white/6 bg-[#0d0d0c] py-2 pr-2 pl-2.5">
+                    <li key={f.id} className="flex items-center gap-2.5 rounded-[10px] border border-ink/6 bg-editor py-2 pr-2 pl-2.5">
                       <span aria-hidden="true" className={cn("w-1 self-stretch rounded-sm", hueOf(f.id))} />
                       <div className="flex min-w-0 grow flex-col">
                         <span className="truncate font-mono text-xs text-text-key" title={f.name}>
@@ -609,7 +609,7 @@ export function MergePdf({ tool }: { tool: Tool }) {
                         type="button"
                         onClick={() => m.removeFile(f.id)}
                         aria-label={`Remove ${f.name}`}
-                        className="flex size-[26px] cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-text-tertiary hover:bg-white/6 hover:text-text max-sm:size-11"
+                        className="flex size-[26px] cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-text-tertiary hover:bg-ink/6 hover:text-text max-sm:size-11"
                       >
                         <X size={14} aria-hidden />
                       </button>
@@ -617,7 +617,7 @@ export function MergePdf({ tool }: { tool: Tool }) {
                   );
                 })}
               </ul>
-              <button type="button" onClick={choose} className="min-h-[34px] cursor-pointer rounded-[9px] border border-dashed border-white/16 bg-transparent text-[12.5px] text-text-tertiary hover:text-text max-sm:min-h-11">
+              <button type="button" onClick={choose} className="min-h-[34px] cursor-pointer rounded-[9px] border border-dashed border-ink/16 bg-transparent text-[12.5px] text-text-tertiary hover:text-text max-sm:min-h-11">
                 {addLabel}
               </button>
             </div>
@@ -630,11 +630,11 @@ export function MergePdf({ tool }: { tool: Tool }) {
                 value={m.name}
                 onChange={(e) => m.setName(e.target.value)}
                 spellCheck={false}
-                className="min-h-9 rounded-lg border border-white/10 bg-[#0d0d0c] px-2.5 font-mono text-[12.5px] text-[#f0ece2] outline-none focus-visible:border-border-strong"
+                className="min-h-9 rounded-lg border border-ink/10 bg-editor px-2.5 font-mono text-[12.5px] text-text outline-none focus-visible:border-border-strong"
               />
             </div>
             <span className="grow" />
-            <div className="flex flex-col gap-2 border-t border-border-subtle bg-[#121211] p-3.5">
+            <div className="flex flex-col gap-2 border-t border-border-subtle bg-surface p-3.5">
               <span className="text-[12.5px] text-text-tertiary">{summary}</span>
               <button
                 type="button"

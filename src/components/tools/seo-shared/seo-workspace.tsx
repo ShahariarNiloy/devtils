@@ -59,7 +59,7 @@ export function SeoPresets<T extends string>({
           key={p.id}
           type="button"
           onClick={() => onPick(p.id)}
-          className="min-h-9 cursor-pointer rounded-full border border-white/12 px-3 text-xs font-semibold text-text-strong transition-colors hover:border-border-strong hover:text-text"
+          className="min-h-9 cursor-pointer rounded-full border border-ink/12 px-3 text-xs font-semibold text-text-strong transition-colors hover:border-border-strong hover:text-text"
         >
           {p.label}
         </button>
@@ -81,7 +81,7 @@ export function SeoSegmented<T extends string>({
   onChange: (id: T) => void;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-0.5 rounded-[11px] border border-border-subtle bg-[#0d0d0c] p-[3px]">
+    <div role="group" aria-label={label} className="flex flex-wrap gap-0.5 rounded-[11px] border border-border-subtle bg-editor p-[3px]">
       {options.map((o) => {
         const on = o.id === value;
         return (

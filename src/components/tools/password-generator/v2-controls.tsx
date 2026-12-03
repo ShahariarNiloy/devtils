@@ -21,7 +21,7 @@ export function Segmented<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className={cn("flex gap-0.5 rounded-[11px] border border-border-subtle bg-[#0d0d0c] p-[3px]", className)}
+      className={cn("flex gap-0.5 rounded-[11px] border border-border-subtle bg-editor p-[3px]", className)}
     >
       {options.map((o) => {
         const on = o.value === value;
@@ -49,7 +49,7 @@ export function SwitchTrack({ on }: { on: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className={cn("relative inline-block h-5 w-[34px] shrink-0 rounded-full transition-colors", on ? "bg-accent" : "bg-[#3a3833]")}
+      className={cn("relative inline-block h-5 w-[34px] shrink-0 rounded-full transition-colors", on ? "bg-accent" : "bg-ink/16")}
     >
       <span
         className={cn(

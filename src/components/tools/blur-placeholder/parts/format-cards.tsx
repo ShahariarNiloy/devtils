@@ -37,13 +37,13 @@ export function FormatCards({ result, pick, onPick }: { result: Result | null; p
             className={cn(
               "flex cursor-pointer flex-col overflow-hidden rounded-xl border p-0 text-left text-inherit transition-colors",
               on
-                ? "border-[rgba(224,160,114,0.75)] bg-[rgba(224,160,114,0.06)] shadow-[0_0_0_3px_rgba(224,160,114,0.12)]"
-                : "border-border bg-[#0d0d0c] hover:border-white/18",
+                ? "border-clay-light/75 bg-clay-light/6 shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-clay-light)_12%,transparent)]"
+                : "border-border bg-editor hover:border-ink/18",
             )}
           >
-            <div className="relative aspect-[16/7] w-full overflow-hidden" style={{ background: result?.alpha ? CHECKER.replace("16px 16px", "14px 14px") : "#121211" }}>
+            <div className="relative aspect-[16/7] w-full overflow-hidden" style={{ background: result?.alpha ? CHECKER.replace("16px 16px", "14px 14px") : "var(--color-surface)" }}>
               {result && <PlaceholderLayer id={f.id} r={result} blur={8} />}
-              <span className={cn("absolute top-2 left-2 rounded-full bg-[rgba(11,11,10,0.75)] px-[7px] py-0.5 text-[10.5px] font-semibold", TONE[f.tone])}>
+              <span className={cn("absolute top-2 left-2 rounded-full bg-[color-mix(in_oklab,var(--color-bg)_75%,transparent)] px-[7px] py-0.5 text-[10.5px] font-semibold", TONE[f.tone])}>
                 {f.tag}
               </span>
             </div>

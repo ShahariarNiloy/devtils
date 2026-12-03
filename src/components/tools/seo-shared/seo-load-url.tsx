@@ -54,19 +54,19 @@ export function SeoLoadUrl({
           inputMode="url"
           spellCheck={false}
           title="Our server fetches the page; only the URL is sent and nothing is stored."
-          className="min-h-[38px] w-full rounded-lg border border-white/10 bg-[#0d0d0c] pr-2.5 pl-8 font-mono text-[12.5px] text-[#f0ece2] outline-none placeholder:text-placeholder focus-visible:border-border-strong max-sm:min-h-11"
+          className="min-h-[38px] w-full rounded-lg border border-ink/10 bg-editor pr-2.5 pl-8 font-mono text-[12.5px] text-text outline-none placeholder:text-placeholder focus-visible:border-border-strong max-sm:min-h-11"
         />
       </label>
       <button
         type="submit"
         disabled={busy || !url.trim()}
-        className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-white/14 bg-white/[.04] px-3 text-[12.5px] font-semibold text-text hover:border-white/25 disabled:cursor-default disabled:opacity-40 max-sm:min-h-11"
+        className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-ink/14 bg-ink/[.04] px-3 text-[12.5px] font-semibold text-text hover:border-ink/25 disabled:cursor-default disabled:opacity-40 max-sm:min-h-11"
       >
         {busy && <Loader2 size={13} aria-hidden className="animate-spin" />}
         {busy ? "Loading…" : label}
       </button>
       {note && (
-        <span role="status" className={cn("basis-full text-[12px]", note.ok ? "text-success-text" : "text-[#f0a892]")}>
+        <span role="status" className={cn("basis-full text-[12px]", note.ok ? "text-success-text" : "text-error-text")}>
           {note.text}
         </span>
       )}

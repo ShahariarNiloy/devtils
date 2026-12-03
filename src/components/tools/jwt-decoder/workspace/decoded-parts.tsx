@@ -43,7 +43,7 @@ function pillValue(v: unknown): string {
   return typeof v === "string" ? v : JSON.stringify(v);
 }
 
-const sectionHead = "flex flex-wrap items-center gap-2 border-b border-white/5 bg-surface";
+const sectionHead = "flex flex-wrap items-center gap-2 border-b border-ink/5 bg-surface";
 
 export function HeaderSection({ state, jwt }: { state: JwtDecoderState; jwt: ParsedJwt }) {
   const pretty = state.decoded?.headerPretty ?? "{}";
@@ -52,12 +52,12 @@ export function HeaderSection({ state, jwt }: { state: JwtDecoderState; jwt: Par
   const pills = (["alg", "typ", "kid"] as const).filter((k) => jwt.header[k] !== undefined && jwt.header[k] !== null);
 
   return (
-    <section aria-label="Header" className={cn("overflow-hidden rounded-[14px] border border-white/7", partClass("header", state.mobilePart))}>
+    <section aria-label="Header" className={cn("overflow-hidden rounded-[14px] border border-ink/7", partClass("header", state.mobilePart))}>
       <div className={cn(sectionHead, "px-3 py-2.5")}>
         <Swatch className={SEG_TONE.header.bg} />
         <span className="grow text-[13px] font-bold">Header</span>
         {pills.map((k) => (
-          <span key={k} className="rounded-md bg-white/6 px-2 py-0.5 font-mono text-[11px] text-text-faint">
+          <span key={k} className="rounded-md bg-ink/6 px-2 py-0.5 font-mono text-[11px] text-text-faint">
             {k}{" "}
             <span className={k === "alg" && unsigned ? "text-error-text" : "text-text-key"}>{pillValue(jwt.header[k])}</span>
           </span>
@@ -77,7 +77,7 @@ export function PayloadSection({ state, jwt }: { state: JwtDecoderState; jwt: Pa
   const unsafeByKey = new Map(unsafe.map((u) => [u.key, u]));
 
   return (
-    <section aria-label="Payload" className={cn("overflow-hidden rounded-[14px] border border-white/7", partClass("payload", state.mobilePart))}>
+    <section aria-label="Payload" className={cn("overflow-hidden rounded-[14px] border border-ink/7", partClass("payload", state.mobilePart))}>
       <div className={cn(sectionHead, "flex-nowrap py-2 pr-2 pl-3")}>
         <Swatch className={SEG_TONE.payload.bg} />
         <span className="text-[13px] font-bold">Payload</span>
@@ -88,7 +88,7 @@ export function PayloadSection({ state, jwt }: { state: JwtDecoderState; jwt: Pa
       </div>
       {unsafe.length > 0 && <BigNumberNote unsafe={unsafe} />}
       {state.payloadView === "claims" ? (
-        <dl className="m-0 flex flex-col bg-[#0d0d0c]">
+        <dl className="m-0 flex flex-col bg-editor">
           {keys.length === 0 && <p className="m-0 px-3.5 py-3 text-[13px] text-text-faint">This payload has no claims.</p>}
           {keys.map((k) => (
             <ClaimRow key={k} name={k} value={jwt.payload[k]} raw={decoded?.raw.get(k)} unsafe={unsafeByKey.get(k)} now={state.now} />
@@ -133,7 +133,7 @@ function ClaimRow({
   const time = TIME_CLAIMS.has(name) && typeof value === "number" ? value : null;
   const meaning = CLAIM_MEANINGS[name] ?? "Custom claim";
   return (
-    <div className="grid grid-cols-[84px_minmax(0,1fr)] gap-x-3 gap-y-0.5 border-b border-white/4 px-3.5 py-[9px] md:grid-cols-[110px_minmax(0,1fr)_160px]">
+    <div className="grid grid-cols-[84px_minmax(0,1fr)] gap-x-3 gap-y-0.5 border-b border-ink/4 px-3.5 py-[9px] md:grid-cols-[110px_minmax(0,1fr)_160px]">
       <dt className="font-mono text-base break-all text-syntax-key">{name}</dt>
       <dd className="m-0 flex min-w-0 flex-col">
         <span className={cn("font-mono text-base [overflow-wrap:anywhere]", JSON_TONE[valueTone(value)])}>{shown}</span>

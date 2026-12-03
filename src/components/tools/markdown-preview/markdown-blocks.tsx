@@ -10,7 +10,7 @@ import { isLocalImage, type Align, type Block, type Inline } from "./markdown-pr
  */
 
 const HEADING: Record<number, string> = {
-  1: "mb-0.5 border-b border-white/8 pb-2 text-[28px]",
+  1: "mb-0.5 border-b border-ink/8 pb-2 text-[28px]",
   2: "mt-2.5 text-[21px]",
   3: "mt-2.5 text-[17px]",
   4: "mt-2 text-[15px]",
@@ -30,7 +30,7 @@ function renderInline(n: Inline, key: number): ReactNode {
       return <br key={key} />;
     case "code":
       return (
-        <code key={key} className="rounded bg-white/7 px-[5px] py-px font-mono text-[0.88em] text-clay-cream">
+        <code key={key} className="rounded bg-ink/7 px-[5px] py-px font-mono text-[0.88em] text-clay-cream">
           {n.text}
         </code>
       );
@@ -81,7 +81,7 @@ function renderInline(n: Inline, key: number): ReactNode {
         <span
           key={key}
           title={n.src ? `Not loaded: ${n.src}` : "Image removed: unsafe source"}
-          className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-border bg-white/4 px-2 py-0.5 align-middle text-[0.85em] text-text-faint"
+          className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-border bg-ink/4 px-2 py-0.5 align-middle text-[0.85em] text-text-faint"
         >
           <ImageOff size={13} aria-hidden className="shrink-0" />
           <span className="truncate">{n.alt || "image"}</span>
@@ -118,12 +118,12 @@ function BlockNode({ block }: { block: Block }) {
       );
     case "code":
       return (
-        <pre className="m-0 rounded-[10px] border border-white/7 bg-[#0d0d0c] p-3.5 font-mono text-base leading-[1.7] break-words whitespace-pre-wrap text-clay-cream">
+        <pre className="m-0 rounded-[10px] border border-ink/7 bg-editor p-3.5 font-mono text-base leading-[1.7] break-words whitespace-pre-wrap text-clay-cream">
           <code>{block.text}</code>
         </pre>
       );
     case "hr":
-      return <hr className="my-1.5 w-full border-0 border-t border-white/10" />;
+      return <hr className="my-1.5 w-full border-0 border-t border-ink/10" />;
     case "list": {
       const Tag = block.ordered ? "ol" : "ul";
       return (
@@ -140,7 +140,7 @@ function BlockNode({ block }: { block: Block }) {
                     <span
                       className={cn(
                         "flex size-[15px] items-center justify-center rounded-[4px] border",
-                        it.task ? "border-clay-light bg-clay-light text-on-brand" : "border-white/30",
+                        it.task ? "border-clay-light bg-clay-light text-on-brand" : "border-ink/30",
                       )}
                     >
                       {it.task && <Check size={11} strokeWidth={3} />}
@@ -168,12 +168,12 @@ function BlockNode({ block }: { block: Block }) {
     }
     case "table":
       return (
-        <div className="overflow-x-auto rounded-[10px] border border-white/7">
+        <div className="overflow-x-auto rounded-[10px] border border-ink/7">
           <table className="w-full border-collapse text-[14px]">
-            <thead className="bg-white/4">
+            <thead className="bg-ink/4">
               <tr>
                 {block.head.map((h, c) => (
-                  <th key={c} className={cn("border-b border-white/7 px-3 py-2 font-bold text-text", alignClass(block.align[c]))}>
+                  <th key={c} className={cn("border-b border-ink/7 px-3 py-2 font-bold text-text", alignClass(block.align[c]))}>
                     <InlineNodes nodes={h} />
                   </th>
                 ))}
@@ -181,7 +181,7 @@ function BlockNode({ block }: { block: Block }) {
             </thead>
             <tbody>
               {block.rows.map((r, ri) => (
-                <tr key={ri} className="border-b border-white/5 last:border-b-0">
+                <tr key={ri} className="border-b border-ink/5 last:border-b-0">
                   {r.map((cell, c) => (
                     <td key={c} className={cn("px-3 py-2 align-top", alignClass(block.align[c]))}>
                       <InlineNodes nodes={cell} />

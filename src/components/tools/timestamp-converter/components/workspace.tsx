@@ -43,8 +43,8 @@ export const TimeToolbar = forwardRef<HTMLInputElement, TimeToolbarProps>(functi
     <div className="flex flex-wrap items-center gap-2.5 border-b border-border-subtle bg-toolbar p-3.5">
       <label
         className={cn(
-          "flex min-w-0 flex-[1_1_320px] flex-col gap-1 rounded-[11px] border bg-[#0d0d0c] px-3 py-2 transition-colors focus-within:border-clay-light/50",
-          invalid ? "border-error-border" : "border-white/10",
+          "flex min-w-0 flex-[1_1_320px] flex-col gap-1 rounded-[11px] border bg-editor px-3 py-2 transition-colors focus-within:border-clay-light/50",
+          invalid ? "border-error-border" : "border-ink/10",
         )}
       >
         <span className="text-[11px] font-bold text-text-faint">Unix time or date</span>
@@ -135,14 +135,14 @@ export function ConvertView({ ok, relative, dateLine, rows, zones }: ConvertView
         </div>
         <div className="px-2.5 pb-3 text-[13px] text-text-faint">{dateLine}</div>
         {rows.map((r) => (
-          <div key={r.k} className="flex min-h-[52px] items-center gap-3 border-t border-white/5 py-1 pr-2 pl-2.5">
+          <div key={r.k} className="flex min-h-[52px] items-center gap-3 border-t border-ink/5 py-1 pr-2 pl-2.5">
             <span className="shrink-0 basis-[92px] text-xs font-bold text-text-faint">{r.k}</span>
             <span className="min-w-0 grow font-mono text-[12.5px] break-all text-text sm:text-[13px]">{r.v}</span>
             <button
               type="button"
               aria-label={`Copy ${r.k}`}
               onClick={() => copy(r.k, r.v)}
-              className="h-10 min-w-11 shrink-0 rounded-[9px] border border-border px-2.5 text-xs font-semibold text-text-tertiary transition-colors hover:bg-white/6 hover:text-text"
+              className="h-10 min-w-11 shrink-0 rounded-[9px] border border-border px-2.5 text-xs font-semibold text-text-tertiary transition-colors hover:bg-ink/6 hover:text-text"
             >
               {copied === r.k ? "Copied" : "Copy"}
             </button>
@@ -211,7 +211,7 @@ export function MoreMenu({ mode, onMode, open, onToggle, onSwap, onPermalink, on
           type="button"
           aria-label="More timestamp tools"
           className={cn(
-            "flex shrink-0 items-center justify-center rounded-[11px] border border-white/10 text-text-tertiary transition-colors hover:bg-white/6 hover:text-text",
+            "flex shrink-0 items-center justify-center rounded-[11px] border border-ink/10 text-text-tertiary transition-colors hover:bg-ink/6 hover:text-text",
             className,
           )}
         >

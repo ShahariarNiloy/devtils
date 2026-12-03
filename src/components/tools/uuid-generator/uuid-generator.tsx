@@ -122,7 +122,7 @@ export function UuidGenerator({ tool }: { tool: Tool }) {
               aria-label="Fewer"
               disabled={count <= MIN_COUNT}
               onClick={() => step(-1)}
-              className="size-10 cursor-pointer rounded-lg text-lg text-text-key hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-40"
+              className="size-10 cursor-pointer rounded-lg text-lg text-text-key hover:bg-ink/[0.06] disabled:cursor-not-allowed disabled:opacity-40"
             >
               −
             </button>
@@ -134,7 +134,7 @@ export function UuidGenerator({ tool }: { tool: Tool }) {
               aria-label="More"
               disabled={count >= MAX_COUNT}
               onClick={() => step(1)}
-              className="size-10 cursor-pointer rounded-lg text-lg text-text-key hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-40"
+              className="size-10 cursor-pointer rounded-lg text-lg text-text-key hover:bg-ink/[0.06] disabled:cursor-not-allowed disabled:opacity-40"
             >
               +
             </button>
@@ -159,7 +159,7 @@ export function UuidGenerator({ tool }: { tool: Tool }) {
           <DropdownMenu>
             <DropdownMenuTrigger
               aria-label="More actions"
-              className="inline-flex size-11 cursor-pointer items-center justify-center rounded-[10px] border border-border text-text-tertiary hover:bg-white/[0.06] hover:text-text"
+              className="inline-flex size-11 cursor-pointer items-center justify-center rounded-[10px] border border-border text-text-tertiary hover:bg-ink/[0.06] hover:text-text"
             >
               <MoreHorizontal size={18} />
             </DropdownMenuTrigger>
@@ -195,18 +195,18 @@ export function UuidGenerator({ tool }: { tool: Tool }) {
                   // Rows are positional (#1, #2…) and regenerate wholesale.
                   // eslint-disable-next-line react/no-array-index-key
                   key={i}
-                  className="flex min-h-12 items-center gap-2.5 rounded-[9px] py-1 pr-1.5 pl-2.5 hover:bg-white/[0.04]"
+                  className="flex min-h-12 items-center gap-2.5 rounded-[9px] py-1 pr-1.5 pl-2.5 hover:bg-ink/[0.04]"
                 >
                   <span className="w-[22px] font-mono text-[11px] text-text-ghost">{i + 1}</span>
                   <span className="min-w-0 grow font-mono text-base break-all text-text">
-                    {v || <span className="inline-block h-3 w-3/4 rounded bg-white/[0.04] align-middle" />}
+                    {v || <span className="inline-block h-3 w-3/4 rounded bg-ink/[0.04] align-middle" />}
                   </span>
                   <button
                     type="button"
                     aria-label={`Copy ID ${i + 1}`}
                     disabled={!v}
                     onClick={() => void copy(v, `row:${i}:${v}`)}
-                    className="h-[38px] min-w-11 cursor-pointer rounded-[9px] border border-border px-2.5 text-xs font-semibold text-text-tertiary hover:bg-white/[0.06] hover:text-text"
+                    className="h-[38px] min-w-11 cursor-pointer rounded-[9px] border border-border px-2.5 text-xs font-semibold text-text-tertiary hover:bg-ink/[0.06] hover:text-text"
                   >
                     {copied === `row:${i}:${v}` ? "Copied" : "Copy"}
                   </button>
@@ -218,7 +218,7 @@ export function UuidGenerator({ tool }: { tool: Tool }) {
                 type="button"
                 disabled={!shown.length}
                 onClick={() => void copy(all, "all")}
-                className="min-h-11 w-full cursor-pointer rounded-[10px] border border-white/[0.12] bg-white/[0.03] text-[13px] font-bold text-text hover:border-white/[0.18]"
+                className="min-h-11 w-full cursor-pointer rounded-[10px] border border-ink/[0.12] bg-ink/[0.03] text-[13px] font-bold text-text hover:border-ink/[0.18]"
               >
                 {copied === "all" ? "Copied all" : `Copy all ${shown.length || count}`}
               </button>

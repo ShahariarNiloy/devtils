@@ -4,8 +4,8 @@ import type { DiffKind } from "../json-diff.lib";
 export const KIND_LOOK: Record<DiffKind, { sign: string; label: string; text: string; tile: string; chip: string }> = {
   added: { sign: "+", label: "Added", text: "text-success-text", tile: "bg-success/14", chip: "added" },
   removed: { sign: "−", label: "Removed", text: "text-error-text", tile: "bg-error/14", chip: "removed" },
-  changed: { sign: "~", label: "Changed", text: "text-[#9dbcf5]", tile: "bg-[#6c9cf0]/14", chip: "changed" },
-  type: { sign: "⇄", label: "Type changed", text: "text-[#c9a3e0]", tile: "bg-[#c9a3e0]/14", chip: "type" },
+  changed: { sign: "~", label: "Changed", text: "text-[rgb(var(--diff-mod-text))]", tile: "bg-[rgb(var(--diff-mod)/.14)]", chip: "changed" },
+  type: { sign: "⇄", label: "Type changed", text: "text-[rgb(var(--diff-type-text))]", tile: "bg-[rgb(var(--diff-type)/.14)]", chip: "type" },
   moved: { sign: "↕", label: "Moved", text: "text-info-text", tile: "bg-info/14", chip: "moved" },
 };
 
@@ -19,37 +19,37 @@ export const KIND_LOOK: Record<DiffKind, { sign: string; label: string; text: st
  */
 export const KIND_ROW: Record<DiffKind, { row: string; val: string; ln: string; mark: string; sign: string }> = {
   added: {
-    row: "bg-[color-mix(in_oklab,rgb(132_179_106)_12%,#0d0d0c)] shadow-[inset_2px_0_0_rgb(132_179_106/.75)]",
+    row: "bg-[color-mix(in_oklab,rgb(var(--diff-add))_12%,var(--color-editor))] shadow-[inset_2px_0_0_rgb(var(--diff-add)/.75)]",
     val: "",
-    ln: "text-[rgb(132_179_106/.9)]",
+    ln: "text-[rgb(var(--diff-add)/.9)]",
     mark: "+",
     sign: "text-success-text",
   },
   removed: {
-    row: "bg-[color-mix(in_oklab,rgb(224_121_95)_12%,#0d0d0c)] shadow-[inset_2px_0_0_rgb(224_121_95/.75)]",
+    row: "bg-[color-mix(in_oklab,rgb(var(--diff-del))_12%,var(--color-editor))] shadow-[inset_2px_0_0_rgb(var(--diff-del)/.75)]",
     val: "",
-    ln: "text-[rgb(224_121_95/.9)]",
+    ln: "text-[rgb(var(--diff-del)/.9)]",
     mark: "−",
     sign: "text-error-text",
   },
   changed: {
-    row: "bg-[color-mix(in_oklab,rgb(108_156_240)_12%,#0d0d0c)] shadow-[inset_2px_0_0_rgb(108_156_240/.75)]",
-    val: "-mx-[3px] rounded-[4px] bg-black/28 px-[3px] py-px ring-1 ring-[rgb(108_156_240/.8)]",
-    ln: "text-[rgb(108_156_240/.9)]",
+    row: "bg-[color-mix(in_oklab,rgb(var(--diff-mod))_12%,var(--color-editor))] shadow-[inset_2px_0_0_rgb(var(--diff-mod)/.75)]",
+    val: "-mx-[3px] rounded-[4px] bg-[color-mix(in_oklab,var(--color-editor)_55%,transparent)] px-[3px] py-px ring-1 ring-[rgb(var(--diff-mod)/.8)]",
+    ln: "text-[rgb(var(--diff-mod)/.9)]",
     mark: "~",
-    sign: "text-[#9dbcf5]",
+    sign: "text-[rgb(var(--diff-mod-text))]",
   },
   type: {
-    row: "bg-[color-mix(in_oklab,rgb(201_163_224)_12%,#0d0d0c)] shadow-[inset_2px_0_0_rgb(201_163_224/.75)]",
-    val: "-mx-[3px] rounded-[4px] bg-black/28 px-[3px] py-px ring-1 ring-[rgb(201_163_224/.8)]",
-    ln: "text-[rgb(201_163_224/.9)]",
+    row: "bg-[color-mix(in_oklab,rgb(var(--diff-type))_12%,var(--color-editor))] shadow-[inset_2px_0_0_rgb(var(--diff-type)/.75)]",
+    val: "-mx-[3px] rounded-[4px] bg-[color-mix(in_oklab,var(--color-editor)_55%,transparent)] px-[3px] py-px ring-1 ring-[rgb(var(--diff-type)/.8)]",
+    ln: "text-[rgb(var(--diff-type)/.9)]",
     mark: "~",
-    sign: "text-[#c9a3e0]",
+    sign: "text-[rgb(var(--diff-type-text))]",
   },
   moved: {
-    row: "bg-[color-mix(in_oklab,rgb(111_166_175)_12%,#0d0d0c)] shadow-[inset_2px_0_0_rgb(111_166_175/.75)]",
+    row: "bg-[color-mix(in_oklab,rgb(var(--diff-move))_12%,var(--color-editor))] shadow-[inset_2px_0_0_rgb(var(--diff-move)/.75)]",
     val: "",
-    ln: "text-[rgb(111_166_175/.9)]",
+    ln: "text-[rgb(var(--diff-move)/.9)]",
     mark: "~",
     sign: "text-info-text",
   },

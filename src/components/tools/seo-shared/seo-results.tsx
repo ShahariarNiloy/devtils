@@ -74,7 +74,7 @@ export interface SeoTableRow {
 
 const NOTE_TONE: Record<SeoTableRow["level"], string> = {
   err: "text-error-text",
-  warn: "text-[#f0c9a0]",
+  warn: "text-tier-pro-text",
   ok: "text-success-text",
 };
 
@@ -82,11 +82,11 @@ const NOTE_TONE: Record<SeoTableRow["level"], string> = {
 export function SeoTable({ rows, label }: { rows: readonly SeoTableRow[]; label: string }) {
   if (!rows.length) return null;
   return (
-    <ul aria-label={label} className="mx-3.5 mt-3 mb-0 list-none overflow-hidden rounded-xl border border-white/[.07] p-0">
+    <ul aria-label={label} className="mx-3.5 mt-3 mb-0 list-none overflow-hidden rounded-xl border border-ink/[.07] p-0">
       {rows.map((r, i) => (
         <li
           key={i}
-          className="flex flex-wrap items-center gap-x-2.5 gap-y-1 border-b border-white/5 px-3 py-[9px] last:border-b-0"
+          className="flex flex-wrap items-center gap-x-2.5 gap-y-1 border-b border-ink/5 px-3 py-[9px] last:border-b-0"
         >
           <span aria-hidden="true" className={cn("flex-[0_0_16px] font-bold", LEVEL_DOT[r.level])}>
             {CHECK_TONE[r.level].icon}
@@ -148,7 +148,7 @@ export function SeoCodePanel<T extends string>({ text, lang, label = "Output", t
   const { copied, copy } = useCopy();
 
   return (
-    <div className="mx-3.5 mt-3 mb-3.5 flex flex-col overflow-hidden rounded-xl border border-white/[.07] bg-[#0d0d0c]">
+    <div className="mx-3.5 mt-3 mb-3.5 flex flex-col overflow-hidden rounded-xl border border-ink/[.07] bg-editor">
       <div className="flex flex-wrap items-center gap-1.5 border-b border-border-subtle py-1.5 pr-1.5 pl-3">
         {tabs && tabs.length > 0 ? (
           <div role="tablist" aria-label="Output format" className="flex flex-wrap gap-0.5">

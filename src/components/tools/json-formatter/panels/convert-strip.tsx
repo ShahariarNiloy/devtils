@@ -40,7 +40,7 @@ export function ConvertStrip({ state }: { state: JsonFormatterState }) {
           href={`/tools/${t.slug}`}
           onClick={(e) => stash(e, t.slug)}
           aria-busy={handoff.pendingSlug === t.slug || undefined}
-          className="surface-key inline-flex min-h-[34px] shrink-0 items-center gap-[7px] rounded-[9px] px-[11px] text-[13px] font-semibold text-[#ece7dc] transition-colors hover:border-clay-light/60 hover:text-[#ece7dc]"
+          className="surface-key inline-flex min-h-[34px] shrink-0 items-center gap-[7px] rounded-[9px] px-[11px] text-[13px] font-semibold text-text-key transition-colors hover:border-clay-light/60 hover:text-text-key"
         >
           <span aria-hidden="true" className="font-mono text-[10px] text-clay-light">{t.glyph}</span>
           <span className={handoff.busySlug === t.slug ? "animate-pulse" : undefined}>{t.label}</span>

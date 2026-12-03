@@ -68,7 +68,7 @@ export function ResultBar({
       <button
         type="button"
         onClick={onEdit}
-        className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-white/10 px-2.5 text-xs font-semibold text-text-tertiary transition-colors hover:border-white/20 hover:text-text sm:min-h-8"
+        className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-ink/10 px-2.5 text-xs font-semibold text-text-tertiary transition-colors hover:border-ink/20 hover:text-text sm:min-h-8"
       >
         ← Edit inputs
       </button>
@@ -84,7 +84,7 @@ export function ResultBar({
                 onClick={() => onFilter(c.key)}
                 className={cn(
                   "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition-colors sm:min-h-[30px]",
-                  on ? "border-white/22 bg-white/9" : "border-white/8 hover:border-white/16",
+                  on ? "border-ink/22 bg-ink/9" : "border-ink/8 hover:border-ink/16",
                   c.text,
                 )}
               >
@@ -94,7 +94,7 @@ export function ResultBar({
             );
           })}
           {counts.ignored > 0 && (
-            <span className="inline-flex min-h-11 items-center rounded-full border border-dashed border-white/14 px-2.5 text-xs text-text-faint sm:min-h-[30px]">
+            <span className="inline-flex min-h-11 items-center rounded-full border border-dashed border-ink/14 px-2.5 text-xs text-text-faint sm:min-h-[30px]">
               {counts.ignored.toLocaleString()} ignored
             </span>
           )}
@@ -118,7 +118,7 @@ export function ResultBar({
         onClick={() => onHideUnchanged(!hideUnchanged)}
         className="inline-flex min-h-11 cursor-pointer items-center gap-2 px-1.5 text-xs font-semibold text-text-strong sm:min-h-8"
       >
-        <span aria-hidden className={cn("relative h-4 w-[30px] rounded-full transition-colors", hideUnchanged ? "bg-clay-light" : "bg-white/14")}>
+        <span aria-hidden className={cn("relative h-4 w-[30px] rounded-full transition-colors", hideUnchanged ? "bg-clay-light" : "bg-ink/14")}>
           <span
             className={cn(
               "absolute top-0.5 left-0.5 size-3 rounded-full bg-text transition-transform motion-reduce:transition-none",

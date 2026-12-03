@@ -30,11 +30,11 @@ export function SignaturePanel({ state, jwt }: { state: JwtDecoderState; jwt: Pa
   else if (keyerror) chip = { label: "Key unreadable", cls: cn("rounded-full bg-clay-light/14 px-[9px] py-[3px] font-bold", WARN_TEXT) };
 
   const field =
-    "resize-y rounded-[10px] border border-border bg-bg px-3 py-2.5 font-mono text-base leading-normal break-all text-syntax-plain outline-none placeholder:text-placeholder focus:border-white/20";
+    "resize-y rounded-[10px] border border-border bg-bg px-3 py-2.5 font-mono text-base leading-normal break-all text-syntax-plain outline-none placeholder:text-placeholder focus:border-ink/20";
 
   return (
-    <section aria-label="Signature" className={cn("overflow-hidden rounded-[14px] border border-white/7", partClass("signature", state.mobilePart))}>
-      <div className="flex items-center gap-2 border-b border-white/5 bg-surface px-3 py-2.5">
+    <section aria-label="Signature" className={cn("overflow-hidden rounded-[14px] border border-ink/7", partClass("signature", state.mobilePart))}>
+      <div className="flex items-center gap-2 border-b border-ink/5 bg-surface px-3 py-2.5">
         <Swatch className={SEG_TONE.signature.bg} />
         <span className="grow text-[13px] font-bold">Verify signature</span>
         <span aria-live="polite" className="text-xs">
@@ -43,16 +43,16 @@ export function SignaturePanel({ state, jwt }: { state: JwtDecoderState; jwt: Pa
       </div>
 
       {unsigned && (
-        <p className="m-0 bg-[#0d0d0c] p-3.5 text-[13px] text-error-text">
+        <p className="m-0 bg-editor p-3.5 text-[13px] text-error-text">
           This token has no signature. Anyone can write one like it, so a server must never accept it.
         </p>
       )}
       {unsupported && jwt.alg.kind !== "supported" && (
-        <p className={cn("m-0 bg-[#0d0d0c] p-3.5 text-[13px]", WARN_TEXT)}>{unsupportedReason(jwt.alg)}</p>
+        <p className={cn("m-0 bg-editor p-3.5 text-[13px]", WARN_TEXT)}>{unsupportedReason(jwt.alg)}</p>
       )}
 
       {!unsigned && !unsupported && (
-        <div className="flex flex-col gap-2.5 bg-[#0d0d0c] px-3.5 py-3">
+        <div className="flex flex-col gap-2.5 bg-editor px-3.5 py-3">
           <label className="flex flex-col gap-1.5 text-xs font-semibold text-text-strong">
             {hs ? "Secret" : "Public key (PEM, JWK or JWKS)"}
             <textarea
@@ -71,7 +71,7 @@ export function SignaturePanel({ state, jwt }: { state: JwtDecoderState; jwt: Pa
             </InlineSwitch>
           )}
           {!hs && state.jwksUrl && (
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 rounded-[10px] border border-dashed border-white/12 px-3 py-2.5">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 rounded-[10px] border border-dashed border-ink/12 px-3 py-2.5">
               <OutlineButton onClick={() => void state.fetchIssuerKeys()} disabled={jwksFetch.status === "loading"}>
                 {jwksFetch.status === "loading" ? "Fetching…" : "Fetch issuer's keys"}
               </OutlineButton>

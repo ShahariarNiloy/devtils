@@ -33,7 +33,7 @@ interface SerpCardProps {
 export function SeoSerpCard({ site, crumb, initial, title, desc, width, titleSize = 20, icon }: SerpCardProps) {
   return (
     <div
-      className="mx-3.5 mt-3 box-border rounded-[14px] bg-[#f6f2ea] p-[18px] text-[#1a1a18]"
+      className="mx-3.5 mt-3 box-border rounded-[14px] bg-[#f6f2ea] p-[18px] text-[#1a1a18] [[data-theme=light]_&]:bg-white [[data-theme=light]_&]:shadow-[0_0_0_1px_var(--color-border)]"
       style={{ maxWidth: width }}
     >
       <div className="mb-1.5 flex items-center gap-2.5">
@@ -79,13 +79,13 @@ interface SocialCardsProps {
   status: "none" | "loading" | "ok" | "error";
 }
 
-const NO_IMAGE = "flex items-center justify-center bg-[#121211] text-center text-[12px] text-text-faint";
+const NO_IMAGE = "flex items-center justify-center bg-surface text-center text-[12px] text-text-faint";
 
 /** The share image, cropped from the centre the way Facebook, X and LinkedIn crop it. */
 function CardImage({ image, status, onProbe, className }: Pick<SocialCardsProps, "image" | "status" | "onProbe"> & { className: string }) {
   if (!image) return <div className={cn(NO_IMAGE, className)}>No image</div>;
   return (
-    <div className={cn("relative overflow-hidden bg-[#121211]", className)}>
+    <div className={cn("relative overflow-hidden bg-surface", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element -- any URL the user types, measured on load */}
       <img
         key={image}
@@ -103,8 +103,8 @@ function CardImage({ image, status, onProbe, className }: Pick<SocialCardsProps,
         onError={() => onProbe?.(image, { state: "error" })}
         className={cn("absolute inset-0 size-full object-cover transition-opacity", status === "ok" ? "opacity-100" : "opacity-0")}
       />
-      {status === "loading" && <div className="absolute inset-0 animate-pulse bg-white/[.04]" />}
-      {status === "error" && <div className={cn(NO_IMAGE, "absolute inset-0 px-3 text-[#f0a892]")}>Image didn&apos;t load</div>}
+      {status === "loading" && <div className="absolute inset-0 animate-pulse bg-ink/[.04]" />}
+      {status === "error" && <div className={cn(NO_IMAGE, "absolute inset-0 px-3 text-error-text")}>Image didn&apos;t load</div>}
     </div>
   );
 }
@@ -117,11 +117,11 @@ export function SeoSocialCards({ imgLabel, domain, title, titleShort, desc, imag
   return (
     <div className="mx-3.5 mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-3">
       {large ? (
-        <div className="overflow-hidden rounded-[14px] border border-white/12 bg-[#181816]">
+        <div className="overflow-hidden rounded-[14px] border border-ink/12 bg-surface-soft">
           <div className="relative">
             <CardImage image={image} status={status} onProbe={onProbe} className="aspect-[1.91/1]" />
             {status === "ok" && (
-              <span className="absolute bottom-2.5 left-2.5 rounded-[5px] bg-black/60 px-[7px] py-0.5 font-mono text-[11px] text-text-key">{imgLabel}</span>
+              <span className="absolute bottom-2.5 left-2.5 rounded-[5px] bg-black/60 px-[7px] py-0.5 font-mono text-[11px] text-white/90">{imgLabel}</span>
             )}
           </div>
           <div className="flex min-w-0 flex-col gap-[3px] px-3.5 py-3 [overflow-wrap:anywhere]">
@@ -131,7 +131,7 @@ export function SeoSocialCards({ imgLabel, domain, title, titleShort, desc, imag
           </div>
         </div>
       ) : null}
-      <div className="flex self-start overflow-hidden rounded-[14px] border border-white/12 bg-[#181816]">
+      <div className="flex self-start overflow-hidden rounded-[14px] border border-ink/12 bg-surface-soft">
         <CardImage image={image} status={status} onProbe={large ? undefined : onProbe} className="min-h-24 flex-[0_0_96px]" />
         <div className="flex min-w-0 flex-col gap-0.5 px-3 py-2.5 [overflow-wrap:anywhere]">
           <span className="text-[11px] text-text-faint">{domain}</span>

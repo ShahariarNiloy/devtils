@@ -69,7 +69,7 @@ export const SettingsColumn = memo(function SettingsColumn({ onEdit, onApply, on
             aria-disabled={changed === 0}
             className={cn(
               "min-h-10 rounded-[10px] text-[13.5px] font-bold max-sm:min-h-11",
-              changed > 0 ? "btn-action cursor-pointer" : "cursor-default bg-white/6 text-text-faint",
+              changed > 0 ? "btn-action cursor-pointer" : "cursor-default bg-ink/6 text-text-faint",
             )}
           >
             {changed > 0 ? `Compress ${fileCount} image${fileCount === 1 ? "" : "s"}` : "Nothing to update"}
@@ -91,22 +91,22 @@ export const SettingsColumn = memo(function SettingsColumn({ onEdit, onApply, on
                 onClick={() => onEdit({ outputFormat: f.value })}
                 className={cn(
                   "flex min-h-12 cursor-pointer flex-col items-start gap-px rounded-[9px] border px-2.5 py-[7px] text-left transition-colors",
-                  on ? "border-clay-light/70 bg-clay-light/8 text-text" : "border-border bg-[#0d0d0c] text-text-strong hover:border-white/14",
+                  on ? "border-clay-light/70 bg-clay-light/8 text-text" : "border-border bg-editor text-text-strong hover:border-ink/14",
                 )}
               >
                 <span className="text-[13px] font-bold">{f.label}</span>
-                <span className={cn("text-[11px]", on ? "text-[#f0c9a0]" : "text-text-faint")}>{f.note}</span>
+                <span className={cn("text-[11px]", on ? "text-tier-pro-text" : "text-text-faint")}>{f.note}</span>
               </button>
             );
           })}
         </div>
         {overrideCount > 0 ? (
-          <span className="flex flex-wrap items-center gap-x-1.5 text-[11.5px] text-[#f0c9a0]">
+          <span className="flex flex-wrap items-center gap-x-1.5 text-[11.5px] text-tier-pro-text">
             {overrideCount} image{overrideCount === 1 ? " uses its" : "s use their"} own format ·
             <button
               type="button"
               onClick={onResetOverrides}
-              className="cursor-pointer rounded font-semibold text-text-tertiary underline decoration-white/20 underline-offset-2 hover:text-text max-sm:min-h-11"
+              className="cursor-pointer rounded font-semibold text-text-tertiary underline decoration-ink/20 underline-offset-2 hover:text-text max-sm:min-h-11"
             >
               Reset
             </button>
@@ -119,7 +119,7 @@ export const SettingsColumn = memo(function SettingsColumn({ onEdit, onApply, on
         title="Goal"
         id="ic-goal"
         aside={
-          <div role="tablist" aria-labelledby="ic-goal" className="flex gap-0.5 rounded-lg bg-[#0d0d0c] p-0.5">
+          <div role="tablist" aria-labelledby="ic-goal" className="flex gap-0.5 rounded-lg bg-editor p-0.5">
             {(
               [
                 ["quality", "Quality"],
@@ -204,7 +204,7 @@ function Chip({ on, onClick, children, label }: { on: boolean; onClick: () => vo
       onClick={onClick}
       className={cn(
         "min-h-7 cursor-pointer rounded-full border px-2.5 font-mono text-[11.5px] transition-colors max-sm:min-h-11 max-sm:px-3.5",
-        on ? "border-clay-light/60 bg-clay-light/8 text-[#f0c9a0]" : "border-white/10 text-text-tertiary hover:border-white/20 hover:text-text",
+        on ? "border-clay-light/60 bg-clay-light/8 text-tier-pro-text" : "border-ink/10 text-text-tertiary hover:border-ink/20 hover:text-text",
       )}
     >
       {children}
@@ -230,7 +230,7 @@ function QualityControls({ draft, onEdit }: { draft: CompressionSettings; onEdit
     <div className="flex flex-col gap-2">
       <div className="flex items-baseline gap-2">
         <span className="grow text-xs text-text-faint">{word}</span>
-        <span className="font-mono text-[13px] text-[#f0c9a0] tabular-nums">{shown}</span>
+        <span className="font-mono text-[13px] text-tier-pro-text tabular-nums">{shown}</span>
       </div>
       <input
         type="range"
@@ -287,7 +287,7 @@ function BudgetControls({ draft, onEdit }: { draft: CompressionSettings; onEdit:
           onKeyDown={(e) => {
             if (e.key === "Enter") commit();
           }}
-          className="min-h-[30px] w-[84px] rounded-[7px] border border-white/12 bg-[#0d0d0c] px-2 font-mono text-xs text-text outline-none focus:border-brand max-sm:min-h-11"
+          className="min-h-[30px] w-[84px] rounded-[7px] border border-ink/12 bg-editor px-2 font-mono text-xs text-text outline-none focus:border-brand max-sm:min-h-11"
         />
         KB
       </label>
@@ -306,9 +306,9 @@ const UpdateStatus = memo(function UpdateStatus({ changed }: { changed: number }
   let status: { dot: string; text: string; tone: string };
   if (workingCount > 0) {
     const n = Math.min(fileCount, fileCount - workingCount + 1);
-    status = { dot: "◌", text: `Updating ${n} of ${fileCount}…`, tone: "text-[#f0c9a0]" };
+    status = { dot: "◌", text: `Updating ${n} of ${fileCount}…`, tone: "text-tier-pro-text" };
   } else if (changed > 0) {
-    status = { dot: "●", text: `${changed} setting${changed === 1 ? "" : "s"} changed · not applied yet`, tone: "text-[#f0c9a0]" };
+    status = { dot: "●", text: `${changed} setting${changed === 1 ? "" : "s"} changed · not applied yet`, tone: "text-tier-pro-text" };
   } else {
     status = { dot: "✓", text: "Up to date", tone: "text-success-text" };
   }
@@ -343,7 +343,7 @@ function MetadataLine() {
     return (
       <div className="flex gap-[9px] rounded-[9px] border border-clay-light/25 bg-clay-light/8 px-2.5 py-[9px]">
         <span aria-hidden className="text-clay-light">⌖</span>
-        <span className="text-xs leading-[1.45] text-[#e8d6c4]">
+        <span className="text-xs leading-[1.45] text-clay-cream">
           This photo has a GPS location and {camera} details. The compressed file leaves them out.
         </span>
       </div>

@@ -122,7 +122,7 @@ export function SignPdf({ tool }: { tool: Tool }) {
         tabIndex={-1}
         onKeyDown={onKey}
         {...dropProps}
-        className={cn("relative overflow-hidden rounded-[18px] bg-[#101010] shadow-window-tool outline-none", dropping && "shadow-[0_0_0_2px_var(--color-cat-clay)]")}
+        className={cn("relative overflow-hidden rounded-[18px] bg-canvas shadow-window-tool outline-none", dropping && "shadow-[0_0_0_2px_var(--color-cat-clay)]")}
       >
         <input
           ref={fileRef}
@@ -154,7 +154,7 @@ export function SignPdf({ tool }: { tool: Tool }) {
           )}
           <span className="grow" />
           {s.tool && (
-            <span className="inline-flex items-center gap-2 rounded-lg bg-[rgba(224,160,114,.1)] px-2.5 py-1 text-xs text-tier-pro-text" aria-live="polite">
+            <span className="inline-flex items-center gap-2 rounded-lg bg-clay-light/1 px-2.5 py-1 text-xs text-tier-pro-text" aria-live="polite">
               Click on the page to place the {ARMED[s.tool]} · Esc to cancel
               <button type="button" onClick={() => s.setTool(null)} className="cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-text underline">
                 Cancel
@@ -162,7 +162,7 @@ export function SignPdf({ tool }: { tool: Tool }) {
             </span>
           )}
           {doc && (
-            <div role="group" aria-label="Zoom" className="flex items-center gap-0.5 rounded-lg border border-white/7 bg-[#0d0d0c] p-0.5">
+            <div role="group" aria-label="Zoom" className="flex items-center gap-0.5 rounded-lg border border-ink/7 bg-editor p-0.5">
               <button type="button" onClick={() => s.setZoom((z) => Math.max(0.5, Math.round((z - 0.1) * 10) / 10))} aria-label="Zoom out" className={cn(SEG, "px-2 text-text-tertiary hover:text-text")}>
                 <ZoomOut size={14} aria-hidden />
               </button>
@@ -177,7 +177,7 @@ export function SignPdf({ tool }: { tool: Tool }) {
           <button
             type="button"
             onClick={chooseDoc}
-            className="min-h-[30px] cursor-pointer rounded-lg border border-white/12 bg-transparent px-3 text-[12.5px] font-semibold text-text-strong hover:border-white/25 max-sm:min-h-11"
+            className="min-h-[30px] cursor-pointer rounded-lg border border-ink/12 bg-transparent px-3 text-[12.5px] font-semibold text-text-strong hover:border-ink/25 max-sm:min-h-11"
           >
             {doc ? "Open another PDF" : "Open a PDF"}
           </button>
@@ -197,12 +197,12 @@ export function SignPdf({ tool }: { tool: Tool }) {
                     type="button"
                     onClick={() => go(i + 1)}
                     aria-label={`Go to page ${i + 1}${n ? `, ${n} field${n === 1 ? "" : "s"}` : ""}`}
-                    className="flex cursor-pointer flex-col items-center gap-1 rounded-lg border-0 bg-transparent p-1 text-text-faint hover:bg-white/4 hover:text-text"
+                    className="flex cursor-pointer flex-col items-center gap-1 rounded-lg border-0 bg-transparent p-1 text-text-faint hover:bg-ink/4 hover:text-text"
                   >
                     <RailThumb pdf={doc.pdf} index={i} aspect={`${pg.w} / ${pg.h}`} />
                     <span className="flex items-center gap-1 font-mono text-[11px]">
                       {i + 1}
-                      {n > 0 && <span className="rounded-full bg-[rgba(224,160,114,.15)] px-1.5 text-[10px] text-tier-pro-text">{n}</span>}
+                      {n > 0 && <span className="rounded-full bg-clay-light/15 px-1.5 text-[10px] text-tier-pro-text">{n}</span>}
                     </span>
                   </button>
                 );
@@ -211,9 +211,9 @@ export function SignPdf({ tool }: { tool: Tool }) {
           )}
 
           {/* document */}
-          <div ref={viewRef} className="min-w-0 overflow-auto bg-[#0b0b0a] p-3 max-lg:max-h-[620px] sm:p-5 lg:h-[max(var(--ws-min,440px),calc(100dvh-var(--chrome-top,165px)-104px))]" {...dropProps}>
+          <div ref={viewRef} className="min-w-0 overflow-auto bg-bg p-3 max-lg:max-h-[620px] sm:p-5 lg:h-[max(var(--ws-min,440px),calc(100dvh-var(--chrome-top,165px)-104px))]" {...dropProps}>
             {s.error && (
-              <div role="alert" className="mx-auto mb-4 max-w-[600px] rounded-[9px] border border-[rgba(224,121,95,.3)] bg-[rgba(224,121,95,.1)] px-3 py-[9px] text-[13px] text-[#f0a892]">
+              <div role="alert" className="mx-auto mb-4 max-w-[600px] rounded-[9px] border border-error/3 bg-error/1 px-3 py-[9px] text-[13px] text-error-text">
                 {s.error}
               </div>
             )}
@@ -249,7 +249,7 @@ export function SignPdf({ tool }: { tool: Tool }) {
                 <button
                   type="button"
                   onClick={chooseDoc}
-                  className="flex w-full max-w-[520px] cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[14px] border-[1.5px] border-dashed border-white/16 bg-transparent px-6 py-14 text-sm text-text-tertiary hover:border-white/30"
+                  className="flex w-full max-w-[520px] cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[14px] border-[1.5px] border-dashed border-ink/16 bg-transparent px-6 py-14 text-sm text-text-tertiary hover:border-ink/30"
                 >
                   <FileUp size={28} aria-hidden className="text-cat-clay" />
                   <span className="text-[17px] font-bold text-text">{s.opening ? "Opening…" : "Drop a PDF to sign"}</span>

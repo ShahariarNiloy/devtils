@@ -87,7 +87,7 @@ export function WorkspaceToolbar({
     <div
       role="group"
       aria-label="Transform"
-      className={cn("flex gap-0.5 border border-border-subtle bg-[#0d0d0c] p-[3px]", isMobile ? "rounded-[11px]" : "rounded-[10px]")}
+      className={cn("flex gap-0.5 border border-border-subtle bg-editor p-[3px]", isMobile ? "rounded-[11px]" : "rounded-[10px]")}
     >
       {(
         [
@@ -112,7 +112,7 @@ export function WorkspaceToolbar({
               isMobile ? "min-h-10 flex-1 basis-0 rounded-lg text-sm" : "min-h-7 rounded-[7px] px-3 text-[13px]",
               on
                 ? "bg-selected text-text shadow-[inset_0_1px_0_rgba(255,255,255,.08)]"
-                : "text-text-tertiary enabled:hover:bg-white/6 enabled:hover:text-text",
+                : "text-text-tertiary enabled:hover:bg-ink/6 enabled:hover:text-text",
             )}
           >
             {working ? <span className="animate-pulse">{BUSY_LABEL[m]}</span> : label}
@@ -149,7 +149,7 @@ export function WorkspaceToolbar({
             className={cn(
               "inline-flex items-center justify-center rounded-[6px] font-mono font-semibold transition-colors",
               isMobile ? "min-h-9 min-w-9 flex-1 px-1.5 text-[12.5px]" : "min-h-[26px] min-w-[26px] px-2 text-[12.5px]",
-              on ? "bg-selected text-text shadow-[inset_0_1px_0_rgba(255,255,255,.08)]" : "hover:bg-white/6 hover:text-text",
+              on ? "bg-selected text-text shadow-[inset_0_1px_0_rgba(255,255,255,.08)]" : "hover:bg-ink/6 hover:text-text",
             )}
           >
             {i.label}
@@ -169,8 +169,8 @@ export function WorkspaceToolbar({
         "inline-flex items-center justify-center gap-2 border font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
         isMobile ? "min-h-11 flex-1 basis-0 rounded-[10px] text-sm" : "min-h-[34px] rounded-[9px] px-3 text-[13px]",
         invalid
-          ? "border-error-border bg-[rgba(224,121,95,.14)] text-error-text"
-          : "border-border text-text-tertiary enabled:hover:bg-white/6 enabled:hover:text-text",
+          ? "border-error-border bg-error/14 text-error-text"
+          : "border-border text-text-tertiary enabled:hover:bg-ink/6 enabled:hover:text-text",
       )}
     >
       <Wrench size={isMobile ? 15 : 14} aria-hidden className={busy === "repair" ? "animate-pulse" : undefined} />
@@ -216,7 +216,7 @@ export function WorkspaceToolbar({
         </button>
       </Tooltip>
       <Tooltip content="Validate against a JSON Schema" side="bottom">
-        <button type="button" onClick={onOpenSchema} aria-pressed={schemaActive} className={cn(ghostBtn, schemaActive && "bg-white/6 text-text")}>
+        <button type="button" onClick={onOpenSchema} aria-pressed={schemaActive} className={cn(ghostBtn, schemaActive && "bg-ink/6 text-text")}>
           <FileCheck size={14} aria-hidden />
           Schema
           <SchemaBadge result={schemaResult} />
@@ -256,7 +256,7 @@ export function WorkspaceToolbar({
 }
 
 const ghostBtn =
-  "inline-flex min-h-[34px] items-center gap-[7px] rounded-[9px] px-3 text-[13px] font-semibold text-text-tertiary transition-colors enabled:hover:bg-white/6 enabled:hover:text-text disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex min-h-[34px] items-center gap-[7px] rounded-[9px] px-3 text-[13px] font-semibold text-text-tertiary transition-colors enabled:hover:bg-ink/6 enabled:hover:text-text disabled:cursor-not-allowed disabled:opacity-40";
 
 /** Live schema outcome on the Schema button (nothing until a schema is entered). */
 function SchemaBadge({ result }: { result: SchemaCheckResult | null | undefined }) {

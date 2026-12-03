@@ -129,7 +129,7 @@ export function EncWorkspace(props: EncWorkspaceProps) {
         <div
           role="group"
           aria-label="Direction"
-          className="flex flex-[1_1_100%] gap-0.5 rounded-[11px] border border-border-subtle bg-[#0d0d0c] p-[3px] sm:flex-none"
+          className="flex flex-[1_1_100%] gap-0.5 rounded-[11px] border border-border-subtle bg-editor p-[3px] sm:flex-none"
         >
           {MODES.map(([m, label]) => {
             const on = m === mode;
@@ -143,7 +143,7 @@ export function EncWorkspace(props: EncWorkspaceProps) {
                   "min-h-10 flex-1 basis-0 cursor-pointer rounded-lg px-4 text-sm font-semibold transition-colors",
                   on
                     ? "bg-selected text-text shadow-[inset_0_1px_0_rgba(255,255,255,.08)]"
-                    : "text-text-tertiary hover:bg-white/6 hover:text-text",
+                    : "text-text-tertiary hover:bg-ink/6 hover:text-text",
                 )}
               >
                 {label}
@@ -158,11 +158,11 @@ export function EncWorkspace(props: EncWorkspaceProps) {
           aria-checked={option.on}
           onClick={option.onToggle}
           title={option.title}
-          className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[10px] border border-border px-3 text-[13px] font-semibold text-text-key transition-colors hover:bg-white/4"
+          className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[10px] border border-border px-3 text-[13px] font-semibold text-text-key transition-colors hover:bg-ink/4"
         >
           <span
             aria-hidden
-            className={cn("relative inline-block h-5 w-[34px] shrink-0 rounded-full transition-colors", option.on ? "bg-accent" : "bg-[#3a3833]")}
+            className={cn("relative inline-block h-5 w-[34px] shrink-0 rounded-full transition-colors", option.on ? "bg-accent" : "bg-ink/18")}
           >
             <span
               className={cn(
@@ -184,7 +184,7 @@ export function EncWorkspace(props: EncWorkspaceProps) {
                 type="button"
                 aria-label="More options"
                 title="More options"
-                className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-text-faint transition-colors hover:bg-white/6 hover:text-text data-[state=open]:bg-white/6 data-[state=open]:text-text"
+                className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-text-faint transition-colors hover:bg-ink/6 hover:text-text data-[state=open]:bg-ink/6 data-[state=open]:text-text"
               >
                 <MoreHorizontal size={16} aria-hidden />
               </button>
@@ -201,7 +201,7 @@ export function EncWorkspace(props: EncWorkspaceProps) {
         <div
           className={cn(
             "relative flex min-h-0 min-w-0 flex-col md:border-r md:border-border-subtle",
-            dragging && "bg-white/3",
+            dragging && "bg-ink/3",
           )}
           onDragOver={(e) => {
             if (!e.dataTransfer.types.includes("Files")) return;
@@ -234,7 +234,7 @@ export function EncWorkspace(props: EncWorkspaceProps) {
               aria-label={uploadLabel}
               title={`${uploadLabel} (or drop one here)`}
               onClick={() => fileRef.current?.click()}
-              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-text-faint transition-colors hover:bg-white/6 hover:text-text"
+              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-text-faint transition-colors hover:bg-ink/6 hover:text-text"
             >
               <Upload size={15} aria-hidden />
             </button>
@@ -273,7 +273,7 @@ export function EncWorkspace(props: EncWorkspaceProps) {
               onClick={onSwap}
               disabled={!canSwap}
               title="Use output as input"
-              className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 px-2.5 text-xs font-semibold text-text-key transition-colors enabled:hover:bg-white/6 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-ink/10 px-2.5 text-xs font-semibold text-text-key transition-colors enabled:hover:bg-ink/6 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <span aria-hidden>⇄</span> Swap
             </button>
@@ -330,7 +330,7 @@ export function EncChip({ onClick, children, title }: { onClick: () => void; chi
       type="button"
       onClick={onClick}
       title={title}
-      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border px-2.5 text-xs font-semibold text-text-key transition-colors hover:bg-white/6"
+      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border px-2.5 text-xs font-semibold text-text-key transition-colors hover:bg-ink/6"
     >
       {children}
     </button>

@@ -204,7 +204,7 @@ export function DiffChecker({ tool }: { tool: Tool }) {
             // Same height as the edit step (the editor height in parts/inputs.tsx
             // plus its 43px side header), so the window doesn't shrink on
             // Compare; long diffs grow past it and the page scrolls.
-            <div className="min-h-[calc(max(var(--ws-min,520px),calc(100dvh-var(--chrome-top,165px)-165px))+43px)] bg-[#0d0d0c]">
+            <div className="min-h-[calc(max(var(--ws-min,520px),calc(100dvh-var(--chrome-top,165px)-165px))+43px)] bg-editor">
               <LimitsNotice approximate={s.limits.approximate} coarseRows={view === "side-by-side" ? s.limits.coarseRows : 0} />
               {view === "unified" && (
                 <UnifiedView

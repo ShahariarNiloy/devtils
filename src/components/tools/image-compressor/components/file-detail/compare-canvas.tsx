@@ -51,7 +51,7 @@ interface CompareCanvasProps {
 
 const CENTRE: CompareFocus = { fx: 0.5, fy: 0.5 };
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
-const CHECKER = "repeating-conic-gradient(#1b1b19 0 25%, #121211 0 50%) 0 0 / 16px 16px";
+const CHECKER = "repeating-conic-gradient(var(--color-surface-soft) 0 25%, var(--color-surface) 0 50%) 0 0 / 16px 16px";
 
 export function CompareCanvas({
   originalUrl,
@@ -216,12 +216,12 @@ export function CompareCanvas({
       onKeyDown={onKeyDown}
       onPointerDown={onPointerDown}
       className={cn(
-        "relative touch-none overflow-hidden rounded-[14px] border border-white/7 outline-none select-none focus-visible:ring-2 focus-visible:ring-brand",
+        "relative touch-none overflow-hidden rounded-[14px] border border-ink/7 outline-none select-none focus-visible:ring-2 focus-visible:ring-brand",
         zoomed ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in",
         sizeClass,
         className,
       )}
-      style={{ background: alpha ? CHECKER : "#0b0b0a" }}
+      style={{ background: alpha ? CHECKER : "var(--color-bg)" }}
     >
       <div className="absolute inset-0 overflow-hidden">
         <div style={boxStyle}>
@@ -274,7 +274,7 @@ export function CompareCanvas({
         className="group/divider absolute top-0 bottom-0 w-4 -translate-x-1/2 cursor-ew-resize outline-none!"
         style={{ left: `${position}%` }}
       >
-        <span aria-hidden className="absolute top-0 bottom-0 left-1/2 w-0.5 -translate-x-1/2 bg-text shadow-[0_0_10px_rgba(0,0,0,0.5)]" />
+        <span aria-hidden className="absolute top-0 bottom-0 left-1/2 w-0.5 -translate-x-1/2 bg-[#f6f2ea] shadow-[0_0_10px_rgba(0,0,0,0.5)]" />
         {/* The knob: a visible handle (and a bigger touch target) mid-line. It
             also carries the keyboard focus ring — the global outline would
             frame the whole full-height grab strip. */}
@@ -286,7 +286,7 @@ export function CompareCanvas({
         </span>
       </div>
 
-      <span className="pointer-events-none absolute top-3 left-3 max-w-[45%] truncate rounded-full bg-[rgba(11,11,10,0.8)] px-[9px] py-1 font-mono text-[11px] text-text-strong">
+      <span className="pointer-events-none absolute top-3 left-3 max-w-[45%] truncate rounded-full bg-[rgba(11,11,10,0.8)] px-[9px] py-1 font-mono text-[11px] text-[#d6d2c6]">
         {originalLabel}
       </span>
       {/* In the modal the dialog's close button sits in this corner; keep clear of it. */}
@@ -298,7 +298,7 @@ export function CompareCanvas({
       >
         {compressedLabel}
       </span>
-      <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-[rgba(11,11,10,0.7)] px-2.5 py-1 text-[11.5px] whitespace-nowrap text-text-tertiary max-sm:hidden">
+      <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-[rgba(11,11,10,0.7)] px-2.5 py-1 text-[11.5px] whitespace-nowrap text-[#a8a69c] max-sm:hidden">
         {hint}
       </span>
 
@@ -307,7 +307,7 @@ export function CompareCanvas({
           type="button"
           onClick={onInspect}
           aria-label="Inspect in a larger view"
-          className="absolute right-3 bottom-3 inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full bg-[rgba(11,11,10,0.8)] px-3 text-xs font-semibold text-text transition-colors hover:bg-black max-sm:min-h-11"
+          className="absolute right-3 bottom-3 inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full bg-[rgba(11,11,10,0.8)] px-3 text-xs font-semibold text-[#f6f2ea] transition-colors hover:bg-black max-sm:min-h-11"
         >
           <Maximize2 size={12} strokeWidth={2} aria-hidden />
           Inspect
@@ -322,7 +322,7 @@ export function CompareCanvas({
             setOwnFocus({ fx: 0.5, fy: 0.5 });
             setOwnZoom(zoomed ? "fit" : 1);
           }}
-          className="absolute right-3 bottom-3 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-[rgba(11,11,10,0.8)] px-3 text-xs font-semibold text-text transition-colors hover:bg-black"
+          className="absolute right-3 bottom-3 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-[rgba(11,11,10,0.8)] px-3 text-xs font-semibold text-[#f6f2ea] transition-colors hover:bg-black"
         >
           {zoomed ? <Minimize2 size={12} strokeWidth={2} aria-hidden /> : <Maximize2 size={12} strokeWidth={2} aria-hidden />}
           {zoomed ? "Fit" : "1:1"}

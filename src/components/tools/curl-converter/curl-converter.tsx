@@ -233,23 +233,23 @@ export function CurlConverter({ tool }: { tool: Tool }) {
               className={cn(
                 "inline-flex min-h-[30px] items-center rounded-lg border px-[11px] text-[12.5px] font-semibold transition-colors max-sm:min-h-11",
                 on
-                  ? "border-[rgba(224,160,114,.55)] bg-[rgba(224,160,114,.1)] text-tier-pro-text"
-                  : "border-white/8 bg-white/2 text-text-strong hover:border-white/20",
+                  ? "border-clay-light/55 bg-clay-light/1 text-tier-pro-text"
+                  : "border-ink/8 bg-ink/2 text-text-strong hover:border-ink/20",
               )}
             >
               {label}
             </Link>
           );
         })}
-        <span aria-hidden="true" className="mx-1.5 h-[18px] w-px bg-white/10" />
+        <span aria-hidden="true" className="mx-1.5 h-[18px] w-px bg-ink/10" />
         <Link
           href="/tools/curl-generator"
           aria-current={page === "build" ? "page" : undefined}
           className={cn(
             "inline-flex min-h-[30px] items-center gap-1.5 rounded-lg border px-[11px] text-[12.5px] font-semibold text-tier-pro-text max-sm:min-h-11",
             page === "build"
-              ? "border-[rgba(224,160,114,.55)] bg-[rgba(224,160,114,.1)]"
-              : "border-white/8 hover:border-white/20",
+              ? "border-clay-light/55 bg-clay-light/1"
+              : "border-ink/8 hover:border-ink/20",
           )}
         >
           Build a cURL command →
@@ -258,7 +258,7 @@ export function CurlConverter({ tool }: { tool: Tool }) {
 
       <div
         id="tool"
-        className="overflow-hidden rounded-[18px] bg-[#101010] shadow-window-tool"
+        className="overflow-hidden rounded-[18px] bg-canvas shadow-window-tool"
       >
         {/* toolbar */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border-subtle bg-toolbar px-3.5 py-3">
@@ -288,8 +288,8 @@ export function CurlConverter({ tool }: { tool: Tool }) {
                     className={cn(
                       "min-h-[30px] cursor-pointer rounded-full border px-[11px] text-[12.5px] transition-colors max-sm:min-h-11",
                       on
-                        ? "border-[rgba(224,160,114,.6)] bg-[rgba(224,160,114,.1)] text-tier-pro-text"
-                        : "border-white/10 bg-transparent text-text-tertiary hover:text-text",
+                        ? "border-clay-light/6 bg-clay-light/1 text-tier-pro-text"
+                        : "border-ink/10 bg-transparent text-text-tertiary hover:text-text",
                     )}
                   >
                     {SAMPLES[k].label}
@@ -303,7 +303,7 @@ export function CurlConverter({ tool }: { tool: Tool }) {
             <button
               type="button"
               onClick={toConvert}
-              className="min-h-[30px] cursor-pointer rounded-lg border border-white/12 bg-transparent px-[11px] text-xs text-text-tertiary hover:text-text max-sm:min-h-11"
+              className="min-h-[30px] cursor-pointer rounded-lg border border-ink/12 bg-transparent px-[11px] text-xs text-text-tertiary hover:text-text max-sm:min-h-11"
             >
               Paste a command instead
             </button>
@@ -341,7 +341,7 @@ export function CurlConverter({ tool }: { tool: Tool }) {
                     <button
                       type="button"
                       onClick={toForm}
-                      className="min-h-[26px] cursor-pointer rounded-md border border-white/12 bg-transparent px-[9px] text-xs font-semibold text-text-key hover:border-border-strong max-sm:min-h-11"
+                      className="min-h-[26px] cursor-pointer rounded-md border border-ink/12 bg-transparent px-[9px] text-xs font-semibold text-text-key hover:border-border-strong max-sm:min-h-11"
                     >
                       Edit as a form
                     </button>
@@ -367,7 +367,7 @@ export function CurlConverter({ tool }: { tool: Tool }) {
                     autoCapitalize="off"
                     autoComplete="off"
                     placeholder="curl https://api.example.com/users -H 'Authorization: Bearer …'"
-                    className="block h-[170px] w-full resize-none border-0 bg-transparent px-3.5 pt-2 pb-3.5 font-mono text-base leading-[1.65] break-all whitespace-pre-wrap text-[#f0ece2] outline-none placeholder:text-placeholder sm:h-[196px]"
+                    className="block h-[170px] w-full resize-none border-0 bg-transparent px-3.5 pt-2 pb-3.5 font-mono text-base leading-[1.65] break-all whitespace-pre-wrap text-text outline-none placeholder:text-placeholder sm:h-[196px]"
                   />
                 </div>
                 <div
@@ -377,7 +377,7 @@ export function CurlConverter({ tool }: { tool: Tool }) {
                   {parsed && !parsed.ok && !parsed.empty && (
                     <div
                       role="alert"
-                      className="rounded-[10px] border border-[rgba(224,121,95,.3)] bg-[rgba(224,121,95,.1)] px-3.5 py-3 text-[13.5px] leading-normal text-[#f0a892]"
+                      className="rounded-[10px] border border-error/3 bg-error/1 px-3.5 py-3 text-[13.5px] leading-normal text-error-text"
                     >
                       {parsed.error}
                     </div>
@@ -402,7 +402,7 @@ export function CurlConverter({ tool }: { tool: Tool }) {
 
           {/* right: code */}
           <div className="flex min-w-0 flex-col border-t border-border-subtle lg:border-t-0">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 border-b border-border-subtle bg-[#121211] px-3 py-2.5">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 border-b border-border-subtle bg-surface px-3 py-2.5">
               {single && !build ? (
                 <span className="inline-flex min-h-9 items-center px-1 text-sm font-bold text-text">
                   {cur[1]}
@@ -490,7 +490,7 @@ export function CurlConverter({ tool }: { tool: Tool }) {
                 className="h-[440px] grow lg:h-0 lg:min-h-[240px]"
               />
             ) : (
-              <div className="flex h-[440px] grow items-center justify-center bg-[#0d0d0c] px-6 text-center text-sm text-text-faint lg:h-0 lg:min-h-[240px]">
+              <div className="flex h-[440px] grow items-center justify-center bg-editor px-6 text-center text-sm text-text-faint lg:h-0 lg:min-h-[240px]">
                 {build
                   ? "Fix the form to see the command."
                   : "The code appears here."}

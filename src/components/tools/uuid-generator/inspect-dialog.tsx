@@ -59,7 +59,7 @@ export function InspectDialog({ open, onOpenChange }: { open: boolean; onOpenCha
           <DialogDescription>Paste a UUID or ULID to see its version and when a v7 or ULID was created.</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-2.5 px-5 pb-5">
-          <label className="flex min-h-12 items-center rounded-lg border border-border bg-[#0d0d0c] px-3 focus-within:border-[rgba(224,160,114,0.5)]">
+          <label className="flex min-h-12 items-center rounded-lg border border-border bg-editor px-3 focus-within:border-clay-light/50">
             <span className="sr-only">ID to inspect</span>
             <input
               value={value}

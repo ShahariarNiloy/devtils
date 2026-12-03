@@ -47,7 +47,7 @@ export const ChangeList = memo(function ChangeList({
         onClick={() => onPick(ci)}
         aria-current={on || undefined}
         className={cn(
-          "grid w-full cursor-pointer grid-cols-[28px_minmax(0,1fr)] gap-x-2.5 gap-y-1 border-b border-white/5 px-3.5 py-3 text-left transition-colors hover:bg-white/[0.03]",
+          "grid w-full cursor-pointer grid-cols-[28px_minmax(0,1fr)] gap-x-2.5 gap-y-1 border-b border-ink/5 px-3.5 py-3 text-left transition-colors hover:bg-ink/[0.03]",
           on && "bg-clay-light/7",
           on && CUR_RING,
         )}
@@ -61,7 +61,7 @@ export const ChangeList = memo(function ChangeList({
         <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
           <span className="font-mono text-[13px] text-text [overflow-wrap:anywhere]">{path}</span>
           <span className={cn("text-[11px] font-bold", look.text)}>{look.label}</span>
-          {c.types && <span className="font-mono text-[11px] text-[#c9a3e0]">{c.types}</span>}
+          {c.types && <span className="font-mono text-[11px] text-[rgb(var(--diff-type-text))]">{c.types}</span>}
           {c.move && (
             <span className="font-mono text-[11px] text-info-text">
               [{c.move[0]}] → [{c.move[1]}]

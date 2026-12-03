@@ -47,9 +47,9 @@ export function CodePanel({
   const isHash = format.id === "blurhash" || format.id === "thumbhash";
 
   return (
-    <div className="flex min-w-0 flex-col overflow-hidden rounded-[14px] border border-white/7 bg-[#0d0d0c] [grid-area:code]">
+    <div className="flex min-w-0 flex-col overflow-hidden rounded-[14px] border border-ink/7 bg-editor [grid-area:code]">
       <div className="flex flex-wrap items-center gap-2 border-b border-border-subtle bg-surface px-2.5 py-2">
-        <div role="tablist" aria-label="Code" className="flex gap-0.5 rounded-lg bg-[#0d0d0c] p-0.5">
+        <div role="tablist" aria-label="Code" className="flex gap-0.5 rounded-lg bg-editor p-0.5">
           {TABS.map((t) => (
             <Seg
               key={t.id}

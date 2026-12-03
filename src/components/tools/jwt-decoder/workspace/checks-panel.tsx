@@ -9,7 +9,7 @@ const VERDICT_FRAME = {
   ok: "border-success/32 bg-success/10",
   warn: "border-clay-light/30 bg-clay-light/8",
   bad: "border-error/35 bg-error/10",
-  neutral: "border-white/12 bg-white/4",
+  neutral: "border-ink/12 bg-ink/4",
 } as const;
 
 const VERDICT_ICON = { ok: "✓", warn: "!", bad: "✕", neutral: "…" } as const;
@@ -25,7 +25,7 @@ export function ChecksPanel({ state }: { state: JwtDecoderState }) {
   return (
     <>
       <VerdictCard verdict={verdict} />
-      <div className="flex flex-col overflow-hidden rounded-[14px] border border-white/7">
+      <div className="flex flex-col overflow-hidden rounded-[14px] border border-ink/7">
         <ul aria-label="Checks" className="m-0 list-none p-0">
           {checks.map((c) => (
             <CheckLine key={c.label} row={c} />
@@ -56,7 +56,7 @@ function VerdictCard({ verdict }: { verdict: Verdict }) {
     <div role="status" aria-live="polite" className={cn("flex items-center gap-3 rounded-[14px] border p-3.5", VERDICT_FRAME[verdict.level])}>
       <span
         aria-hidden="true"
-        className={cn("flex size-[34px] shrink-0 items-center justify-center rounded-[10px] bg-black/25 text-base font-bold", tone.text)}
+        className={cn("flex size-[34px] shrink-0 items-center justify-center rounded-[10px] bg-editor/30 text-base font-bold", tone.text)}
       >
         {VERDICT_ICON[verdict.level]}
       </span>
@@ -71,7 +71,7 @@ function VerdictCard({ verdict }: { verdict: Verdict }) {
 function CheckLine({ row }: { row: CheckRow }) {
   const tone = LEVEL_TONE[row.level];
   return (
-    <li className="grid grid-cols-[22px_92px_minmax(0,1fr)] items-start gap-2.5 border-b border-white/5 px-3 py-[9px]">
+    <li className="grid grid-cols-[22px_92px_minmax(0,1fr)] items-start gap-2.5 border-b border-ink/5 px-3 py-[9px]">
       <span aria-hidden="true" className={cn("flex size-5 items-center justify-center rounded-md text-[11px] font-bold", tone.bg, tone.text)}>
         {tone.icon}
       </span>
@@ -100,7 +100,7 @@ function Expect({
   return (
     <label
       className={cn(
-        "inline-flex min-h-[30px] min-w-0 items-center gap-1.5 rounded-lg border border-border px-2 text-xs text-text-faint focus-within:border-white/20 max-md:min-h-11",
+        "inline-flex min-h-[30px] min-w-0 items-center gap-1.5 rounded-lg border border-border px-2 text-xs text-text-faint focus-within:border-ink/20 max-md:min-h-11",
         className,
       )}
     >
@@ -125,7 +125,7 @@ function LifetimeBar({ tl }: { tl: Timeline }) {
   const dotText = tl.expired ? "text-error" : "text-clay-light";
   const align = { start: "translate-x-0", center: "-translate-x-1/2", end: "-translate-x-full" }[tl.nowAlign];
   return (
-    <div className="rounded-[14px] border border-white/7 bg-[#0d0d0c] px-3.5 pt-3.5 pb-3">
+    <div className="rounded-[14px] border border-ink/7 bg-editor px-3.5 pt-3.5 pb-3">
       <div className="mb-[26px] flex items-baseline">
         <span className="grow text-[13px] font-bold">Lifetime</span>
         <span className="font-mono text-xs text-text-faint">{tl.lifetime}</span>
@@ -133,7 +133,7 @@ function LifetimeBar({ tl }: { tl: Timeline }) {
       <div
         role="img"
         aria-label={`${tl.lifetime}. ${tl.startLabel}, ${tl.endLabel}. ${tl.nowLabel === "now" ? `Now is ${Math.round(tl.nowPct)}% through it.` : tl.nowLabel}.`}
-        className="relative mx-1 h-1.5 rounded-full bg-white/7"
+        className="relative mx-1 h-1.5 rounded-full bg-ink/7"
       >
         <div
           className={cn(
@@ -144,7 +144,7 @@ function LifetimeBar({ tl }: { tl: Timeline }) {
         />
         {tl.nbfPct !== null && <div className="absolute -top-1 h-3.5 w-[1.5px] bg-text/40" style={{ left: `${tl.nbfPct}%` }} />}
         <div
-          className={cn("absolute top-1/2 -mt-[7px] -ml-[7px] size-3.5 rounded-full shadow-[0_0_0_4px_rgba(224,160,114,.18)]", dot)}
+          className={cn("absolute top-1/2 -mt-[7px] -ml-[7px] size-3.5 rounded-full shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-clay-light)_18%,transparent)]", dot)}
           style={{ left: `${tl.nowPct}%` }}
         />
         <span

@@ -100,7 +100,7 @@ export function TableView({ value }: TableViewProps) {
           {visibleRows.map((row, ri) => (
             <tr
               key={ri}
-              className="border-b border-white/[.05] transition-colors last:border-0 hover:bg-white/[.03]"
+              className="border-b border-ink/[.05] transition-colors last:border-0 hover:bg-ink/[.03]"
             >
               {columns.map((col) => {
                 const v = row[col];
@@ -192,9 +192,9 @@ export function FlatTableView({ value }: { value: unknown }) {
         <tbody>
           {rows.map((r) => (
             <tr key={r.path}>
-              <td className="border-b border-white/[.05] px-2.5 py-2 font-mono break-all text-syntax-key">{r.path}</td>
-              <td className={cn("border-b border-white/[.05] px-2.5 py-2 font-mono break-all", r.color)}>{r.value}</td>
-              <td className="border-b border-white/[.05] px-2.5 py-2 break-all text-text-faint">{r.type}</td>
+              <td className="border-b border-ink/[.05] px-2.5 py-2 font-mono break-all text-syntax-key">{r.path}</td>
+              <td className={cn("border-b border-ink/[.05] px-2.5 py-2 font-mono break-all", r.color)}>{r.value}</td>
+              <td className="border-b border-ink/[.05] px-2.5 py-2 break-all text-text-faint">{r.type}</td>
             </tr>
           ))}
         </tbody>

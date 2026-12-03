@@ -142,7 +142,7 @@ export function OpenGraphGenerator({ tool }: { tool: Tool }) {
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="inline-flex min-h-8 w-fit cursor-pointer items-center gap-1.5 rounded-lg border border-white/12 bg-transparent px-2.5 text-[12.5px] text-text-strong hover:border-white/25 max-sm:min-h-11"
+                className="inline-flex min-h-8 w-fit cursor-pointer items-center gap-1.5 rounded-lg border border-ink/12 bg-transparent px-2.5 text-[12.5px] text-text-strong hover:border-ink/25 max-sm:min-h-11"
               >
                 <ImageUp size={14} aria-hidden />
                 Preview a local image

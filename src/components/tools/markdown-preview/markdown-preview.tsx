@@ -122,7 +122,7 @@ export function MarkdownPreview({ tool }: { tool: Tool }) {
       <div className="overflow-hidden rounded-[14px] bg-canvas shadow-window-tool sm:rounded-[18px] md:flex md:h-[max(var(--ws-min,580px),calc(100dvh-var(--chrome-top,165px)-24px))] md:flex-col">
         {/* Toolbar */}
         <div className="flex flex-wrap items-center gap-2.5 border-b border-border-subtle bg-toolbar p-3">
-          <div role="group" aria-label="Output view" className="flex gap-0.5 rounded-[11px] border border-border-subtle bg-[#0d0d0c] p-[3px]">
+          <div role="group" aria-label="Output view" className="flex gap-0.5 rounded-[11px] border border-border-subtle bg-editor p-[3px]">
             {VIEWS.map(([id, label]) => (
               <button
                 key={id}
@@ -148,7 +148,7 @@ export function MarkdownPreview({ tool }: { tool: Tool }) {
                 <button
                   type="button"
                   aria-label="More actions"
-                  className="flex size-10 items-center justify-center rounded-[9px] text-text-tertiary transition-colors hover:bg-white/6 hover:text-text"
+                  className="flex size-10 items-center justify-center rounded-[9px] text-text-tertiary transition-colors hover:bg-ink/6 hover:text-text"
                 >
                   <MoreHorizontal size={16} aria-hidden />
                 </button>

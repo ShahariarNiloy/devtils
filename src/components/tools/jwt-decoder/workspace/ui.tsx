@@ -9,19 +9,19 @@ import type { JsonLine, JsonTone } from "../jwt-decoder.lib";
 
 /** Token segments: three hues far apart (orange · violet · green) so each part reads at a glance. */
 export const SEG_TONE = {
-  header: { text: "text-[#f0a26a]", bg: "bg-[#f0a26a]" },
-  payload: { text: "text-[#b9a2f5]", bg: "bg-[#b9a2f5]" },
-  signature: { text: "text-[#8fdc5f]", bg: "bg-[#8fdc5f]" },
+  header: { text: "text-[rgb(var(--seg-header))]", bg: "bg-[rgb(var(--seg-header))]" },
+  payload: { text: "text-[rgb(var(--seg-payload))]", bg: "bg-[rgb(var(--seg-payload))]" },
+  signature: { text: "text-[rgb(var(--seg-signature))]", bg: "bg-[rgb(var(--seg-signature))]" },
 } as const;
 
 /** Soft clay-cream used for warnings in this tool (mockup #f0c9a0). */
-export const WARN_TEXT = "text-[#f0c9a0]";
+export const WARN_TEXT = "text-tier-pro-text";
 
 export const LEVEL_TONE: Record<Level, { text: string; bg: string; icon: string }> = {
   ok: { text: "text-success-text", bg: "bg-success/14", icon: "✓" },
   warn: { text: WARN_TEXT, bg: "bg-clay-light/14", icon: "!" },
   bad: { text: "text-error-text", bg: "bg-error/14", icon: "✕" },
-  neutral: { text: "text-text-tertiary", bg: "bg-white/6", icon: "–" },
+  neutral: { text: "text-text-tertiary", bg: "bg-ink/6", icon: "–" },
 };
 
 export const JSON_TONE: Record<JsonTone, string> = {
@@ -41,7 +41,7 @@ export function Swatch({ className }: { className: string }) {
 
 export function JsonLines({ lines, className }: { lines: readonly JsonLine[]; className?: string }) {
   return (
-    <div className={cn("bg-[#0d0d0c] px-3.5 py-2.5 font-mono text-base leading-[1.65]", className)}>
+    <div className={cn("bg-editor px-3.5 py-2.5 font-mono text-base leading-[1.65]", className)}>
       {lines.map((line) => (
         <div key={line.n} className="break-words whitespace-pre-wrap [overflow-wrap:anywhere]">
           {line.segs.map((s) => (
@@ -108,8 +108,8 @@ export function Segmented<T extends string | number>({
       role={tabs ? "tablist" : "group"}
       aria-label={label}
       className={cn(
-        "flex gap-0.5 bg-[#0d0d0c]",
-        size === "md" ? "rounded-[10px] border border-white/7 p-[3px]" : "rounded-lg p-0.5",
+        "flex gap-0.5 bg-editor",
+        size === "md" ? "rounded-[10px] border border-ink/7 p-[3px]" : "rounded-lg p-0.5",
         className,
       )}
     >
@@ -154,7 +154,7 @@ export function InlineSwitch({ checked, onChange, children }: { checked: boolean
       onClick={() => onChange(!checked)}
       className="inline-flex min-h-[30px] cursor-pointer items-center gap-2 self-start border-0 bg-transparent p-0 text-xs text-text-tertiary hover:text-text max-md:min-h-11"
     >
-      <span aria-hidden="true" className={cn("relative h-4 w-[30px] rounded-full transition-colors", checked ? "bg-clay-light" : "bg-white/14")}>
+      <span aria-hidden="true" className={cn("relative h-4 w-[30px] rounded-full transition-colors", checked ? "bg-clay-light" : "bg-ink/14")}>
         <span
           className={cn(
             "absolute top-0.5 left-0.5 size-3 rounded-full bg-text transition-transform",
@@ -187,7 +187,7 @@ export function OutlineButton({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        "inline-flex min-h-8 cursor-pointer items-center justify-center rounded-lg border border-white/14 bg-transparent px-3 text-xs text-text-key transition-colors hover:bg-white/6 hover:text-text disabled:cursor-default disabled:opacity-60 max-md:min-h-11",
+        "inline-flex min-h-8 cursor-pointer items-center justify-center rounded-lg border border-ink/14 bg-transparent px-3 text-xs text-text-key transition-colors hover:bg-ink/6 hover:text-text disabled:cursor-default disabled:opacity-60 max-md:min-h-11",
         mono ? "font-mono" : "font-semibold",
         className,
       )}

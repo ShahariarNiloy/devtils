@@ -29,7 +29,7 @@ const mask = (v: string) =>
   );
 
 const ROW =
-  "grid gap-2.5 border-b border-white/4 px-2.5 py-[7px] font-mono text-xs last:border-b-0";
+  "grid gap-2.5 border-b border-ink/4 px-2.5 py-[7px] font-mono text-xs last:border-b-0";
 
 /** What the command does, read back: method, URL, query, headers, auth, body. */
 export const ParsedView = memo(function ParsedView({
@@ -71,7 +71,7 @@ export const ParsedView = memo(function ParsedView({
       <div className="flex min-w-0 items-center gap-2.5">
         <span
           className={cn(
-            "shrink-0 rounded-md border border-white/8 bg-white/5 px-2 py-[3px] font-mono text-xs font-bold",
+            "shrink-0 rounded-md border border-ink/8 bg-ink/5 px-2 py-[3px] font-mono text-xs font-bold",
             methodText(req.method),
           )}
         >
@@ -144,8 +144,8 @@ export const ParsedView = memo(function ParsedView({
                     className={cn(
                       "max-w-[110px] justify-self-end truncate rounded-full px-[7px] py-px font-sans text-[10.5px] font-semibold whitespace-nowrap",
                       h.secret && !h.gone
-                        ? "bg-[rgba(224,160,114,.12)] text-tier-pro-text"
-                        : "bg-white/5 text-text-faint",
+                        ? "bg-clay-light/12 text-tier-pro-text"
+                        : "bg-ink/5 text-text-faint",
                     )}
                   >
                     {h.tag}
@@ -159,7 +159,7 @@ export const ParsedView = memo(function ParsedView({
               <button
                 type="button"
                 onClick={() => setShowAll(true)}
-                className="min-h-8 w-full cursor-pointer border-0 bg-white/2 text-xs text-text-tertiary hover:text-text max-sm:min-h-11"
+                className="min-h-8 w-full cursor-pointer border-0 bg-ink/2 text-xs text-text-tertiary hover:text-text max-sm:min-h-11"
               >
                 Show {rows.length - shown.length} more
               </button>
@@ -170,7 +170,7 @@ export const ParsedView = memo(function ParsedView({
 
       {req.auth && (
         <Section title="BASIC AUTH">
-          <div className="flex gap-4 rounded-[10px] border border-white/6 px-2.5 py-2 font-mono text-xs">
+          <div className="flex gap-4 rounded-[10px] border border-ink/6 px-2.5 py-2 font-mono text-xs">
             <span className="text-text-key">{req.auth.user}</span>
             <span className="text-tier-pro-text">
               {req.auth.pass
@@ -184,7 +184,7 @@ export const ParsedView = memo(function ParsedView({
       {b.kind !== "none" && (
         <Section title={`BODY · ${BODY_LABEL[b.kind]}`}>
           {b.kind === "json" || b.kind === "raw" ? (
-            <pre className="m-0 max-h-[320px] overflow-auto rounded-[10px] border border-white/6 bg-[#0d0d0c] px-3 py-2.5 font-mono text-base leading-[1.6] break-all whitespace-pre-wrap text-syntax-plain">
+            <pre className="m-0 max-h-[320px] overflow-auto rounded-[10px] border border-ink/6 bg-editor px-3 py-2.5 font-mono text-base leading-[1.6] break-all whitespace-pre-wrap text-syntax-plain">
               {b.kind === "json" ? literal(b.value, JSON_STYLE) : b.raw}
             </pre>
           ) : (

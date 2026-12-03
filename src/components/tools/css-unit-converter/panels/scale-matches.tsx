@@ -69,7 +69,7 @@ export function ScaleMatches({ value, from, to, valuePx, ctx, onCopy }: Props) {
                 key={prefix}
                 type="button"
                 onClick={() => onCopy(cls)}
-                className="min-h-8 rounded-lg border border-border px-2 text-xs text-text-tertiary transition-colors hover:bg-white/6 hover:text-text"
+                className="min-h-8 rounded-lg border border-border px-2 text-xs text-text-tertiary transition-colors hover:bg-ink/6 hover:text-text"
               >
                 {cls}
               </button>

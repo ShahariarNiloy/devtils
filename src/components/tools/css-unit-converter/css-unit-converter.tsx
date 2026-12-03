@@ -101,7 +101,7 @@ export function CssUnitConverter({ tool }: { tool: Tool }) {
             <button
               type="button"
               onClick={() => s.setTab("convert")}
-              className="inline-flex min-h-10 items-center gap-2 rounded-[9px] px-3 text-[13px] font-semibold text-text-tertiary transition-colors hover:bg-white/6 hover:text-text"
+              className="inline-flex min-h-10 items-center gap-2 rounded-[9px] px-3 text-[13px] font-semibold text-text-tertiary transition-colors hover:bg-ink/6 hover:text-text"
             >
               <ArrowLeft size={14} aria-hidden />
               Back to converter

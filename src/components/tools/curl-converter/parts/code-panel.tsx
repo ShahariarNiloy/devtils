@@ -12,7 +12,7 @@ const TONE: Record<Tone, string> = {
   string: "text-syntax-string",
   number: "text-syntax-number",
   key: "text-syntax-key",
-  keyword: "text-syntax-boolean",
+  keyword: "text-(--tok-kw)",
   flag: "text-syntax-key",
 };
 
@@ -34,14 +34,14 @@ export const CodeView = memo(function CodeView({
       aria-label="Generated code"
       tabIndex={0}
       className={cn(
-        "overflow-auto bg-[#0d0d0c] py-3 font-mono text-base leading-[1.7] [font-variant-ligatures:none] [tab-size:4]",
+        "overflow-auto bg-editor py-3 font-mono text-base leading-[1.7] [font-variant-ligatures:none] [tab-size:4]",
         className,
       )}
     >
       <div className="flex min-w-max">
         <pre
           aria-hidden="true"
-          className="m-0 w-12 shrink-0 pr-3.5 text-right text-[#4d4c47] select-none"
+          className="m-0 w-12 shrink-0 pr-3.5 text-right text-[#4d4c47] [[data-theme=light]_&]:text-text-ghost select-none"
         >
           {gutter}
         </pre>

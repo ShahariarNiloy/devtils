@@ -28,7 +28,7 @@ const TypeBadge = memo(function TypeBadge({ value }: { value: unknown }) {
   else if (Array.isArray(value)) type = "array";
   else type = typeof value;
   return (
-    <span className="shrink-0 rounded-[5px] bg-white/5 px-[7px] py-px font-sans text-[11px] leading-[1.55] text-text-faint">
+    <span className="shrink-0 rounded-[5px] bg-ink/5 px-[7px] py-px font-sans text-[11px] leading-[1.55] text-text-faint">
       {type}
     </span>
   );
@@ -123,7 +123,7 @@ function TreeRowImpl({
     <div
       className={cn(
         "group/row relative flex gap-2 cursor-pointer select-none rounded-md",
-        "hover:bg-white/[.04]",
+        "hover:bg-ink/[.04]",
         wrap ? "items-start py-1" : "items-center"
       )}
       style={{

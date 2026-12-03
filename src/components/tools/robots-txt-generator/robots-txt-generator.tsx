@@ -44,7 +44,7 @@ const COLUMNS: readonly SeoRowColumn<keyof RobotsRule>[] = [
 ];
 
 const TESTER_BOX =
-  "flex min-h-[42px] items-center rounded-[9px] border border-white/10 bg-[#0d0d0c] px-2.5 transition-colors focus-within:border-clay-light/50";
+  "flex min-h-[42px] items-center rounded-[9px] border border-ink/10 bg-editor px-2.5 transition-colors focus-within:border-clay-light/50";
 
 export function RobotsTxtGenerator({ tool }: { tool: Tool }) {
   const [rules, setRules] = useState<RobotsRule[]>(SAMPLE_RULES);

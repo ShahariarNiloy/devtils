@@ -96,12 +96,12 @@ export function Stage({ item, result, format }: { item: Loaded | null; result: R
 
   const ar = item ? item.w / item.h : 16 / 10;
   const size = result ? valueOf(format.id, result).length : 0;
-  const tag = "pointer-events-none absolute top-3 rounded-full bg-[rgba(11,11,10,0.75)] px-[9px] py-1 font-mono text-[11px]";
+  const tag = "pointer-events-none absolute top-3 rounded-full bg-[color-mix(in_oklab,var(--color-bg)_75%,transparent)] px-[9px] py-1 font-mono text-[11px]";
 
   return (
     <div
       className={cn(
-        "relative flex items-center justify-center overflow-hidden rounded-[14px] border border-white/7 bg-bg [grid-area:stage]",
+        "relative flex items-center justify-center overflow-hidden rounded-[14px] border border-ink/7 bg-bg [grid-area:stage]",
         "h-[240px] [--stage-h:240px] sm:h-[380px] sm:[--stage-h:380px] lg:h-auto lg:min-h-[560px] lg:[--stage-h:600px]",
       )}
     >
@@ -111,7 +111,7 @@ export function Stage({ item, result, format }: { item: Loaded | null; result: R
         style={{
           width: `min(100%, calc(var(--stage-h) * ${ar.toFixed(4)}))`,
           aspectRatio: `${item?.w ?? 16} / ${item?.h ?? 10}`,
-          background: result?.hasAlpha ? CHECKER : "#121211",
+          background: result?.hasAlpha ? CHECKER : "var(--color-surface)",
           cursor: playing ? "default" : "ew-resize",
         }}
         onPointerDown={(e) => {
@@ -150,7 +150,7 @@ export function Stage({ item, result, format }: { item: Loaded | null; result: R
             className="group absolute top-0 bottom-0 -ml-px w-0.5 bg-text shadow-[0_0_12px_rgba(0,0,0,0.5)] outline-none"
             style={{ left: `${split}%` }}
           >
-            <span className="absolute top-1/2 left-1/2 -mt-[15px] -ml-[15px] flex size-[30px] items-center justify-center rounded-full bg-text text-xs font-bold text-charcoal shadow-[0_4px_14px_rgba(0,0,0,0.4)] group-focus-visible:ring-4 group-focus-visible:ring-[rgba(246,242,234,0.35)] max-sm:-mt-[22px] max-sm:-ml-[22px] max-sm:size-11">
+            <span className="absolute top-1/2 left-1/2 -mt-[15px] -ml-[15px] flex size-[30px] items-center justify-center rounded-full bg-text text-xs font-bold text-bg shadow-[0_4px_14px_rgba(0,0,0,0.4)] group-focus-visible:ring-4 group-focus-visible:ring-[color-mix(in_oklab,var(--color-text)_35%,transparent)] max-sm:-mt-[22px] max-sm:-ml-[22px] max-sm:size-11">
               ⇆
             </span>
           </div>
@@ -164,7 +164,7 @@ export function Stage({ item, result, format }: { item: Loaded | null; result: R
         type="button"
         onClick={play}
         disabled={!item || playing}
-        className="absolute right-3 bottom-3 inline-flex min-h-8 cursor-pointer items-center gap-[7px] rounded-[9px] border border-border-strong bg-[rgba(11,11,10,0.8)] px-3 text-xs font-semibold text-text hover:border-white/30 disabled:cursor-default max-sm:min-h-11"
+        className="absolute right-3 bottom-3 inline-flex min-h-8 cursor-pointer items-center gap-[7px] rounded-[9px] border border-border-strong bg-[color-mix(in_oklab,var(--color-bg)_80%,transparent)] px-3 text-xs font-semibold text-text hover:border-ink/30 disabled:cursor-default max-sm:min-h-11"
       >
         <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
           <path d="M2 1l7 4-7 4z" fill="currentColor" />

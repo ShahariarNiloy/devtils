@@ -115,7 +115,7 @@ function Editor({ side, value, onChange, status, jumpTo, onJumped, mobile }: Pan
       ariaLabel={`${LABEL[side]} JSON`}
       placeholder={`Paste or drop the ${LABEL[side].toLowerCase()} JSON…`}
       // Inputs get the whole workspace (results are a separate step).
-      className={cn("bg-[#0d0d0c] text-base", mobile ? "h-[60dvh]" : "h-[max(var(--ws-min,520px),calc(100dvh-var(--chrome-top,165px)-156px))]")}
+      className={cn("bg-editor text-base", mobile ? "h-[60dvh]" : "h-[max(var(--ws-min,520px),calc(100dvh-var(--chrome-top,165px)-156px))]")}
     />
   );
 }
@@ -134,7 +134,7 @@ export function InputPanes({
     const st = statusText(p.status);
     return (
       <div key={p.side} className="flex min-w-0 flex-col">
-        <div className="flex min-h-10 items-center gap-2 border-b border-white/5 pr-1.5 pl-3.5">
+        <div className="flex min-h-10 items-center gap-2 border-b border-ink/5 pr-1.5 pl-3.5">
           <span aria-hidden className={cn("size-[7px] shrink-0 rounded-[2px]", DOT[p.side])} />
           <span className="shrink-0 text-[13px] font-bold">{LABEL[p.side]}</span>
           <span className={cn("min-w-0 truncate text-xs", st.cls)}>{st.text}</span>

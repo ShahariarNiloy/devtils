@@ -36,7 +36,7 @@ interface RowProps {
   enterDelay: number | null;
 }
 
-const CHECKER = "repeating-conic-gradient(#1b1b19 0 25%, #121211 0 50%) 0 0 / 10px 10px";
+const CHECKER = "repeating-conic-gradient(var(--color-surface-soft) 0 25%, var(--color-surface) 0 50%) 0 0 / 10px 10px";
 
 /** Queue card: thumb · name · dims · saved, size bar, before → after · format, state line. */
 export const QueueRow = memo(function QueueRow(props: RowProps) {
@@ -94,7 +94,7 @@ const RowBody = memo(function RowBody({
 
   let state: { text: string; tone: string } | null = null;
   if (errorInfo) state = { text: cancelled ? "Cancelled" : errorInfo.hint, tone: cancelled ? "text-text-faint" : "text-error-text" };
-  else if (busy) state = { text: busyText(file.status === "idle", !!shown), tone: "text-[#f0c9a0]" };
+  else if (busy) state = { text: busyText(file.status === "idle", !!shown), tone: "text-tier-pro-text" };
   else if (shown?.keptOriginal) state = { text: "Kept original — already small", tone: "text-text-faint" };
   else if (shown?.budget && !shown.budget.fits) state = { text: "Over budget at lowest quality", tone: "text-error-text" };
   else if (shown && shown.savedPct < 0) state = { text: `${Math.abs(shown.savedPct)}% larger than the original`, tone: "text-warning-text" };
@@ -114,7 +114,7 @@ const RowBody = memo(function RowBody({
       className={cn(
         "flex cursor-pointer flex-col gap-[7px] rounded-[11px] border px-2.5 py-[9px] transition-colors",
         leaving ? "queue-row-out" : enterDelay !== null && "queue-row-in",
-        selected ? "border-clay-light/60 bg-clay-light/5" : "border-white/6 bg-[#0d0d0c] hover:border-white/12",
+        selected ? "border-clay-light/60 bg-clay-light/5" : "border-ink/6 bg-editor hover:border-ink/12",
       )}
     >
       <div className="flex items-center gap-2.5">
@@ -164,7 +164,7 @@ const RowBody = memo(function RowBody({
             title={file.formatOverride !== null ? "This image's own format (set from its format bars)" : undefined}
             className={cn(
               "rounded px-[5px]",
-              file.formatOverride !== null ? "bg-clay-light/12 text-[#f0c9a0] ring-1 ring-clay-light/40" : "bg-white/6 text-text-tertiary",
+              file.formatOverride !== null ? "bg-clay-light/12 text-tier-pro-text ring-1 ring-clay-light/40" : "bg-ink/6 text-text-tertiary",
             )}
           >
             {fmt}
@@ -178,7 +178,7 @@ const RowBody = memo(function RowBody({
           disabled={!shown || busy}
           aria-label={shown ? `Download ${outputFileName(file, shown)}` : "Download (not ready yet)"}
           title={shown ? `Download ${outputFileName(file, shown)}` : undefined}
-          className="inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-text-strong transition-colors hover:bg-white/8 disabled:cursor-default disabled:opacity-40 max-sm:size-11"
+          className="inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-text-strong transition-colors hover:bg-ink/8 disabled:cursor-default disabled:opacity-40 max-sm:size-11"
         >
           <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden>
             <path d="M7 2v7m0 0L4 6m3 3l3-3M2.5 11.5h9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -205,7 +205,7 @@ const RowBody = memo(function RowBody({
             <button
               type="button"
               onClick={onRetry}
-              className="inline-flex min-h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md px-2 text-xs font-semibold text-text-tertiary transition-colors hover:bg-white/6 hover:text-text max-sm:min-h-11"
+              className="inline-flex min-h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md px-2 text-xs font-semibold text-text-tertiary transition-colors hover:bg-ink/6 hover:text-text max-sm:min-h-11"
             >
               <RotateCcw size={12} aria-hidden />
               Retry
@@ -247,7 +247,7 @@ const RowMenu = memo(function RowMenu({
         <button
           type="button"
           aria-label={`More actions for ${name}`}
-          className="inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-white/8 hover:text-text data-[state=open]:bg-white/8 max-sm:size-11"
+          className="inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-ink/8 hover:text-text data-[state=open]:bg-ink/8 max-sm:size-11"
         >
           <MoreHorizontal size={14} aria-hidden />
         </button>
@@ -294,7 +294,7 @@ function busyText(queued: boolean, hasResult: boolean): string {
 }
 
 function barTone(r: NonNullable<ImageFile["result"]>): string {
-  if (r.keptOriginal) return "bg-white/25";
+  if (r.keptOriginal) return "bg-ink/25";
   return r.savedPct < 0 ? "bg-warning" : "bg-clay-light";
 }
 
@@ -323,7 +323,7 @@ function SizeBar({ file, busy }: { file: ImageFile; busy: boolean }) {
     fill = <span className="absolute inset-0 bg-error/40" />;
   }
   return (
-    <div aria-hidden className="relative h-[3px] overflow-hidden rounded-sm bg-white/7">
+    <div aria-hidden className="relative h-[3px] overflow-hidden rounded-sm bg-ink/7">
       {fill}
     </div>
   );

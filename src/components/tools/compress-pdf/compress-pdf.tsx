@@ -24,7 +24,7 @@ function Savings({ pct, smaller }: { pct: number; smaller: boolean }) {
     <span
       className={cn(
         "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-sm font-bold",
-        smaller ? "bg-[rgba(132,179,106,.14)] text-success-text" : "bg-[rgba(224,160,114,.14)] text-tier-pro-text",
+        smaller ? "bg-success/14 text-success-text" : "bg-clay-light/14 text-tier-pro-text",
       )}
     >
       {!smaller && <TriangleAlert size={13} aria-hidden />}
@@ -81,7 +81,7 @@ export function CompressPdf({ tool }: { tool: Tool }) {
           const f = e.dataTransfer.files[0];
           if (f) void c.openFile(f);
         }}
-        className={cn("relative overflow-hidden rounded-[18px] bg-[#101010] shadow-window-tool", dropping && "shadow-[0_0_0_2px_var(--color-cat-clay)]")}
+        className={cn("relative overflow-hidden rounded-[18px] bg-canvas shadow-window-tool", dropping && "shadow-[0_0_0_2px_var(--color-cat-clay)]")}
       >
         <input
           ref={fileRef}
@@ -115,7 +115,7 @@ export function CompressPdf({ tool }: { tool: Tool }) {
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="min-h-[30px] cursor-pointer rounded-lg border border-white/12 bg-transparent px-3 text-[12.5px] font-semibold text-text-strong hover:border-white/25 max-sm:min-h-11"
+            className="min-h-[30px] cursor-pointer rounded-lg border border-ink/12 bg-transparent px-3 text-[12.5px] font-semibold text-text-strong hover:border-ink/25 max-sm:min-h-11"
           >
             {doc ? "Open another PDF" : "Open a PDF"}
           </button>
@@ -125,13 +125,13 @@ export function CompressPdf({ tool }: { tool: Tool }) {
           {/* compare */}
           <div className="flex min-w-0 flex-col gap-3 p-[18px] lg:h-[700px]">
             {c.error && (
-              <div role="alert" className="rounded-[9px] border border-[rgba(224,121,95,.3)] bg-[rgba(224,121,95,.1)] px-3 py-[9px] text-[13px] text-[#f0a892]">
+              <div role="alert" className="rounded-[9px] border border-error/30 bg-error/10 px-3 py-[9px] text-[13px] text-error-text">
                 {c.error}
               </div>
             )}
             {doc ? (
               <>
-                <div className="relative min-h-[420px] flex-1 overflow-hidden rounded-xl bg-[#0b0b0a]">
+                <div className="relative min-h-[420px] flex-1 overflow-hidden rounded-xl bg-bg">
                   {c.urls ? (
                     <CompareCanvas
                       variant="modal"
@@ -158,7 +158,7 @@ export function CompressPdf({ tool }: { tool: Tool }) {
                     onClick={() => c.setPage((p) => Math.max(0, p - 1))}
                     disabled={c.page === 0}
                     aria-label="Previous page"
-                    className="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-transparent text-text-strong hover:border-white/25 disabled:cursor-default disabled:opacity-40 max-sm:size-11"
+                    className="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-ink/10 bg-transparent text-text-strong hover:border-ink/25 disabled:cursor-default disabled:opacity-40 max-sm:size-11"
                   >
                     <ChevronLeft size={15} aria-hidden />
                   </button>
@@ -170,7 +170,7 @@ export function CompressPdf({ tool }: { tool: Tool }) {
                     onClick={() => c.setPage((p) => Math.min(doc.pages - 1, p + 1))}
                     disabled={c.page >= doc.pages - 1}
                     aria-label="Next page"
-                    className="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-transparent text-text-strong hover:border-white/25 disabled:cursor-default disabled:opacity-40 max-sm:size-11"
+                    className="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-ink/10 bg-transparent text-text-strong hover:border-ink/25 disabled:cursor-default disabled:opacity-40 max-sm:size-11"
                   >
                     <ChevronRight size={15} aria-hidden />
                   </button>
@@ -181,7 +181,7 @@ export function CompressPdf({ tool }: { tool: Tool }) {
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="flex min-h-[320px] w-full flex-1 cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[14px] border-[1.5px] border-dashed border-white/16 bg-transparent text-sm text-text-tertiary hover:border-white/30"
+                className="flex min-h-[320px] w-full flex-1 cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[14px] border-[1.5px] border-dashed border-ink/16 bg-transparent text-sm text-text-tertiary hover:border-ink/30"
               >
                 <FileUp size={28} aria-hidden className="text-cat-clay" />
                 <span className="text-[17px] font-bold text-text">{c.opening ? "Opening…" : "Drop a PDF to compress"}</span>
@@ -206,7 +206,7 @@ export function CompressPdf({ tool }: { tool: Tool }) {
                       onClick={() => c.setLevel(id)}
                       className={cn(
                         "flex min-h-12 cursor-pointer flex-col justify-center rounded-[10px] border px-3 text-left transition-colors",
-                        on ? "border-[rgba(224,160,114,.55)] bg-[rgba(224,160,114,.1)]" : "border-white/7 bg-[#0d0d0c] hover:border-white/20",
+                        on ? "border-clay-light/55 bg-clay-light/10" : "border-ink/7 bg-editor hover:border-ink/20",
                       )}
                     >
                       <span className="text-[13.5px] font-semibold text-text">{LEVELS[id].label}</span>
@@ -224,13 +224,13 @@ export function CompressPdf({ tool }: { tool: Tool }) {
                   <>
                     <div className="flex items-end gap-3">
                       <div className="flex flex-col">
-                        <span className="font-mono text-[12.5px] text-text-faint line-through decoration-white/30">{formatBytes(doc.size)}</span>
+                        <span className="font-mono text-[12.5px] text-text-faint line-through decoration-ink/30">{formatBytes(doc.size)}</span>
                         <span className={cn("font-mono text-[26px] leading-tight font-bold", stale ? "text-text-faint" : "text-text")}>{formatBytes(result.bytes.byteLength)}</span>
                       </div>
                       <span className="grow" />
                       <Savings pct={v.pct} smaller={v.smaller} />
                     </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-white/8" aria-hidden="true">
+                    <div className="h-2 overflow-hidden rounded-full bg-ink/8" aria-hidden="true">
                       <div
                         className={cn("h-full rounded-full transition-[width] duration-300", v.smaller ? "bg-success-text" : "bg-cat-clay")}
                         style={{ width: `${Math.min(100, Math.max(2, (result.bytes.byteLength / doc.size) * 100))}%` }}
@@ -259,7 +259,7 @@ export function CompressPdf({ tool }: { tool: Tool }) {
             )}
 
             <span className="grow" />
-            <div className="flex flex-col gap-2 border-t border-border-subtle bg-[#121211] p-3.5">
+            <div className="flex flex-col gap-2 border-t border-border-subtle bg-surface p-3.5">
               <button
                 type="button"
                 onClick={download}

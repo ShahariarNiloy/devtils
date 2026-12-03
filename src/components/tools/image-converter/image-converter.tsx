@@ -111,7 +111,7 @@ export function ImageConverter({ tool }: { tool: Tool }) {
         id="tool"
         {...drop.handlers}
         className={cn(
-          "relative overflow-hidden rounded-[18px] bg-[#101010] shadow-window-tool transition-shadow",
+          "relative overflow-hidden rounded-[18px] bg-canvas shadow-window-tool transition-shadow",
           drop.hover && "shadow-[0_0_0_2px_var(--color-cat-teal)]",
         )}
       >
@@ -142,7 +142,7 @@ export function ImageConverter({ tool }: { tool: Tool }) {
                 <button
                   type="button"
                   onClick={choose}
-                  className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-white/12 px-2.5 text-xs font-semibold text-text-strong hover:border-white/25 max-sm:min-h-10"
+                  className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-ink/12 px-2.5 text-xs font-semibold text-text-strong hover:border-ink/25 max-sm:min-h-10"
                 >
                   <ImagePlus size={13} aria-hidden className="text-cat-teal" />
                   {sourceLabel ? `Add ${sourceLabel} images` : "Add images"}
@@ -150,7 +150,7 @@ export function ImageConverter({ tool }: { tool: Tool }) {
                 <button
                   type="button"
                   onClick={s.clear}
-                  className="min-h-8 cursor-pointer rounded-lg px-2.5 text-xs text-text-tertiary hover:bg-white/6 hover:text-text max-sm:min-h-10"
+                  className="min-h-8 cursor-pointer rounded-lg px-2.5 text-xs text-text-tertiary hover:bg-ink/6 hover:text-text max-sm:min-h-10"
                 >
                   Clear all
                 </button>
@@ -174,7 +174,7 @@ export function ImageConverter({ tool }: { tool: Tool }) {
                     <button
                       type="button"
                       onClick={choose}
-                      className="flex min-h-[220px] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-[1.5px] border-dashed border-white/14 text-[13px] font-semibold text-text-tertiary transition-colors hover:border-cat-teal/50 hover:text-text"
+                      className="flex min-h-[220px] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-[1.5px] border-dashed border-ink/14 text-[13px] font-semibold text-text-tertiary transition-colors hover:border-cat-teal/50 hover:text-text"
                     >
                       <ImagePlus size={22} aria-hidden className="text-cat-teal" />
                       Add more
@@ -208,7 +208,7 @@ export function ImageConverter({ tool }: { tool: Tool }) {
                 <Setting title="Your images">
                   <span className="flex flex-wrap gap-1.5">
                     {sources.map(([k, n]) => (
-                      <span key={k} className="rounded-md bg-white/6 px-2 py-0.5 font-mono text-xs text-text-strong">
+                      <span key={k} className="rounded-md bg-ink/6 px-2 py-0.5 font-mono text-xs text-text-strong">
                         {n} {k}
                       </span>
                     ))}
@@ -234,7 +234,7 @@ export function ImageConverter({ tool }: { tool: Tool }) {
                 camera and location data are not copied.
               </p>
             </div>
-            <div className="flex flex-col gap-2 border-t border-border-subtle bg-[#121211] p-3.5">
+            <div className="flex flex-col gap-2 border-t border-border-subtle bg-surface p-3.5">
               <span className="text-[12.5px] text-text-key">
                 {done.length > 0 && (
                   <>
@@ -301,7 +301,7 @@ function EmptyState({ from, to, hover, onChoose }: { from: string | null; to: st
     <div
       className={cn(
         "flex h-full min-h-[380px] flex-col items-center justify-center gap-5 rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors",
-        hover ? "border-cat-teal/70 bg-cat-teal/6" : "border-white/10",
+        hover ? "border-cat-teal/70 bg-cat-teal/6" : "border-ink/10",
       )}
     >
       <ConvertArt from={from ?? "Any"} to={to} />
@@ -310,7 +310,7 @@ function EmptyState({ from, to, hover, onChoose }: { from: string | null; to: st
           {from ? `Drop ${from} images, get ${to}s` : `Drop images, get ${to}s`}
         </p>
         <p className="m-0 text-sm text-text-tertiary">
-          or paste with <kbd className="rounded-[5px] border border-white/12 px-1.5 py-px font-mono text-xs text-text-muted">⌘V</kbd> · as many
+          or paste with <kbd className="rounded-[5px] border border-ink/12 px-1.5 py-px font-mono text-xs text-text-muted">⌘V</kbd> · as many
           as you like · converted on your device, never uploaded
         </p>
       </div>
@@ -332,7 +332,7 @@ function EmptyState({ from, to, hover, onChoose }: { from: string | null; to: st
       ) : (
         <span className="flex flex-wrap justify-center gap-1.5" aria-label="Accepted formats">
           {ACCEPTS_ALL.map((f) => (
-            <span key={f} className="rounded-md border border-white/8 px-2 py-0.5 font-mono text-[11px] text-text-faint">
+            <span key={f} className="rounded-md border border-ink/8 px-2 py-0.5 font-mono text-[11px] text-text-faint">
               {f}
             </span>
           ))}
@@ -359,13 +359,13 @@ function FormatCards({ value, onChange }: { value: TargetId; onChange: (t: Targe
             onClick={() => onChange(t.id)}
             className={cn(
               "relative flex min-h-[64px] cursor-pointer flex-col items-start justify-center gap-0.5 rounded-xl border px-3 py-2.5 text-left transition-colors",
-              on ? "border-cat-teal/70 bg-cat-teal/10" : "border-white/8 bg-[#0d0d0c] hover:border-white/20",
+              on ? "border-cat-teal/70 bg-cat-teal/10" : "border-ink/8 bg-editor hover:border-ink/20",
             )}
           >
             <span className={cn("font-mono text-[17px] font-semibold tracking-tight", on ? "text-text" : "text-text-strong")}>{t.label}</span>
             <span className="text-[11.5px] text-text-faint">{t.sub}</span>
             {on && (
-              <span aria-hidden className="absolute top-2 right-2 flex size-4 items-center justify-center rounded-full bg-cat-teal text-[#0b0b0a]">
+              <span aria-hidden className="absolute top-2 right-2 flex size-4 items-center justify-center rounded-full bg-cat-teal text-bg">
                 <Check size={11} strokeWidth={3} />
               </span>
             )}
@@ -385,7 +385,7 @@ function QualityLine({ value, onChange }: { value: QualityId; onChange: (q: Qual
   const cur = QUALITIES.find((q) => q.id === value) ?? QUALITIES[1];
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="mt-1 flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-lg border border-white/8 px-3 text-left text-[12.5px] transition-colors hover:border-white/20 max-sm:min-h-11">
+      <DropdownMenuTrigger className="mt-1 flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-lg border border-ink/8 px-3 text-left text-[12.5px] transition-colors hover:border-ink/20 max-sm:min-h-11">
         <span className="font-semibold text-text-tertiary">Quality</span>
         <span className="min-w-0 grow truncate">
           <span className="font-semibold text-text">{cur.label}</span>
@@ -446,8 +446,8 @@ const Tile = memo(function Tile({
   const thumb = item.out?.url ?? item.preview;
   const iccNote = item.out ? ICC_NOTE[item.out.icc] : undefined;
   return (
-    <li className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-white/8 bg-[#0d0d0c]">
-      <div className="relative flex aspect-[4/3] items-center justify-center bg-[repeating-conic-gradient(#1a1a18_0_25%,#121211_0_50%)] bg-[length:14px_14px]">
+    <li className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-ink/8 bg-editor">
+      <div className="relative flex aspect-[4/3] items-center justify-center bg-[repeating-conic-gradient(var(--color-surface-soft)_0_25%,var(--color-surface)_0_50%)] bg-[length:14px_14px]">
         {thumb ? (
           // eslint-disable-next-line @next/next/no-img-element -- local object URL, nothing for next/image to optimise
           <img src={thumb} alt="" className="size-full object-contain" />
@@ -512,7 +512,7 @@ const Tile = memo(function Tile({
               type="button"
               onClick={() => onDownload(item.id)}
               aria-label={`Download ${item.out.name}`}
-              className="inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-white/12 px-2.5 text-xs font-semibold text-text-strong hover:border-white/25 hover:text-text max-sm:min-h-10"
+              className="inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-ink/12 px-2.5 text-xs font-semibold text-text-strong hover:border-ink/25 hover:text-text max-sm:min-h-10"
             >
               <Download size={13} aria-hidden />
               Save
@@ -563,7 +563,7 @@ function SaveAs({
       <div
         role="radiogroup"
         aria-label="Save this image as"
-        className={cn("grid grid-cols-4 gap-0.5 rounded-lg border p-0.5", own ? "border-cat-teal/45" : "border-white/8")}
+        className={cn("grid grid-cols-4 gap-0.5 rounded-lg border p-0.5", own ? "border-cat-teal/45" : "border-ink/8")}
       >
         {TARGETS.map((t) => {
           const on = t.id === value;
@@ -578,7 +578,7 @@ function SaveAs({
                 "min-h-[30px] cursor-pointer rounded-md font-mono text-[11.5px] font-semibold transition-colors max-sm:min-h-10",
                 on && own && "bg-cat-teal/20 text-text",
                 on && !own && "bg-selected text-text",
-                !on && "text-text-faint hover:bg-white/5 hover:text-text",
+                !on && "text-text-faint hover:bg-ink/5 hover:text-text",
               )}
             >
               {t.label}

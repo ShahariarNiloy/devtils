@@ -441,7 +441,7 @@ function BarIcon({ label, onClick, disabled, children }: { label: string; onClic
       aria-label={label}
       onClick={onClick}
       disabled={disabled}
-      className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[.04] text-text-key disabled:opacity-40"
+      className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-ink/10 bg-ink/[.04] text-text-key disabled:opacity-40"
     >
       {children}
     </button>

@@ -38,7 +38,7 @@ export function Seg<T extends string>({
   role?: "group" | "tablist";
 }) {
   return (
-    <div role={role} aria-label={label} className="flex gap-0.5 rounded-[10px] border border-white/7 bg-[#0d0d0c] p-[3px]">
+    <div role={role} aria-label={label} className="flex gap-0.5 rounded-[10px] border border-ink/7 bg-editor p-[3px]">
       {options.map(([id, text]) => {
         const on = id === value;
         return (
@@ -102,7 +102,7 @@ export function Toolbar(p: Props) {
         <span className="text-xs text-text-faint">Arrays</span>
         <Seg label="Compare arrays" value={p.arrayStrategy} options={MODES} onChange={p.onArrayStrategy} />
         {p.arrayStrategy === "identity" && (
-          <label className="inline-flex min-h-11 items-center gap-1.5 rounded-[9px] border border-white/10 bg-[#0d0d0c] pr-1 pl-2.5 text-xs text-text-faint focus-within:border-border-strong sm:min-h-9">
+          <label className="inline-flex min-h-11 items-center gap-1.5 rounded-[9px] border border-ink/10 bg-editor pr-1 pl-2.5 text-xs text-text-faint focus-within:border-border-strong sm:min-h-9">
             key
             <input
               type="text"
@@ -111,27 +111,27 @@ export function Toolbar(p: Props) {
               aria-label="Identity key for matching array items"
               spellCheck={false}
               autoComplete="off"
-              className="min-h-7 w-16 border-0 bg-transparent font-mono text-xs text-[#f0c9a0] outline-none"
+              className="min-h-7 w-16 border-0 bg-transparent font-mono text-xs text-tier-pro-text outline-none"
             />
           </label>
         )}
       </div>
 
-      <span aria-hidden className="hidden h-[22px] w-px bg-white/8 sm:block" />
+      <span aria-hidden className="hidden h-[22px] w-px bg-ink/8 sm:block" />
 
       <div className="flex min-w-0 flex-[1_1_280px] flex-wrap items-center gap-1.5">
         <span className="text-xs text-text-faint">Ignore</span>
         {p.ignore.map((g) => (
           <span
             key={g}
-            className="inline-flex min-h-7 items-center gap-1 rounded-full bg-white/6 pr-1 pl-[9px] font-mono text-xs text-text-strong"
+            className="inline-flex min-h-7 items-center gap-1 rounded-full bg-ink/6 pr-1 pl-[9px] font-mono text-xs text-text-strong"
           >
             {g}
             <button
               type="button"
               aria-label={`Stop ignoring ${g}`}
               onClick={() => p.onRemoveIgnore(g)}
-              className="relative size-[22px] cursor-pointer rounded-full text-sm leading-none text-text-faint transition-colors hover:bg-white/8 hover:text-text max-sm:after:absolute max-sm:after:-inset-[11px] max-sm:after:content-['']"
+              className="relative size-[22px] cursor-pointer rounded-full text-sm leading-none text-text-faint transition-colors hover:bg-ink/8 hover:text-text max-sm:after:absolute max-sm:after:-inset-[11px] max-sm:after:content-['']"
             >
               ×
             </button>
@@ -153,7 +153,7 @@ export function Toolbar(p: Props) {
           aria-label="Add a key or path to ignore"
           spellCheck={false}
           autoComplete="off"
-          className="min-h-11 min-w-[90px] flex-[1_1_110px] rounded-full border border-dashed border-white/14 bg-transparent px-2.5 font-mono text-xs text-text outline-none placeholder:text-placeholder focus-visible:border-solid focus-visible:border-border-strong sm:min-h-[30px]"
+          className="min-h-11 min-w-[90px] flex-[1_1_110px] rounded-full border border-dashed border-ink/14 bg-transparent px-2.5 font-mono text-xs text-text outline-none placeholder:text-placeholder focus-visible:border-solid focus-visible:border-border-strong sm:min-h-[30px]"
         />
       </div>
 
@@ -162,13 +162,13 @@ export function Toolbar(p: Props) {
           type="button"
           onClick={p.onSwap}
           aria-label="Swap original and changed"
-          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[9px] border border-white/12 px-3 text-[13px] font-semibold text-text-key transition-colors hover:bg-surface-soft sm:min-h-9"
+          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[9px] border border-ink/12 px-3 text-[13px] font-semibold text-text-key transition-colors hover:bg-surface-soft sm:min-h-9"
         >
           <span aria-hidden>⇄</span> Swap
         </button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <MoreButton className="size-11 rounded-[9px] border-white/12 sm:size-9" />
+            <MoreButton className="size-11 rounded-[9px] border-ink/12 sm:size-9" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-72">
             <DropdownMenuCheckboxItem checked={p.sortKeys} onCheckedChange={(v) => p.onSortKeys(v === true)}>

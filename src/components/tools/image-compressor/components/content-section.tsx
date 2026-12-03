@@ -55,7 +55,7 @@ export const ImageCompressorContent = memo(function ImageCompressorContent({ onA
                   aria-pressed={on}
                   onClick={() => onApply(p)}
                   className={cn(
-                    "surface-panel flex w-full cursor-pointer flex-col items-start gap-2 rounded-[14px] p-4 text-left transition-colors hover:border-clay-light/45! hover:bg-white/3",
+                    "surface-panel flex w-full cursor-pointer flex-col items-start gap-2 rounded-[14px] p-4 text-left transition-colors hover:border-clay-light/45! hover:bg-ink/3",
                     on && "border-clay-light/45!",
                   )}
                 >

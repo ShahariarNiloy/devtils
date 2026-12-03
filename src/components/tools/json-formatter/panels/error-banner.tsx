@@ -38,13 +38,13 @@ export function ErrorBanner({ validation, report, onRepair, hideRepair }: ErrorB
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 8v4M12 16h.01" /></svg>
         {headline}
       </span>
-      <span className="min-w-0 text-[#d9b3a6]">{details}</span>
+      <span className="min-w-0 text-[color-mix(in_oklab,var(--color-error-text)_55%,var(--color-text-muted))]">{details}</span>
       <span className="grow" />
       {canRepair && (
         <button
           type="button"
           onClick={onRepair}
-          className="min-h-8 rounded-lg bg-error-text px-3 text-[13px] font-bold text-[#2a1410] transition-opacity hover:opacity-90"
+          className="min-h-8 rounded-lg bg-error-text px-3 text-[13px] font-bold text-error-bg transition-opacity hover:opacity-90"
         >
           {count > 0 ? repairLabel(count) : "Try Repair"}
         </button>

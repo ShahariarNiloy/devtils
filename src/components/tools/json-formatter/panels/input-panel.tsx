@@ -175,7 +175,7 @@ function PaneIcon({ label, onClick, disabled, children }: { label: string; onCli
         onClick={onClick}
         disabled={disabled}
         aria-label={label}
-        className="flex size-[34px] items-center justify-center rounded-lg text-text-faint transition-colors enabled:hover:bg-white/6 enabled:hover:text-text disabled:opacity-40"
+        className="flex size-[34px] items-center justify-center rounded-lg text-text-faint transition-colors enabled:hover:bg-ink/6 enabled:hover:text-text disabled:opacity-40"
       >
         {children}
       </button>

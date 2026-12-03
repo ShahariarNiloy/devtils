@@ -38,7 +38,7 @@ export const MatchPanel = memo(function MatchPanel({ matches, selectedMatch, onS
             onClick={() => onSelect(selected ? null : i)}
             className={cn(
               "surface-panel flex w-full flex-col gap-1.5 rounded-[10px] px-3 py-2.5 text-left transition-colors",
-              selected ? "border-clay-light/55" : "hover:border-white/14",
+              selected ? "border-clay-light/55" : "hover:border-ink/14",
             )}
           >
             <span className="flex w-full items-center gap-2.5 text-xs text-text-faint">
@@ -51,7 +51,7 @@ export const MatchPanel = memo(function MatchPanel({ matches, selectedMatch, onS
             {(m.groups.length > 0 || named.length > 0) && (
               <span className="flex flex-wrap gap-1.5">
                 {m.groups.map((g, j) => (
-                  <span key={`g${j + 1}`} className="break-all rounded-md bg-white/5 px-2 py-0.5 text-xs text-text-muted">
+                  <span key={`g${j + 1}`} className="break-all rounded-md bg-ink/5 px-2 py-0.5 text-xs text-text-muted">
                     <span className="text-text-faint">group {j + 1}</span> {g === "" ? "—" : g}
                   </span>
                 ))}

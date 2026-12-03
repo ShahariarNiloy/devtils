@@ -35,7 +35,7 @@ const ADJ: {
 const range = "w-full cursor-pointer accent-cat-clay max-sm:h-11";
 const section = "flex flex-col border-t border-border-subtle px-3.5 py-3";
 const stepBtn =
-  "flex size-6 cursor-pointer items-center justify-center rounded-md border border-white/10 bg-transparent text-text-tertiary hover:text-text max-sm:size-11";
+  "flex size-6 cursor-pointer items-center justify-center rounded-md border border-ink/10 bg-transparent text-text-tertiary hover:text-text max-sm:size-11";
 
 function formatNote(fmt: Fmt, r: Result | null): { text: string; warn: boolean } {
   const len = r?.fmtLengths;
@@ -74,7 +74,7 @@ export function SettingsPanel({
   ];
 
   return (
-    <div className="flex min-w-0 flex-col overflow-hidden rounded-[14px] border border-white/7 [grid-area:set]">
+    <div className="flex min-w-0 flex-col overflow-hidden rounded-[14px] border border-ink/7 [grid-area:set]">
       <div className="flex flex-col gap-2.5 p-3.5">
         <div className="flex items-baseline gap-2.5">
           <label htmlFor="bp-size" className="grow text-[13px] font-bold">
@@ -112,7 +112,7 @@ export function SettingsPanel({
       <div className={cn(section, "gap-2")}>
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="grow text-[13px] font-bold">Base64 format</span>
-          <div role="group" aria-label="Image format" className="flex gap-0.5 rounded-lg bg-[#0d0d0c] p-0.5">
+          <div role="group" aria-label="Image format" className="flex gap-0.5 rounded-lg bg-editor p-0.5">
             {FMTS.map((f) => (
               <Seg key={f.id} on={s.fmt === f.id} onClick={() => set({ fmt: f.id })} className="min-h-7 rounded-md px-2.5 text-xs">
                 {f.label}
@@ -160,7 +160,7 @@ export function SettingsPanel({
               >
                 <span
                   className="size-4 rounded-[5px]"
-                  style={{ background: w.c, boxShadow: `0 0 0 1.5px ${s.bg === w.id ? "#e0a072" : "rgba(255,255,255,.18)"}` }}
+                  style={{ background: w.c, boxShadow: `0 0 0 1.5px ${s.bg === w.id ? "var(--color-clay-light)" : "color-mix(in oklab, var(--color-ink) 18%, transparent)"}` }}
                 />
                 {w.label}
               </button>

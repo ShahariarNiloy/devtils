@@ -72,7 +72,7 @@ export function BlurPlaceholder({ tool }: { tool: Tool }) {
 
         {/* toolbar */}
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 border-b border-border-subtle bg-toolbar px-3.5 py-3">
-          <div role="tablist" aria-label="Mode" className="flex gap-0.5 rounded-[10px] border border-white/7 bg-[#0d0d0c] p-[3px]">
+          <div role="tablist" aria-label="Mode" className="flex gap-0.5 rounded-[10px] border border-ink/7 bg-editor p-[3px]">
             {(
               [
                 ["single", "Single image"],
@@ -95,7 +95,7 @@ export function BlurPlaceholder({ tool }: { tool: Tool }) {
           <span className="grow" />
           <span className="hidden text-xs text-text-faint sm:inline">
             Drop, paste{" "}
-            <span className="surface-key rounded-[5px] border border-white/12 px-[5px] py-px font-mono text-[11px]">⌘V</span> or choose an
+            <span className="surface-key rounded-[5px] border border-ink/12 px-[5px] py-px font-mono text-[11px]">⌘V</span> or choose an
             image
           </span>
         </div>
@@ -113,12 +113,12 @@ export function BlurPlaceholder({ tool }: { tool: Tool }) {
               <div
                 className={cn(
                   "flex items-center gap-3.5 rounded-[14px] border-[1.5px] border-dashed p-3",
-                  bp.drag ? "border-cat-clay bg-[rgba(224,160,114,0.07)]" : "border-border-strong bg-[#0d0d0c]",
+                  bp.drag ? "border-cat-clay bg-clay-light/7" : "border-border-strong bg-editor",
                 )}
               >
                 <div
                   className="flex h-16 w-[92px] shrink-0 items-center justify-center overflow-hidden rounded-[9px]"
-                  style={{ background: result?.hasAlpha ? CHECKER : "#121211" }}
+                  style={{ background: result?.hasAlpha ? CHECKER : "var(--color-surface)" }}
                 >
                   {item && (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -132,7 +132,7 @@ export function BlurPlaceholder({ tool }: { tool: Tool }) {
                     <button
                       type="button"
                       onClick={choose}
-                      className="min-h-[30px] cursor-pointer rounded-lg border border-border-strong bg-white/4 px-3 text-xs font-semibold text-text hover:bg-white/8 max-sm:min-h-11"
+                      className="min-h-[30px] cursor-pointer rounded-lg border border-border-strong bg-ink/4 px-3 text-xs font-semibold text-text hover:bg-ink/8 max-sm:min-h-11"
                     >
                       Choose image
                     </button>
@@ -149,7 +149,7 @@ export function BlurPlaceholder({ tool }: { tool: Tool }) {
                 </div>
               </div>
               {bp.err && (
-                <div role="alert" className="rounded-[10px] bg-[rgba(224,121,95,0.12)] px-3 py-2.5 text-[13px] text-error-text">
+                <div role="alert" className="rounded-[10px] bg-error/12 px-3 py-2.5 text-[13px] text-error-text">
                   {bp.err}
                 </div>
               )}

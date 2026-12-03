@@ -30,7 +30,7 @@ const FIX: Partial<Record<SectionId, { slug: string; label: string }>> = {
 
 const EXAMPLES = ["utilyx.dev", "example.com", "github.com"];
 
-const FIELD = "min-h-11 rounded-[10px] border border-white/10 bg-[#0d0d0c] px-3 text-[14px] text-[#f0ece2] outline-none placeholder:text-placeholder focus-visible:border-border-strong";
+const FIELD = "min-h-11 rounded-[10px] border border-ink/10 bg-editor px-3 text-[14px] text-text outline-none placeholder:text-placeholder focus-visible:border-border-strong";
 
 function worst(checks: readonly Check[]): "err" | "warn" | "ok" | "info" {
   if (checks.some((c) => c.level === "err")) return "err";
@@ -38,7 +38,7 @@ function worst(checks: readonly Check[]): "err" | "warn" | "ok" | "info" {
   if (checks.some((c) => c.level === "ok")) return "ok";
   return "info";
 }
-const DOT = { err: "bg-[#e0795f]", warn: "bg-[#e0a072]", ok: "bg-success", info: "bg-text-faint" } as const;
+const DOT = { err: "bg-error", warn: "bg-clay-light", ok: "bg-success", info: "bg-text-faint" } as const;
 
 export function SeoChecker({ tool }: { tool: Tool }) {
   const [mode, setMode] = useState<Mode>("url");
@@ -193,7 +193,7 @@ export function SeoChecker({ tool }: { tool: Tool }) {
 
         <div className="p-4">
           {error && (
-            <div role="alert" className="mb-4 rounded-[10px] border border-[rgba(224,121,95,.3)] bg-[rgba(224,121,95,.1)] px-3.5 py-2.5 text-[13.5px] text-[#f0a892]">
+            <div role="alert" className="mb-4 rounded-[10px] border border-error/3 bg-error/1 px-3.5 py-2.5 text-[13.5px] text-error-text">
               {error}
             </div>
           )}
@@ -214,7 +214,7 @@ export function SeoChecker({ tool }: { tool: Tool }) {
                         setUrl(ex);
                         void run(ex);
                       }}
-                      className="min-h-8 cursor-pointer rounded-full border border-white/12 bg-transparent px-3 font-mono text-[12.5px] text-text-strong hover:border-white/25"
+                      className="min-h-8 cursor-pointer rounded-full border border-ink/12 bg-transparent px-3 font-mono text-[12.5px] text-text-strong hover:border-ink/25"
                     >
                       {ex}
                     </button>
@@ -236,7 +236,7 @@ export function SeoChecker({ tool }: { tool: Tool }) {
               <div
                 className={cn(
                   "flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border px-4 py-3.5",
-                  report.indexable === false ? "border-[rgba(224,121,95,.35)] bg-[rgba(224,121,95,.08)]" : "border-white/8 bg-[#141413]",
+                  report.indexable === false ? "border-error/35 bg-error/08" : "border-ink/8 bg-toolbar",
                 )}
               >
                 <div className="flex min-w-0 grow flex-col gap-0.5">
@@ -251,22 +251,22 @@ export function SeoChecker({ tool }: { tool: Tool }) {
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-1.5 text-xs font-bold">
-                  {counts.err > 0 && <span className="rounded-full bg-[rgba(224,121,95,.15)] px-2.5 py-1 text-[#f0a892]">{counts.err} to fix</span>}
-                  {counts.warn > 0 && <span className="rounded-full bg-[rgba(224,160,114,.14)] px-2.5 py-1 text-clay-light">{counts.warn} to improve</span>}
-                  <span className="rounded-full bg-[rgba(169,206,146,.12)] px-2.5 py-1 text-success-text">{counts.ok} passed</span>
+                  {counts.err > 0 && <span className="rounded-full bg-error/15 px-2.5 py-1 text-error-text">{counts.err} to fix</span>}
+                  {counts.warn > 0 && <span className="rounded-full bg-clay-light/14 px-2.5 py-1 text-clay-light">{counts.warn} to improve</span>}
+                  <span className="rounded-full bg-success-text/12 px-2.5 py-1 text-success-text">{counts.ok} passed</span>
                 </div>
               </div>
 
               <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
                 {/* previews */}
                 <div className="flex flex-col gap-4 lg:sticky lg:top-4">
-                  <section aria-label="Google result preview" className="flex flex-col gap-2.5 rounded-xl border border-white/8 bg-[#141413] py-3.5">
+                  <section aria-label="Google result preview" className="flex flex-col gap-2.5 rounded-xl border border-ink/8 bg-toolbar py-3.5">
                     <span className="px-3.5 text-[13px] font-bold">In Google</span>
                     <div className="overflow-x-auto px-3.5">
                       <SeoSerpCard {...report.serp} icon={favicon} />
                     </div>
                   </section>
-                  <section aria-label="Share preview" className="flex flex-col rounded-xl border border-white/8 bg-[#141413] pt-3.5 pb-3.5">
+                  <section aria-label="Share preview" className="flex flex-col rounded-xl border border-ink/8 bg-toolbar pt-3.5 pb-3.5">
                     <span className="px-3.5 text-[13px] font-bold">When shared</span>
                     <SeoSocialCards
                       imgLabel={current?.state === "ok" ? `og:image · ${current.w}×${current.h}` : "og:image"}
@@ -289,7 +289,7 @@ export function SeoChecker({ tool }: { tool: Tool }) {
                     const fix = FIX[s.id];
                     const shouldFix = fix && (level === "err" || level === "warn");
                     return (
-                      <section key={s.id} aria-labelledby={`seo-sec-${s.id}`} className="overflow-hidden rounded-xl border border-white/8 bg-[#141413]">
+                      <section key={s.id} aria-labelledby={`seo-sec-${s.id}`} className="overflow-hidden rounded-xl border border-ink/8 bg-toolbar">
                         <div className="flex items-center gap-2.5 px-3.5 pt-3">
                           <span aria-hidden="true" className={cn("size-2 rounded-full", DOT[level])} />
                           <h2 id={`seo-sec-${s.id}`} className="m-0 grow text-[14px]">
@@ -308,7 +308,7 @@ export function SeoChecker({ tool }: { tool: Tool }) {
                             {report.jsonLd.map((b, i) => (
                               // Blocks are positional; their text may repeat.
                               // eslint-disable-next-line react/no-array-index-key
-                              <pre key={i} className="mt-2 max-h-64 overflow-auto rounded-lg bg-[#0d0d0c] p-3 font-mono text-base leading-[1.6] whitespace-pre-wrap text-text-key">
+                              <pre key={i} className="mt-2 max-h-64 overflow-auto rounded-lg bg-editor p-3 font-mono text-base leading-[1.6] whitespace-pre-wrap text-text-key">
                                 {b.text}
                               </pre>
                             ))}
@@ -318,7 +318,7 @@ export function SeoChecker({ tool }: { tool: Tool }) {
                           <ul className="m-0 mx-3.5 mb-3 flex list-none flex-col gap-1 p-0">
                             {report.hreflang.rows.map((r) => (
                               <li key={`${r.a}${r.b}`} className="flex gap-2 font-mono text-[12px]">
-                                <span className={cn("w-16 shrink-0", r.level === "ok" ? "text-success-text" : "text-[#f0a892]")}>{r.a}</span>
+                                <span className={cn("w-16 shrink-0", r.level === "ok" ? "text-success-text" : "text-error-text")}>{r.a}</span>
                                 <span className="min-w-0 truncate text-text-tertiary">{r.b}</span>
                               </li>
                             ))}

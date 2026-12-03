@@ -63,8 +63,8 @@ export function Chip({
         "cursor-pointer rounded-full border text-xs transition-colors max-sm:min-h-11",
         mono ? "min-h-[30px] px-[11px] font-mono" : "min-h-7 px-2.5",
         on
-          ? cn("border-[rgba(224,160,114,0.6)] text-tier-pro-text", filled && "bg-[rgba(224,160,114,0.1)]")
-          : "border-white/10 bg-transparent text-text-tertiary hover:border-[rgba(224,160,114,0.6)]",
+          ? cn("border-clay-light/60 text-tier-pro-text", filled && "bg-clay-light/10")
+          : "border-ink/10 bg-transparent text-text-tertiary hover:border-clay-light/60",
       )}
     >
       {children}
@@ -72,7 +72,7 @@ export function Chip({
   );
 }
 
-export const CHECKER = "repeating-conic-gradient(#1b1b19 0 25%, #121211 0 50%) 0 0 / 16px 16px";
+export const CHECKER = "repeating-conic-gradient(color-mix(in oklab, var(--color-ink) 4%, var(--color-surface)) 0 25%, var(--color-surface) 0 50%) 0 0 / 16px 16px";
 
 /** The placeholder itself, painted the way each format would paint on a page. */
 export function PlaceholderLayer({ id, r, blur }: { id: FormatId; r: Result; blur: number }) {

@@ -62,19 +62,19 @@ export const SwatchColumn = forwardRef<HTMLInputElement, SwatchColumnProps>(func
   // Translucent colours sit on a checkerboard so the alpha is visible.
   const swatchBg =
     rgb.a < 1
-      ? `linear-gradient(${fill}, ${fill}), repeating-conic-gradient(#2a2a27 0 25%, #1c1c1a 0 50%) 0 0 / 16px 16px`
+      ? `linear-gradient(${fill}, ${fill}), repeating-conic-gradient(var(--color-selected) 0 25%, var(--color-surface-soft) 0 50%) 0 0 / 16px 16px`
       : fill;
 
   return (
     <div className="flex min-w-0 flex-col gap-3.5 border-b border-border-subtle p-4 md:flex-[1_1_340px] md:border-r md:border-b-0">
       <div
-        className="flex h-[220px] flex-col justify-end gap-0.5 rounded-[14px] border border-white/10 p-4"
+        className="flex h-[220px] flex-col justify-end gap-0.5 rounded-[14px] border border-ink/10 p-4"
         style={{ background: swatchBg }}
       >
-        <span className={cn("text-[26px] font-bold tracking-[-0.02em]", dark ? "text-charcoal" : "text-text")}>
+        <span className={cn("text-[26px] font-bold tracking-[-0.02em]", dark ? "text-charcoal" : "text-[#f6f2ea]")}>
           Aa {hexUpper}
         </span>
-        <span className={cn("text-[13px]", dark ? "text-charcoal" : "text-text")}>
+        <span className={cn("text-[13px]", dark ? "text-charcoal" : "text-[#f6f2ea]")}>
           {dark ? "Dark text reads best on this" : "Light text reads best on this"}
         </span>
       </div>
@@ -82,8 +82,8 @@ export const SwatchColumn = forwardRef<HTMLInputElement, SwatchColumnProps>(func
       <div className="flex gap-2">
         <label
           className={cn(
-            "flex min-h-[46px] min-w-0 grow items-center gap-2 rounded-[11px] border bg-[#0d0d0c] px-3 transition-colors focus-within:border-clay-light/50",
-            invalid ? "border-error-border" : "border-white/10",
+            "flex min-h-[46px] min-w-0 grow items-center gap-2 rounded-[11px] border bg-editor px-3 transition-colors focus-within:border-clay-light/50",
+            invalid ? "border-error-border" : "border-ink/10",
           )}
         >
           <span className="sr-only">Colour value</span>
@@ -103,7 +103,7 @@ export const SwatchColumn = forwardRef<HTMLInputElement, SwatchColumnProps>(func
             className="min-w-0 grow border-0 bg-transparent font-mono text-[15px] text-text outline-none placeholder:text-placeholder"
           />
         </label>
-        <label className="relative size-[46px] shrink-0 cursor-pointer overflow-hidden rounded-[11px] border border-white/12">
+        <label className="relative size-[46px] shrink-0 cursor-pointer overflow-hidden rounded-[11px] border border-ink/12">
           <span className="sr-only">Pick a colour</span>
           <input
             type="color"
@@ -138,7 +138,7 @@ function ContrastCard({ ratio, against, hex }: { ratio: number; against: "white"
         aria-hidden
         className={cn(
           "flex size-[30px] shrink-0 items-center justify-center rounded-lg text-[13px] font-bold",
-          against === "white" ? "bg-white" : "border border-white/10 bg-black",
+          against === "white" ? "bg-white" : "border border-ink/10 bg-black",
         )}
         style={{ color: hex }}
       >
@@ -168,14 +168,14 @@ export function FormatsColumn({ rows, scale, onUseStep }: FormatsColumnProps) {
     <div className="flex min-w-0 flex-col md:flex-[1_1_380px]">
       <div className="p-2">
         {rows.map((f) => (
-          <div key={f.key} className="flex min-h-[54px] items-center gap-3 border-b border-white/5 py-1 pr-2 pl-3">
+          <div key={f.key} className="flex min-h-[54px] items-center gap-3 border-b border-ink/5 py-1 pr-2 pl-3">
             <span className="shrink-0 basis-14 text-xs font-bold text-text-faint">{f.key}</span>
             <span className="min-w-0 grow font-mono text-[12.5px] break-all text-text sm:text-[13px]">{f.value}</span>
             <button
               type="button"
               aria-label={`Copy ${f.key}`}
               onClick={() => copy(f.key, f.value)}
-              className="h-10 min-w-11 shrink-0 rounded-[9px] border border-border px-2.5 text-xs font-semibold text-text-tertiary transition-colors hover:bg-white/6 hover:text-text"
+              className="h-10 min-w-11 shrink-0 rounded-[9px] border border-border px-2.5 text-xs font-semibold text-text-tertiary transition-colors hover:bg-ink/6 hover:text-text"
             >
               {copied === f.key ? "Copied" : "Copy"}
             </button>
@@ -231,7 +231,7 @@ export function MoreMenu({ open, onToggle, onCopyAll, onCopyPermalink }: MoreMen
         <button
           type="button"
           aria-label="More colour tools"
-          className="flex size-[46px] shrink-0 items-center justify-center rounded-[11px] border border-white/10 text-text-tertiary transition-colors hover:bg-white/6 hover:text-text"
+          className="flex size-[46px] shrink-0 items-center justify-center rounded-[11px] border border-ink/10 text-text-tertiary transition-colors hover:bg-ink/6 hover:text-text"
         >
           <MoreHorizontal size={16} aria-hidden />
         </button>

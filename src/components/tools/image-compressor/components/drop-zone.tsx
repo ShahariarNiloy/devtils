@@ -169,13 +169,13 @@ export const QueueDropZone = memo(function QueueDropZone({ hover, dragCount, onC
     <div
       className={cn(
         "flex items-center gap-3 rounded-xl border-[1.5px] border-dashed p-3 transition-colors",
-        hover ? "border-clay-light bg-clay-light/8" : "border-white/14",
+        hover ? "border-clay-light bg-clay-light/8" : "border-ink/14",
       )}
     >
       <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden className="shrink-0">
-        <rect x="3.5" y="5.5" width="21" height="17" rx="3.5" stroke="rgba(246,242,234,.55)" strokeWidth="1.5" />
-        <circle cx="10" cy="11" r="2" stroke="#e0a072" strokeWidth="1.5" />
-        <path d="M4 20l6-5 4 3 4-4 6 5" stroke="rgba(246,242,234,.55)" strokeWidth="1.5" strokeLinejoin="round" />
+        <rect x="3.5" y="5.5" width="21" height="17" rx="3.5" stroke="color-mix(in oklab, var(--color-text) 55%, transparent)" strokeWidth="1.5" />
+        <circle cx="10" cy="11" r="2" stroke="var(--color-clay-light)" strokeWidth="1.5" />
+        <path d="M4 20l6-5 4 3 4-4 6 5" stroke="color-mix(in oklab, var(--color-text) 55%, transparent)" strokeWidth="1.5" strokeLinejoin="round" />
       </svg>
       <div className="flex min-w-0 grow flex-col">
         <span className="text-[13px] font-bold">{hover && dragCount > 0 ? `Drop ${dragCount} file${dragCount === 1 ? "" : "s"}` : "Drop images"}</span>
@@ -186,7 +186,7 @@ export const QueueDropZone = memo(function QueueDropZone({ hover, dragCount, onC
       <button
         type="button"
         onClick={onChoose}
-        className="min-h-[30px] cursor-pointer rounded-lg border border-border-strong bg-white/4 px-[11px] text-xs font-semibold text-text transition-colors hover:bg-white/8 max-sm:min-h-11 max-sm:px-4"
+        className="min-h-[30px] cursor-pointer rounded-lg border border-border-strong bg-ink/4 px-[11px] text-xs font-semibold text-text transition-colors hover:bg-ink/8 max-sm:min-h-11 max-sm:px-4"
       >
         Choose
       </button>

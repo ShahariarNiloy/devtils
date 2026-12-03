@@ -7,14 +7,14 @@ import { cn } from "@/lib/cn";
 import { Dropdown } from "@/components/primitives/select";
 
 const SR_ONLY = "absolute h-px w-px overflow-hidden [clip:rect(0_0_0_0)]";
-const FIELD_BOX = "rounded-[10px] border border-white/10 bg-[#0d0d0c] transition-colors focus-within:border-clay-light/50";
+const FIELD_BOX = "rounded-[10px] border border-ink/10 bg-editor transition-colors focus-within:border-clay-light/50";
 
 export type CounterTone = "faint" | "ok" | "warn" | "err";
 
 const COUNTER_TONE: Record<CounterTone, string> = {
   faint: "text-text-faint",
   ok: "text-success-text",
-  warn: "text-[#f0c9a0]",
+  warn: "text-tier-pro-text",
   err: "text-error-text",
 };
 
@@ -182,7 +182,7 @@ export function SeoToggles<T extends string>({ items, onToggle }: TogglesProps<T
             aria-hidden="true"
             className={cn(
               "relative inline-block h-5 w-[34px] shrink-0 rounded-full transition-colors",
-              t.on ? "bg-accent" : "bg-[#3a3833]",
+              t.on ? "bg-accent" : "bg-ink/14",
             )}
           >
             <span
@@ -233,8 +233,8 @@ export function SeoRows<K extends string>({ columns, rows, onChange, newRow, add
                 key={c.key}
                 style={{ flex: c.flex }}
                 className={cn(
-                  "flex min-h-[42px] min-w-0 items-center rounded-[9px] border bg-[#0d0d0c] px-2.5 transition-colors focus-within:border-clay-light/50",
-                  bad ? "border-error-border" : "border-white/10",
+                  "flex min-h-[42px] min-w-0 items-center rounded-[9px] border bg-editor px-2.5 transition-colors focus-within:border-clay-light/50",
+                  bad ? "border-error-border" : "border-ink/10",
                 )}
               >
                 <span className={SR_ONLY}>
@@ -266,7 +266,7 @@ export function SeoRows<K extends string>({ columns, rows, onChange, newRow, add
       <button
         type="button"
         onClick={() => onChange([...rows, { ...newRow }])}
-        className="min-h-10 cursor-pointer self-start rounded-[9px] border border-dashed border-white/18 px-3 text-[13px] font-semibold text-text-key transition-colors hover:border-border-strong hover:text-text"
+        className="min-h-10 cursor-pointer self-start rounded-[9px] border border-dashed border-ink/18 px-3 text-[13px] font-semibold text-text-key transition-colors hover:border-border-strong hover:text-text"
       >
         + {addLabel}
       </button>

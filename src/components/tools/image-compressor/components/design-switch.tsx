@@ -41,7 +41,7 @@ export function DesignSwitch({
     >
       <span
         aria-hidden
-        className={cn("relative h-5 w-[34px] shrink-0 rounded-full transition-colors duration-150", checked ? "bg-clay-light" : "bg-white/14")}
+        className={cn("relative h-5 w-[34px] shrink-0 rounded-full transition-colors duration-150", checked ? "bg-clay-light" : "bg-ink/14")}
       >
         <span
           className={cn(

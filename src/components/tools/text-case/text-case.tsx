@@ -84,7 +84,7 @@ export function TextCase({ tool }: { tool: Tool }) {
                 type="button"
                 onClick={() => setInput("")}
                 disabled={!input}
-                className="min-h-9 cursor-pointer rounded-lg px-2.5 text-xs font-semibold text-text-tertiary transition-colors hover:bg-white/6 hover:text-text disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-text-tertiary"
+                className="min-h-9 cursor-pointer rounded-lg px-2.5 text-xs font-semibold text-text-tertiary transition-colors hover:bg-ink/6 hover:text-text disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-text-tertiary"
               >
                 Clear
               </button>
@@ -93,7 +93,7 @@ export function TextCase({ tool }: { tool: Tool }) {
                   <button
                     type="button"
                     aria-label="More actions"
-                    className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-text-tertiary transition-colors hover:bg-white/6 hover:text-text data-[state=open]:bg-white/6 data-[state=open]:text-text"
+                    className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-text-tertiary transition-colors hover:bg-ink/6 hover:text-text data-[state=open]:bg-ink/6 data-[state=open]:text-text"
                   >
                     <MoreHorizontal size={16} aria-hidden />
                   </button>
@@ -135,7 +135,7 @@ export function TextCase({ tool }: { tool: Tool }) {
                       aria-label={`Copy ${c.label}`}
                       onClick={() => onCopy(c.id, c.output)}
                       disabled={empty}
-                      className={`min-h-8 cursor-pointer rounded-lg border border-border bg-transparent px-2.5 text-xs font-semibold transition-colors hover:bg-white/6 hover:text-text disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent ${copied ? "text-success-text" : "text-text-tertiary"}`}
+                      className={`min-h-8 cursor-pointer rounded-lg border border-border bg-transparent px-2.5 text-xs font-semibold transition-colors hover:bg-ink/6 hover:text-text disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent ${copied ? "text-success-text" : "text-text-tertiary"}`}
                     >
                       {copied ? "Copied" : "Copy"}
                     </button>
@@ -153,7 +153,7 @@ export function TextCase({ tool }: { tool: Tool }) {
                 type="button"
                 onClick={() => setShowAll((v) => !v)}
                 aria-expanded={showAll}
-                className="col-span-full min-h-10 cursor-pointer rounded-xl border border-dashed border-border-strong text-xs font-semibold text-text-tertiary transition-colors hover:bg-white/4 hover:text-text"
+                className="col-span-full min-h-10 cursor-pointer rounded-xl border border-dashed border-border-strong text-xs font-semibold text-text-tertiary transition-colors hover:bg-ink/4 hover:text-text"
               >
                 {showAll ? "Show fewer formats" : `Show ${EXTRA_COUNT} more formats`}
               </button>

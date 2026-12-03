@@ -49,7 +49,7 @@ export const GutterLines = memo(function GutterLines({ numLines, errorLines }: G
         r.error ? (
           // Runs are positional; index is their identity.
           // eslint-disable-next-line react/no-array-index-key
-          <span key={i} className="-mr-3 inline-block w-[calc(100%+0.75rem)] bg-[rgba(224,121,95,.08)] pr-3 text-error">
+          <span key={i} className="-mr-3 inline-block w-[calc(100%+0.75rem)] bg-error/8 pr-3 text-error">
             {r.text}
           </span>
         ) : (

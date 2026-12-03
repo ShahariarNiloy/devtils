@@ -49,7 +49,7 @@ export function PathView({ value }: PathViewProps) {
 
   return (
     <div className="flex h-full flex-col gap-3.5 overflow-hidden p-4">
-      <label className="flex shrink-0 items-center gap-2.5 rounded-[10px] border border-border bg-[#0d0d0c] px-3 py-2.5 font-mono text-base focus-within:border-white/20">
+      <label className="flex shrink-0 items-center gap-2.5 rounded-[10px] border border-border bg-editor px-3 py-2.5 font-mono text-base focus-within:border-ink/20">
         <span className="text-text-faint">JSONPath</span>
         <input
           type="text"
@@ -103,7 +103,7 @@ function AllPaths({ value }: { value: unknown }) {
                 type="button"
                 onClick={() => void copy(path)}
                 style={{ height: ROW_HEIGHT }}
-                className="flex w-full items-center truncate rounded-md px-2 text-left font-mono text-base text-syntax-key hover:bg-white/[.04]"
+                className="flex w-full items-center truncate rounded-md px-2 text-left font-mono text-base text-syntax-key hover:bg-ink/[.04]"
               >
                 {path}
               </button>

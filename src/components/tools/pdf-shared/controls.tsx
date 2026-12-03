@@ -50,7 +50,7 @@ export function Segmented<T extends string | number>({
       aria-label={label}
       onKeyDown={onKey}
       className={cn(
-        "grid gap-1 rounded-[10px] border border-white/7 bg-[#0d0d0c] p-[3px]",
+        "grid gap-1 rounded-[10px] border border-ink/7 bg-editor p-[3px]",
         cols,
       )}
     >
@@ -152,7 +152,7 @@ export function SizePicker({
     <div
       role="group"
       aria-label={label}
-      className="flex gap-0.5 rounded-lg border border-white/7 bg-[#0d0d0c] p-0.5 max-sm:hidden"
+      className="flex gap-0.5 rounded-lg border border-ink/7 bg-editor p-0.5 max-sm:hidden"
     >
       {PREVIEW_SIZES.map((z) => (
         <button
@@ -206,7 +206,7 @@ export function FullScreenButton({
       type="button"
       aria-pressed={on}
       onClick={onToggle}
-      className="inline-flex min-h-[30px] cursor-pointer items-center gap-1.5 rounded-lg border border-white/12 bg-transparent px-2.5 text-[12.5px] text-text-strong hover:border-white/25 max-sm:hidden"
+      className="inline-flex min-h-[30px] cursor-pointer items-center gap-1.5 rounded-lg border border-ink/12 bg-transparent px-2.5 text-[12.5px] text-text-strong hover:border-ink/25 max-sm:hidden"
     >
       <Icon size={13} aria-hidden />
       {on ? "Exit full screen" : "Full screen"}
@@ -217,7 +217,7 @@ export function FullScreenButton({
 /** Classes for the tool window, normal or full screen. */
 export const windowClass = (full: boolean) =>
   cn(
-    "relative overflow-hidden bg-[#101010]",
+    "relative overflow-hidden bg-canvas",
     full
       ? "fixed inset-0 z-[60] flex flex-col rounded-none"
       : "rounded-[18px] shadow-window-tool",

@@ -63,7 +63,7 @@ export function WordCounter({ tool }: { tool: Tool }) {
                 type="button"
                 onClick={() => setInput("")}
                 disabled={!input}
-                className="min-h-9 rounded-lg px-2.5 text-xs font-semibold text-text-tertiary transition-colors hover:bg-white/6 hover:text-text disabled:opacity-40 disabled:hover:bg-transparent"
+                className="min-h-9 rounded-lg px-2.5 text-xs font-semibold text-text-tertiary transition-colors hover:bg-ink/6 hover:text-text disabled:opacity-40 disabled:hover:bg-transparent"
               >
                 Clear
               </button>
@@ -90,7 +90,7 @@ export function WordCounter({ tool }: { tool: Tool }) {
                       {l.tone === "over" && <span className="sr-only"> (over the limit)</span>}
                     </span>
                   </div>
-                  <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-white/6">
+                  <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-ink/6">
                     <div className={cn("h-full rounded-full", TONE_BG[l.tone])} style={{ width: `${l.pct}%` }} />
                   </div>
                 </div>
@@ -105,7 +105,7 @@ export function WordCounter({ tool }: { tool: Tool }) {
                 stats.keywords.map((k) => (
                   <div key={k.word} className="flex items-center gap-2.5 text-[13px]">
                     <span className="shrink-0 basis-24 font-semibold break-all">{k.word}</span>
-                    <span aria-hidden className="h-1.5 grow overflow-hidden rounded-full bg-white/6">
+                    <span aria-hidden className="h-1.5 grow overflow-hidden rounded-full bg-ink/6">
                       <span className="block h-full rounded-full bg-cat-teal" style={{ width: `${k.pct}%` }} />
                     </span>
                     <span className="shrink-0 basis-16 text-right font-mono text-xs text-text-faint">

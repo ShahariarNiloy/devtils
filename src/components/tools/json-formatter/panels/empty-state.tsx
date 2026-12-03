@@ -26,7 +26,7 @@ interface EmptyStateProps {
 }
 
 const START =
-  "flex flex-col items-start gap-0.5 rounded-xl border border-white/10 bg-transparent px-3.5 py-3 text-left text-text transition-colors hover:border-clay-light/45 hover:bg-white/[.03]";
+  "flex flex-col items-start gap-0.5 rounded-xl border border-ink/10 bg-transparent px-3.5 py-3 text-left text-text transition-colors hover:border-clay-light/45 hover:bg-ink/[.03]";
 
 function StartCard({ title, sub }: { title: string; sub: string }) {
   return (

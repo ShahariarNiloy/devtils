@@ -133,7 +133,7 @@ export function SegGroup<T extends string | number>({
   trailing?: ReactNode;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-0.5 rounded-[11px] border border-border-subtle bg-[#0d0d0c] p-[3px]">
+    <div role="group" aria-label={label} className="flex flex-wrap gap-0.5 rounded-[11px] border border-border-subtle bg-editor p-[3px]">
       {options.map((o) => (
         <SegButton key={String(o.v)} on={o.v === value} onClick={() => onChange(o.v)}>
           {o.label}
@@ -165,7 +165,7 @@ export function SegButton({
         "inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 font-mono text-[13px] font-medium transition-colors",
         on
           ? "bg-selected text-text shadow-[inset_0_1px_0_rgba(255,255,255,.08)]"
-          : "text-text-tertiary hover:bg-white/6 hover:text-text",
+          : "text-text-tertiary hover:bg-ink/6 hover:text-text",
         className,
       )}
       {...rest}
@@ -191,7 +191,7 @@ export function FieldSelect<T extends string>({
   suffix?: string;
 }) {
   return (
-    <div className="flex min-h-11 flex-[0_1_240px] items-center gap-2 rounded-[10px] border border-white/10 bg-[#0d0d0c] px-3 text-[13px] text-text-faint focus-within:border-clay-light/50">
+    <div className="flex min-h-11 flex-[0_1_240px] items-center gap-2 rounded-[10px] border border-ink/10 bg-editor px-3 text-[13px] text-text-faint focus-within:border-clay-light/50">
       <span aria-hidden="true">{label}</span>
       <Dropdown
         bare
@@ -215,7 +215,7 @@ export function MoreMenu({ children, label = "More options" }: { children: React
           <button
             type="button"
             aria-label={label}
-            className="ml-auto flex size-11 shrink-0 items-center justify-center rounded-[10px] text-text-tertiary transition-colors hover:bg-white/6 hover:text-text data-[state=open]:bg-white/6 data-[state=open]:text-text"
+            className="ml-auto flex size-11 shrink-0 items-center justify-center rounded-[10px] text-text-tertiary transition-colors hover:bg-ink/6 hover:text-text data-[state=open]:bg-ink/6 data-[state=open]:text-text"
           >
             <MoreHorizontal size={16} aria-hidden />
           </button>

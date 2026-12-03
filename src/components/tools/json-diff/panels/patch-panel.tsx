@@ -82,7 +82,7 @@ export function PatchPanel({
           className="py-2.5 font-mono text-base leading-[1.7]"
           render={(i) => (
             <div className="flex min-w-0">
-              <span className="flex-[0_0_48px] pr-2.5 text-right text-[#4f4e48] select-none">{i + 1}</span>
+              <span className="flex-[0_0_48px] pr-2.5 text-right text-[rgb(var(--gutter-num))] select-none">{i + 1}</span>
               <span className="min-w-0 flex-auto whitespace-pre-wrap [overflow-wrap:anywhere]">
                 {tokenizePatchLine(lines[i]).map((t, k) => (
                   // Tokens of a static line never reorder.

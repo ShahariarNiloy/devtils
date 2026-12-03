@@ -43,7 +43,7 @@ export const RailThumb = memo(function RailThumb({ pdf, index, aspect }: { pdf: 
   }, [pdf, index]);
 
   return (
-    <span ref={ref} className="block w-full overflow-hidden rounded-sm bg-[#f4f1ea] shadow-[0_2px_8px_rgba(0,0,0,.35)]" style={{ aspectRatio: aspect }}>
+    <span ref={ref} className="block w-full overflow-hidden rounded-sm bg-[#f4f1ea] shadow-[0_2px_8px_rgba(0,0,0,.35)] [[data-theme=light]_&]:shadow-[0_0_0_1px_rgba(26,26,24,.08),0_2px_6px_rgba(26,26,24,.12)]" style={{ aspectRatio: aspect }}>
       {url && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={url} alt="" className="block size-full object-cover" />

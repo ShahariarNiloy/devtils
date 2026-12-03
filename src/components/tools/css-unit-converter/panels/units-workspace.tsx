@@ -58,8 +58,8 @@ export const ValueToolbar = forwardRef<HTMLInputElement, ValueToolbarProps>(func
     <div className="flex flex-wrap items-end gap-2.5 border-b border-border-subtle bg-toolbar p-3.5">
       <label
         className={cn(
-          "flex min-w-0 flex-[1_1_180px] flex-col gap-1 rounded-[11px] border bg-[#0d0d0c] px-3 py-2 transition-colors focus-within:border-clay-light/50",
-          invalid ? "border-error-border" : "border-white/10",
+          "flex min-w-0 flex-[1_1_180px] flex-col gap-1 rounded-[11px] border bg-editor px-3 py-2 transition-colors focus-within:border-clay-light/50",
+          invalid ? "border-error-border" : "border-ink/10",
         )}
       >
         <span className="text-[11px] font-bold text-text-faint">Value</span>
@@ -87,7 +87,7 @@ export const ValueToolbar = forwardRef<HTMLInputElement, ValueToolbarProps>(func
       <div
         role="group"
         aria-label="From unit"
-        className="grid min-w-0 flex-[2_1_320px] grid-cols-7 gap-1 rounded-[11px] border border-border-subtle bg-[#0d0d0c] p-[3px]"
+        className="grid min-w-0 flex-[2_1_320px] grid-cols-7 gap-1 rounded-[11px] border border-border-subtle bg-editor p-[3px]"
       >
         {units.map((u) => {
           const on = u === from;
@@ -101,7 +101,7 @@ export const ValueToolbar = forwardRef<HTMLInputElement, ValueToolbarProps>(func
                 "min-h-11 min-w-0 rounded-lg font-mono text-[13px] font-medium transition-colors",
                 on
                   ? "bg-selected text-text shadow-[inset_0_1px_0_rgba(255,255,255,.08)]"
-                  : "text-text-tertiary hover:bg-white/6 hover:text-text",
+                  : "text-text-tertiary hover:bg-ink/6 hover:text-text",
               )}
             >
               {u}
@@ -172,7 +172,7 @@ export function ResultsGrid({ units, valuePx, highlight, ctx }: ResultsGridProps
             aria-label={`Copy ${css}`}
             className={cn(
               "flex min-w-0 flex-col items-start gap-1 rounded-xl border p-3.5 text-left text-text transition-colors disabled:cursor-not-allowed",
-              on ? "border-clay-light/40 bg-clay-light/8" : "border-white/7 bg-surface enabled:hover:border-border-strong",
+              on ? "border-clay-light/40 bg-clay-light/8" : "border-ink/7 bg-surface enabled:hover:border-border-strong",
             )}
           >
             <span className="text-[11px] font-bold text-text-faint">{u.toUpperCase()}</span>
@@ -207,7 +207,7 @@ export function RemTable({ ctx, activePx, onPick, children }: RemTableProps) {
               onClick={() => onPick(px)}
               aria-pressed={activePx === px}
               className={cn(
-                "flex min-h-10 items-center justify-between rounded-[9px] border bg-white/2 px-3 font-mono text-[13px] text-text-key transition-colors hover:bg-white/5",
+                "flex min-h-10 items-center justify-between rounded-[9px] border bg-ink/2 px-3 font-mono text-[13px] text-text-key transition-colors hover:bg-ink/5",
                 activePx === px ? "border-clay-light/40" : "border-border-subtle",
               )}
             >
@@ -263,7 +263,7 @@ export function MoreMenu(p: MoreMenuProps) {
           type="button"
           aria-label="More unit tools"
           className={cn(
-            "flex shrink-0 items-center justify-center rounded-[11px] border border-white/10 text-text-tertiary transition-colors hover:bg-white/6 hover:text-text",
+            "flex shrink-0 items-center justify-center rounded-[11px] border border-ink/10 text-text-tertiary transition-colors hover:bg-ink/6 hover:text-text",
             p.className,
           )}
         >

@@ -69,7 +69,7 @@ export function ResultsPane({ state }: { state: RegexTesterState }) {
               onClick={() => pick(p.id)}
               className={cn(
                 "inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-[7px] px-2.5 text-[13px] transition-colors",
-                on ? "bg-selected font-bold text-text shadow-[inset_0_1px_0_rgba(255,255,255,.08)]" : "font-medium text-text-tertiary hover:bg-white/6 hover:text-text",
+                on ? "bg-selected font-bold text-text shadow-[inset_0_1px_0_rgba(255,255,255,.08)]" : "font-medium text-text-tertiary hover:bg-ink/6 hover:text-text",
               )}
             >
               {p.label}
@@ -89,7 +89,7 @@ export function ResultsPane({ state }: { state: RegexTesterState }) {
             onChange={(e) => state.setReplacement(e.target.value)}
             spellCheck={false}
             placeholder="e.g. [$&] or $1"
-            className="min-h-10 rounded-[10px] border border-white/10 bg-[#0d0d0c] px-3 font-mono text-[13px] text-text outline-none transition-colors placeholder:text-placeholder focus:border-clay-light/50"
+            className="min-h-10 rounded-[10px] border border-ink/10 bg-editor px-3 font-mono text-[13px] text-text outline-none transition-colors placeholder:text-placeholder focus:border-clay-light/50"
           />
         </label>
       )}
@@ -121,7 +121,7 @@ export function ResultsPane({ state }: { state: RegexTesterState }) {
               type="button"
               title={`Insert ${title}`}
               onClick={() => state.insertToken(k)}
-              className="flex min-h-11 flex-col items-center justify-center rounded-[9px] border border-white/9 bg-white/2 text-text-key transition-colors hover:border-clay-light/55 hover:text-white"
+              className="flex min-h-11 flex-col items-center justify-center rounded-[9px] border border-ink/9 bg-ink/2 text-text-key transition-colors hover:border-clay-light/55 hover:text-brand-hover"
             >
               <span className="font-mono text-[13px] text-clay-cream">{k}</span>
               <span className="text-[10.5px] text-text-faint">{title}</span>

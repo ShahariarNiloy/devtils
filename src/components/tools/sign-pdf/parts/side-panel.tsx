@@ -75,11 +75,11 @@ export function SidePanel({
               type="button"
               onClick={onEditSignature}
               aria-label="Edit your signature"
-              className="group relative flex h-[68px] min-w-0 grow cursor-pointer items-center justify-center rounded-[10px] border-0 bg-[#f6f2ea] px-3"
+              className="group relative flex h-[68px] min-w-0 grow cursor-pointer items-center justify-center rounded-[10px] border-0 bg-[#f6f2ea] px-3 [[data-theme=light]_&]:ring-1 [[data-theme=light]_&]:ring-ink/10"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={sigAsset.url} alt="Your signature" className="max-h-[52px] max-w-full object-contain" />
-              <span className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-md bg-[#1a1a18]/80 text-text opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+              <span className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-md bg-charcoal/80 text-[#f6f2ea] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                 <Pencil size={12} aria-hidden />
               </span>
             </button>
@@ -87,7 +87,7 @@ export function SidePanel({
               type="button"
               onClick={onEditSignature}
               aria-label="Edit your initials"
-              className="flex h-[68px] w-[68px] shrink-0 cursor-pointer items-center justify-center rounded-[10px] border-0 bg-[#f6f2ea] p-2"
+              className="flex h-[68px] w-[68px] shrink-0 cursor-pointer items-center justify-center rounded-[10px] border-0 bg-[#f6f2ea] p-2 [[data-theme=light]_&]:ring-1 [[data-theme=light]_&]:ring-ink/10"
             >
               {initAsset ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -101,7 +101,7 @@ export function SidePanel({
           <button
             type="button"
             onClick={onEditSignature}
-            className="flex min-h-[68px] cursor-pointer items-center justify-center gap-2.5 rounded-[10px] border-[1.5px] border-dashed border-white/16 bg-transparent text-[13.5px] font-semibold text-text hover:border-cat-clay/60"
+            className="flex min-h-[68px] cursor-pointer items-center justify-center gap-2.5 rounded-[10px] border-[1.5px] border-dashed border-ink/16 bg-transparent text-[13.5px] font-semibold text-text hover:border-cat-clay/60"
           >
             <PenLine size={16} aria-hidden className="text-cat-clay" />
             Create your signature
@@ -129,7 +129,7 @@ export function SidePanel({
                 onClick={() => onPickTool(id)}
                 className={cn(
                   "flex min-h-12 cursor-pointer items-center gap-3 rounded-[10px] border px-2 text-left transition-colors disabled:cursor-default disabled:opacity-40",
-                  on ? "border-[rgba(224,160,114,.55)] bg-[rgba(224,160,114,.1)]" : "border-transparent bg-transparent hover:bg-white/4",
+                  on ? "border-clay-light/55 bg-clay-light/10" : "border-transparent bg-transparent hover:bg-ink/4",
                 )}
               >
                 <span className={cn("surface-key flex size-8 shrink-0 items-center justify-center rounded-lg", on ? "text-cat-clay" : "text-text-strong")}>
@@ -160,7 +160,7 @@ export function SidePanel({
                 onClick={() => onSelectField(f)}
                 className={cn(
                   "flex min-h-8 grow cursor-pointer items-center rounded-lg border-0 px-2.5 text-left text-[12.5px] max-sm:min-h-11",
-                  selId === f.id ? "bg-white/6 text-text" : "bg-transparent text-text-strong hover:bg-white/4",
+                  selId === f.id ? "bg-ink/6 text-text" : "bg-transparent text-text-strong hover:bg-ink/4",
                 )}
               >
                 <span className="grow">{FIELD_LABEL[f.kind]}</span>
@@ -170,7 +170,7 @@ export function SidePanel({
                 type="button"
                 onClick={() => onRemoveField(f.id)}
                 aria-label={`Remove ${FIELD_LABEL[f.kind]} on page ${f.page + 1}`}
-                className="flex size-8 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-text-tertiary hover:bg-white/6 hover:text-text max-sm:size-11"
+                className="flex size-8 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-text-tertiary hover:bg-ink/6 hover:text-text max-sm:size-11"
               >
                 <X size={14} aria-hidden />
               </button>
@@ -180,7 +180,7 @@ export function SidePanel({
             <ul className="m-0 mt-1 flex list-none flex-col gap-1 p-0 text-[11.5px]">
               <li className="text-success-text">✓ Not password-protected</li>
               {facts.digitallySigned ? (
-                <li className="text-[#f0a892]">! Already has a certificate-based signature — signing here will invalidate it</li>
+                <li className="text-error-text">! Already has a certificate-based signature — signing here will invalidate it</li>
               ) : (
                 <li className="text-success-text">✓ No existing digital signatures to break</li>
               )}
@@ -190,7 +190,7 @@ export function SidePanel({
       )}
 
       <span className="grow" />
-      <div className="flex flex-col gap-2 border-t border-border-subtle bg-[#121211] p-3.5">
+      <div className="flex flex-col gap-2 border-t border-border-subtle bg-surface p-3.5">
         <button
           type="button"
           onClick={onFinish}
@@ -201,7 +201,7 @@ export function SidePanel({
           {finishLabel}
         </button>
         {warning && (
-          <span role="alert" className="text-xs leading-normal text-[#f0a892]">
+          <span role="alert" className="text-xs leading-normal text-error-text">
             {warning}
           </span>
         )}

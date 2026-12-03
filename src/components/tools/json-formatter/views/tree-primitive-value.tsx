@@ -79,7 +79,7 @@ function PrimitiveValueImpl({ value }: { value: unknown }) {
         >
           {rest ? `"${text}…` : `"${text}"`}
           {rest > 0 && (
-            <span className="ml-1.5 rounded bg-white/5 px-1.5 py-px font-sans text-[11px] whitespace-nowrap text-text-faint">
+            <span className="ml-1.5 rounded bg-ink/5 px-1.5 py-px font-sans text-[11px] whitespace-nowrap text-text-faint">
               +{compactCount(rest)} more chars
             </span>
           )}

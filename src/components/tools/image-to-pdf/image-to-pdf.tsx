@@ -66,9 +66,9 @@ const stop = (e: { stopPropagation(): void }) => e.stopPropagation();
 const hasFiles = (e: DragEvent) =>
   Array.from(e.dataTransfer?.types ?? []).includes("Files");
 const TOOL_BTN =
-  "min-h-[30px] cursor-pointer rounded-[7px] border-0 bg-transparent px-2 text-[12.5px] text-text-strong hover:bg-white/6 hover:text-text disabled:cursor-default disabled:opacity-40 max-sm:min-h-11";
+  "min-h-[30px] cursor-pointer rounded-[7px] border-0 bg-transparent px-2 text-[12.5px] text-text-strong hover:bg-ink/6 hover:text-text disabled:cursor-default disabled:opacity-40 max-sm:min-h-11";
 const ICON_BTN =
-  "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-text-tertiary hover:bg-white/8 hover:text-text max-sm:size-9";
+  "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-text-tertiary hover:bg-ink/8 hover:text-text max-sm:size-9";
 
 const PAGE_SIZES = [
   { id: "a4", label: "A4" },
@@ -171,7 +171,7 @@ function PagePreview({
             )}
           </div>
         </div>
-        <span className="absolute right-1.5 bottom-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#0b0b0a]/72 px-[5px] font-mono text-[10.5px] font-bold text-text">
+        <span className="absolute right-1.5 bottom-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-bg/72 px-[5px] font-mono text-[10.5px] font-bold text-text">
           {n}
         </span>
       </div>
@@ -437,12 +437,12 @@ export function ImageToPdf({ tool }: { tool: Tool }) {
           <button
             type="button"
             onClick={choose}
-            className="inline-flex min-h-[34px] cursor-pointer items-center gap-[7px] rounded-[9px] border border-white/14 bg-white/4 px-[13px] text-[13px] font-semibold text-text hover:border-white/25 max-sm:min-h-11"
+            className="inline-flex min-h-[34px] cursor-pointer items-center gap-[7px] rounded-[9px] border border-ink/14 bg-ink/4 px-[13px] text-[13px] font-semibold text-text hover:border-ink/25 max-sm:min-h-11"
           >
             <Plus size={14} aria-hidden className="text-cat-rose" />
             Add images
           </button>
-          <span aria-hidden="true" className="h-5 w-px bg-white/8 max-sm:hidden" />
+          <span aria-hidden="true" className="h-5 w-px bg-ink/8 max-sm:hidden" />
           <button
             type="button"
             disabled={n < 2}
@@ -488,14 +488,14 @@ export function ImageToPdf({ tool }: { tool: Tool }) {
         >
           <div
             className={cn(
-              "box-border min-w-0 overflow-auto p-[18px] [background:radial-gradient(70%_60%_at_50%_0%,rgba(208,128,112,.06),transparent_70%)]",
+              "box-border min-w-0 overflow-auto p-[18px] [background:radial-gradient(70%_60%_at_50%_0%,color-mix(in_oklab,var(--color-cat-rose)_6%,transparent),transparent_70%)] [[data-theme=light]_&]:[background:none]",
               full ? "h-full" : "lg:h-[max(var(--ws-min,440px),calc(100dvh-var(--chrome-top,165px)-108px))]",
             )}
           >
             {s.problems.length > 0 && (
               <div
                 role="alert"
-                className="mb-3.5 flex items-start gap-2 rounded-[9px] border border-[rgba(224,121,95,.3)] bg-[rgba(224,121,95,.1)] px-3 py-[9px] text-[13px] text-[#f0a892]"
+                className="mb-3.5 flex items-start gap-2 rounded-[9px] border border-error/3 bg-error/1 px-3 py-[9px] text-[13px] text-error-text"
               >
                 <div className="flex grow flex-col gap-1">
                   {s.problems.map((p) => (
@@ -506,7 +506,7 @@ export function ImageToPdf({ tool }: { tool: Tool }) {
                   type="button"
                   onClick={() => s.setProblems([])}
                   aria-label="Dismiss"
-                  className="cursor-pointer border-0 bg-transparent p-0 text-[#f0a892]"
+                  className="cursor-pointer border-0 bg-transparent p-0 text-error-text"
                 >
                   <X size={14} aria-hidden />
                 </button>
@@ -543,7 +543,7 @@ export function ImageToPdf({ tool }: { tool: Tool }) {
                       <button
                         type="button"
                         onClick={choose}
-                        className="flex aspect-[1/1.2] w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[10px] border-[1.5px] border-dashed border-white/14 bg-transparent text-[12.5px] text-text-tertiary hover:border-white/30 hover:text-text"
+                        className="flex aspect-[1/1.2] w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[10px] border-[1.5px] border-dashed border-ink/14 bg-transparent text-[12.5px] text-text-tertiary hover:border-ink/30 hover:text-text"
                       >
                         <Plus size={22} aria-hidden className="text-cat-rose" />
                         Add images
@@ -568,7 +568,7 @@ export function ImageToPdf({ tool }: { tool: Tool }) {
               <button
                 type="button"
                 onClick={choose}
-                className="flex min-h-[320px] w-full cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[14px] border-[1.5px] border-dashed border-white/16 bg-transparent text-sm text-text-tertiary hover:border-white/30 lg:h-full"
+                className="flex min-h-[320px] w-full cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[14px] border-[1.5px] border-dashed border-ink/16 bg-transparent text-sm text-text-tertiary hover:border-ink/30 lg:h-full"
               >
                 <ImagePlus size={28} aria-hidden className="text-cat-rose" />
                 <span className="text-[17px] font-bold text-text">
@@ -656,11 +656,11 @@ export function ImageToPdf({ tool }: { tool: Tool }) {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   spellCheck={false}
-                  className="min-h-9 rounded-lg border border-white/10 bg-[#0d0d0c] px-2.5 font-mono text-[12.5px] text-[#f0ece2] outline-none focus-visible:border-border-strong max-sm:min-h-11"
+                  className="min-h-9 rounded-lg border border-ink/10 bg-editor px-2.5 font-mono text-[12.5px] text-text outline-none focus-visible:border-border-strong max-sm:min-h-11"
                 />
               </div>
             </div>
-            <div className="flex flex-col gap-2 border-t border-border-subtle bg-[#121211] p-3.5">
+            <div className="flex flex-col gap-2 border-t border-border-subtle bg-surface p-3.5">
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <span className="text-[12.5px] text-text-key">
                   {n

@@ -54,7 +54,7 @@ export const EmptyStart = memo(function EmptyStart({
       <div
         className={cn(
           "flex w-full max-w-[560px] flex-col items-center gap-4 rounded-[16px] border-2 border-dashed px-6 py-10 transition-colors sm:py-14",
-          dropHover ? "border-clay-light bg-clay-light/8" : "border-white/14",
+          dropHover ? "border-clay-light bg-clay-light/8" : "border-ink/14",
         )}
       >
         <span aria-hidden className="surface-key flex size-14 items-center justify-center rounded-2xl text-clay-light">
@@ -63,7 +63,7 @@ export const EmptyStart = memo(function EmptyStart({
         <div className="flex flex-col gap-1.5">
           <p className="m-0 text-[19px] font-semibold text-text">Drop images to compress</p>
           <p className="m-0 text-sm text-text-tertiary">
-            or paste with <kbd className="rounded-[5px] border border-white/12 px-1.5 py-px font-mono text-xs text-text-muted">⌘V</kbd> · as
+            or paste with <kbd className="rounded-[5px] border border-ink/12 px-1.5 py-px font-mono text-xs text-text-muted">⌘V</kbd> · as
             many as you like · JPEG, PNG, WebP, AVIF, HEIC
           </p>
         </div>
@@ -78,7 +78,7 @@ export const EmptyStart = memo(function EmptyStart({
           <button
             type="button"
             onClick={onExamples}
-            className="inline-flex min-h-11 cursor-pointer items-center rounded-[11px] border border-border-strong bg-white/[.03] px-5 text-[15px] font-medium text-text hover:border-white/25"
+            className="inline-flex min-h-11 cursor-pointer items-center rounded-[11px] border border-border-strong bg-ink/[.03] px-5 text-[15px] font-medium text-text hover:border-ink/25"
           >
             Try examples
           </button>
@@ -94,7 +94,7 @@ export const EmptyStart = memo(function EmptyStart({
           type="button"
           onClick={onToggleOptions}
           aria-expanded={optionsOpen}
-          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-text-muted transition-colors hover:bg-white/6 hover:text-text max-sm:min-h-11"
+          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-text-muted transition-colors hover:bg-ink/6 hover:text-text max-sm:min-h-11"
         >
           <SlidersHorizontal size={14} aria-hidden />
           {optionsOpen ? "Hide options" : "Set options first"}

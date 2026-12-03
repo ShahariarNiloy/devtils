@@ -57,7 +57,7 @@ export function SignPad({
         width={W}
         height={H}
         aria-label="Signature drawing pad — draw with your mouse, trackpad, pen or finger"
-        className="block aspect-[1400/620] w-full cursor-crosshair touch-none rounded-xl bg-[#f6f2ea]"
+        className="block aspect-[1400/620] w-full cursor-crosshair touch-none rounded-xl bg-[#f6f2ea] [[data-theme=light]_&]:ring-1 [[data-theme=light]_&]:ring-ink/10"
         onPointerDown={(e) => {
           const c = e.currentTarget;
           const ctx = c.getContext("2d");

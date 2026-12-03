@@ -92,8 +92,8 @@ export function CronParser({ tool }: { tool: Tool }) {
         <div className="flex flex-col gap-2.5 border-b border-border-subtle bg-toolbar p-3.5">
           <div
             className={cn(
-              "flex min-h-14 items-center gap-2.5 rounded-xl border bg-[#0d0d0c] pr-1.5 pl-3.5 focus-within:border-[rgba(224,160,114,0.5)]",
-              result.ok ? "border-white/10" : "border-error-border",
+              "flex min-h-14 items-center gap-2.5 rounded-xl border bg-editor pr-1.5 pl-3.5 focus-within:border-clay-light/50",
+              result.ok ? "border-ink/10" : "border-error-border",
             )}
           >
             <label htmlFor="cron-expr" className="sr-only">
@@ -115,7 +115,7 @@ export function CronParser({ tool }: { tool: Tool }) {
             <DropdownMenu>
               <DropdownMenuTrigger
                 aria-label="More actions"
-                className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[10px] text-text-tertiary hover:bg-white/[0.06] hover:text-text"
+                className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[10px] text-text-tertiary hover:bg-ink/[0.06] hover:text-text"
               >
                 <MoreHorizontal size={18} />
               </DropdownMenuTrigger>
@@ -148,8 +148,8 @@ export function CronParser({ tool }: { tool: Tool }) {
                   className={cn(
                     "min-h-9 cursor-pointer rounded-full border px-3 text-xs font-semibold transition-colors",
                     on
-                      ? "border-[rgba(224,160,114,0.55)] bg-[rgba(224,160,114,0.14)] text-clay-cream"
-                      : "border-white/10 text-text-muted hover:border-white/[0.18] hover:text-text",
+                      ? "border-clay-light/55 bg-clay-light/14 text-clay-cream"
+                      : "border-ink/10 text-text-muted hover:border-ink/[0.18] hover:text-text",
                   )}
                 >
                   {p.label}

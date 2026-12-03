@@ -33,7 +33,7 @@ const RINGS = [
   "shadow-[0_0_0_2px_var(--color-text-tertiary)]",
 ] as const;
 const FIELD =
-  "min-h-9 rounded-lg border border-white/10 bg-[#0d0d0c] px-2.5 font-mono text-[13px] text-[#f0ece2] outline-none placeholder:text-placeholder focus-visible:border-border-strong max-sm:min-h-11";
+  "min-h-9 rounded-lg border border-ink/10 bg-editor px-2.5 font-mono text-[13px] text-text outline-none placeholder:text-placeholder focus-visible:border-border-strong max-sm:min-h-11";
 const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes("Files");
 
 const Tile = memo(function Tile({
@@ -60,7 +60,7 @@ const Tile = memo(function Tile({
   const included = group >= 0;
   const body = (
     <>
-      <span className={cn("absolute inset-0 flex items-center justify-center overflow-hidden rounded-md bg-[#2a2926] transition-opacity", !included && "opacity-35")}>
+      <span className={cn("absolute inset-0 flex items-center justify-center overflow-hidden rounded-md bg-selected transition-opacity", !included && "opacity-35")}>
         {thumb ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={thumb} alt="" draggable={false} className="max-h-full max-w-full object-contain" />
@@ -73,7 +73,7 @@ const Tile = memo(function Tile({
         <span
           aria-hidden="true"
           className={cn(
-            "absolute top-[7px] left-[7px] flex size-[18px] items-center justify-center rounded-[5px] border-[1.5px] text-[#1a1208]",
+            "absolute top-[7px] left-[7px] flex size-[18px] items-center justify-center rounded-[5px] border-[1.5px] text-on-brand",
             picked ? "border-cat-clay bg-cat-clay" : "border-white/60 bg-[rgba(11,11,10,.55)]",
           )}
         >
@@ -81,7 +81,7 @@ const Tile = memo(function Tile({
         </span>
       )}
       {!pickMode && included && (
-        <span className="absolute top-1.5 right-1.5 rounded-md bg-[#0b0b0a]/80 px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-text">#{group + 1}</span>
+        <span className="absolute top-1.5 right-1.5 rounded-md bg-bg/80 px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-text">#{group + 1}</span>
       )}
     </>
   );
@@ -95,13 +95,13 @@ const Tile = memo(function Tile({
           onClick={(e) => onPick(index, e.shiftKey)}
           className={cn(
             "relative block aspect-[1/1.414] w-full cursor-pointer rounded-md border-0 bg-transparent p-0 transition-shadow",
-            picked ? RINGS[0] : "shadow-[0_6px_18px_rgba(0,0,0,.3)] hover:shadow-[0_0_0_1px_rgba(255,255,255,.25)]",
+            picked ? RINGS[0] : "shadow-[0_6px_18px_rgba(0,0,0,.3)] hover:shadow-[0_0_0_1px_color-mix(in_oklab,var(--color-ink)_25%,transparent)]",
           )}
         >
           {body}
         </button>
       ) : (
-        <span className={cn("relative block aspect-[1/1.414] w-full rounded-md", included ? RINGS[group % RINGS.length] : "shadow-[0_6px_18px_rgba(0,0,0,.3)]")}>{body}</span>
+        <span className={cn("relative block aspect-[1/1.414] w-full rounded-md", included ? RINGS[group % RINGS.length] : "shadow-[0_6px_18px_rgba(0,0,0,.3)] [[data-theme=light]_&]:shadow-[0_0_0_1px_rgba(26,26,24,.08),0_4px_14px_rgba(26,26,24,.14)]")}>{body}</span>
       )}
       <span className={cn("text-center font-mono text-[11.5px]", included ? "text-text-key" : "text-text-faint")}>
         {index + 1}
@@ -199,7 +199,7 @@ export function SplitPdf({ tool }: { tool: Tool }) {
           e.preventDefault();
           void openFile(e.dataTransfer.files[0]);
         }}
-        className={cn("relative overflow-hidden rounded-[18px] bg-[#101010] shadow-window-tool", dropping && "shadow-[0_0_0_2px_var(--color-cat-clay)]")}
+        className={cn("relative overflow-hidden rounded-[18px] bg-canvas shadow-window-tool", dropping && "shadow-[0_0_0_2px_var(--color-cat-clay)]")}
       >
         <input
           ref={fileRef}
@@ -229,7 +229,7 @@ export function SplitPdf({ tool }: { tool: Tool }) {
           ) : (
             <span className="text-[13px] text-text-tertiary">No document open</span>
           )}
-          <div role="tablist" aria-label="How to split" className="flex flex-wrap gap-0.5 rounded-[9px] border border-white/7 bg-[#0d0d0c] p-0.5">
+          <div role="tablist" aria-label="How to split" className="flex flex-wrap gap-0.5 rounded-[9px] border border-ink/7 bg-editor p-0.5">
             {MODES.map(({ id, label: l, Icon }) => (
               <button
                 key={id}
@@ -251,7 +251,7 @@ export function SplitPdf({ tool }: { tool: Tool }) {
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="min-h-[30px] cursor-pointer rounded-lg border border-white/12 bg-transparent px-3 text-[12.5px] font-semibold text-text-strong hover:border-white/25 max-sm:min-h-11"
+            className="min-h-[30px] cursor-pointer rounded-lg border border-ink/12 bg-transparent px-3 text-[12.5px] font-semibold text-text-strong hover:border-ink/25 max-sm:min-h-11"
           >
             {doc ? "Open another PDF" : "Open a PDF"}
           </button>
@@ -286,9 +286,9 @@ export function SplitPdf({ tool }: { tool: Tool }) {
                   spellCheck={false}
                   aria-invalid={Boolean(rangeError)}
                   aria-describedby="split-ranges-help"
-                  className={cn(FIELD, "w-64 grow sm:grow-0", rangeError && "border-[rgba(224,121,95,.6)]")}
+                  className={cn(FIELD, "w-64 grow sm:grow-0", rangeError && "border-error/60")}
                 />
-                <span id="split-ranges-help" className={cn("text-[12.5px]", rangeError ? "text-[#f0a892]" : "text-text-faint")}>
+                <span id="split-ranges-help" className={cn("text-[12.5px]", rangeError ? "text-error-text" : "text-text-faint")}>
                   {rangeError || "e.g. 1-3, 5, 8- (to the end)"}
                 </span>
               </>
@@ -311,9 +311,9 @@ export function SplitPdf({ tool }: { tool: Tool }) {
         )}
 
         <div className="grid lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="box-border min-w-0 overflow-auto p-[18px] [background:radial-gradient(70%_60%_at_50%_0%,rgba(197,142,94,.06),transparent_70%)] lg:h-[680px]">
+          <div className="box-border min-w-0 overflow-auto p-[18px] [background:radial-gradient(70%_60%_at_50%_0%,color-mix(in_oklab,var(--color-accent)_6%,transparent),transparent_70%)] lg:h-[680px]">
             {s.error && (
-              <div role="alert" className="mb-3.5 rounded-[9px] border border-[rgba(224,121,95,.3)] bg-[rgba(224,121,95,.1)] px-3 py-[9px] text-[13px] text-[#f0a892]">
+              <div role="alert" className="mb-3.5 rounded-[9px] border border-error/30 bg-error/10 px-3 py-[9px] text-[13px] text-error-text">
                 {s.error}
               </div>
             )}
@@ -336,7 +336,7 @@ export function SplitPdf({ tool }: { tool: Tool }) {
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="flex min-h-[320px] w-full cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[14px] border-[1.5px] border-dashed border-white/16 bg-transparent text-sm text-text-tertiary hover:border-white/30 lg:h-full"
+                className="flex min-h-[320px] w-full cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[14px] border-[1.5px] border-dashed border-ink/16 bg-transparent text-sm text-text-tertiary hover:border-ink/30 lg:h-full"
               >
                 <FileUp size={28} aria-hidden className="text-cat-clay" />
                 <span className="text-[17px] font-bold text-text">{s.opening ? "Opening…" : "Drop a PDF to split"}</span>
@@ -360,7 +360,7 @@ export function SplitPdf({ tool }: { tool: Tool }) {
                 {groups.slice(0, 200).map((g, i) => (
                   // Output files are positional; ranges may repeat, so no content key is unique.
                   // eslint-disable-next-line react/no-array-index-key
-                  <li key={i} className="flex items-center gap-2.5 rounded-[10px] border border-white/6 bg-[#0d0d0c] py-2 pr-2.5 pl-2">
+                  <li key={i} className="flex items-center gap-2.5 rounded-[10px] border border-ink/6 bg-editor py-2 pr-2.5 pl-2">
                     <span aria-hidden="true" className={cn("w-1 self-stretch rounded-sm", HUES[i % HUES.length])} />
                     <div className="flex min-w-0 grow flex-col">
                       <span className="truncate font-mono text-xs text-text-key">{outputName(stem, g)}</span>
@@ -383,7 +383,7 @@ export function SplitPdf({ tool }: { tool: Tool }) {
               <input id="split-base" value={base} onChange={(e) => setBase(e.target.value)} placeholder={(doc?.name ?? "document").replace(/\.pdf$/i, "")} spellCheck={false} className={FIELD} />
             </div>
             <span className="grow" />
-            <div className="flex flex-col gap-2 border-t border-border-subtle bg-[#121211] p-3.5">
+            <div className="flex flex-col gap-2 border-t border-border-subtle bg-surface p-3.5">
               <button
                 type="button"
                 onClick={() => void download()}

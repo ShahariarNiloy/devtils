@@ -46,7 +46,7 @@ export function PatternToolbar({ state, onOpenLibrary, onOpenHistory }: PatternT
     // mistaken for the total.
     const suffix = flags.includes("g") ? "" : " · first only";
     count = { label: `${capped} ${matches.length === 1 ? "match" : "matches"}${suffix}`, tone: "bg-success/14 text-success-text" };
-  } else count = { label: "0 matches", tone: "bg-white/6 text-text-tertiary" };
+  } else count = { label: "0 matches", tone: "bg-ink/6 text-text-tertiary" };
 
   const sticky = flags.includes("y");
 
@@ -54,8 +54,8 @@ export function PatternToolbar({ state, onOpenLibrary, onOpenHistory }: PatternT
     <div className="flex flex-wrap items-center gap-2.5 border-b border-border-subtle bg-toolbar p-3">
       <label
         className={cn(
-          "flex min-h-[46px] min-w-0 flex-[1_1_320px] items-center gap-1 rounded-[11px] border bg-[#0d0d0c] px-3 font-mono text-[15px] transition-colors",
-          invalid ? "border-error-border" : "border-white/10 focus-within:border-clay-light/50",
+          "flex min-h-[46px] min-w-0 flex-[1_1_320px] items-center gap-1 rounded-[11px] border bg-editor px-3 font-mono text-[15px] transition-colors",
+          invalid ? "border-error-border" : "border-ink/10 focus-within:border-clay-light/50",
         )}
       >
         <span aria-hidden="true" className="text-text-faint">/</span>
@@ -93,7 +93,7 @@ export function PatternToolbar({ state, onOpenLibrary, onOpenHistory }: PatternT
                 "size-11 rounded-[10px] border font-mono text-sm font-medium transition-colors",
                 on
                   ? "border-clay-light/55 bg-clay-light/14 text-clay-cream"
-                  : "border-white/10 text-text-faint hover:border-white/20 hover:text-text",
+                  : "border-ink/10 text-text-faint hover:border-ink/20 hover:text-text",
               )}
             >
               {f}
@@ -115,7 +115,7 @@ export function PatternToolbar({ state, onOpenLibrary, onOpenHistory }: PatternT
           <button
             type="button"
             aria-label="More actions"
-            className="ml-auto flex size-11 items-center justify-center rounded-[10px] text-text-tertiary transition-colors hover:bg-white/6 hover:text-text"
+            className="ml-auto flex size-11 items-center justify-center rounded-[10px] text-text-tertiary transition-colors hover:bg-ink/6 hover:text-text"
           >
             <MoreHorizontal size={16} aria-hidden />
           </button>

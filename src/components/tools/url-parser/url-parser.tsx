@@ -67,8 +67,8 @@ export function UrlParser({ tool }: { tool: Tool }) {
         <div className="border-b border-border-subtle bg-toolbar p-3.5">
           <div
             className={cn(
-              "flex min-h-[52px] items-center gap-2 rounded-xl border bg-[#0d0d0c] pr-1.5 pl-3.5 transition-colors",
-              invalid ? "border-error-border" : "border-white/10 focus-within:border-clay-light/50",
+              "flex min-h-[52px] items-center gap-2 rounded-xl border bg-editor pr-1.5 pl-3.5 transition-colors",
+              invalid ? "border-error-border" : "border-ink/10 focus-within:border-clay-light/50",
             )}
           >
             <label htmlFor="up-in" className="sr-only">
@@ -93,7 +93,7 @@ export function UrlParser({ tool }: { tool: Tool }) {
               onClick={() => void copyUrl()}
               disabled={!result.ok}
               aria-label="Copy URL"
-              className="inline-flex size-10 shrink-0 items-center justify-center rounded-[9px] text-text-tertiary transition-colors hover:bg-white/6 hover:text-text disabled:opacity-40 disabled:hover:bg-transparent"
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-[9px] text-text-tertiary transition-colors hover:bg-ink/6 hover:text-text disabled:opacity-40 disabled:hover:bg-transparent"
             >
               {copied ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
             </button>
@@ -125,7 +125,7 @@ export function UrlParser({ tool }: { tool: Tool }) {
             {result.ok ? (
               <dl className="m-0">
                 {result.parts.map((p) => (
-                  <div key={p.label} className="flex min-h-[50px] items-center gap-3 border-b border-white/5 py-1 pr-2 pl-2.5">
+                  <div key={p.label} className="flex min-h-[50px] items-center gap-3 border-b border-ink/5 py-1 pr-2 pl-2.5">
                     <dt className="flex shrink-0 basis-[102px] items-center gap-3 text-xs font-bold text-text-faint">
                       <span aria-hidden className={cn("size-2 shrink-0 rounded-[2px]", KIND_BG[p.kind])} />
                       {p.label}
@@ -164,7 +164,7 @@ export function UrlParser({ tool }: { tool: Tool }) {
                   type="button"
                   aria-label={`Remove ${q.key}`}
                   onClick={() => result.ok && setInput(removeParam(result.url.href, i))}
-                  className="size-10 shrink-0 rounded-[9px] border border-border bg-transparent text-base text-text-tertiary transition-colors hover:bg-white/6 hover:text-text"
+                  className="size-10 shrink-0 rounded-[9px] border border-border bg-transparent text-base text-text-tertiary transition-colors hover:bg-ink/6 hover:text-text"
                 >
                   ×
                 </button>

@@ -36,7 +36,7 @@ export function PatternLibraryDialog({ open, onOpenChange, onPick }: LibraryProp
         <div className="border-b border-border-subtle px-4 pt-4 pb-3">
           <DialogTitle className="text-[15px] font-bold">Pattern library</DialogTitle>
           <DialogDescription className="text-[13px] text-text-faint">Pick one to load it into the pattern field.</DialogDescription>
-          <div className="mt-3 flex min-h-10 items-center gap-2 rounded-[10px] border border-white/10 bg-[#0d0d0c] px-3 focus-within:border-clay-light/50">
+          <div className="mt-3 flex min-h-10 items-center gap-2 rounded-[10px] border border-ink/10 bg-editor px-3 focus-within:border-clay-light/50">
             <Search size={15} aria-hidden className="shrink-0 text-text-faint" />
             <input
               value={query}
@@ -67,7 +67,7 @@ export function PatternLibraryDialog({ open, onOpenChange, onPick }: LibraryProp
                       onOpenChange(false);
                       setQuery("");
                     }}
-                    className="surface-panel flex flex-col gap-0.5 rounded-[10px] px-3 py-2.5 text-left transition-colors hover:border-white/14"
+                    className="surface-panel flex flex-col gap-0.5 rounded-[10px] px-3 py-2.5 text-left transition-colors hover:border-ink/14"
                   >
                     <span className="text-[13px] font-semibold text-text">{p.label}</span>
                     <span className="text-xs text-text-faint">{p.hint}</span>
@@ -103,7 +103,7 @@ export function HistoryDialog({ open, onOpenChange, history, onPick, onClear }: 
             <DialogDescription className="text-[13px] text-text-faint">Saved in this browser only.</DialogDescription>
           </div>
           {history.length > 0 && (
-            <button type="button" onClick={onClear} className="min-h-8 rounded-md px-2 text-xs font-semibold text-text-faint hover:bg-white/6 hover:text-error-text">
+            <button type="button" onClick={onClear} className="min-h-8 rounded-md px-2 text-xs font-semibold text-text-faint hover:bg-ink/6 hover:text-error-text">
               Clear
             </button>
           )}
@@ -117,7 +117,7 @@ export function HistoryDialog({ open, onOpenChange, history, onPick, onClear }: 
                 key={`${h.pattern}/${h.flags}`}
                 type="button"
                 onClick={() => onPick(h)}
-                className="surface-panel flex flex-col gap-0.5 rounded-[10px] px-3 py-2.5 text-left transition-colors hover:border-white/14"
+                className="surface-panel flex flex-col gap-0.5 rounded-[10px] px-3 py-2.5 text-left transition-colors hover:border-ink/14"
               >
                 <code className="break-all font-mono text-[13px] text-clay-cream">/{h.pattern}/{h.flags}</code>
                 <span className="text-xs text-text-faint">{formatRelative(h.ts)}</span>

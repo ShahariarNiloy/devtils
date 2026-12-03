@@ -201,7 +201,7 @@ const Tile = memo(function Tile({
           "relative block aspect-[1/1.414] w-full cursor-pointer rounded-md border-0 bg-transparent p-0 transition-shadow",
           picked
             ? "shadow-[0_0_0_2px_var(--color-cat-rose),0_8px_24px_rgba(0,0,0,.35)]"
-            : "shadow-[0_6px_18px_rgba(0,0,0,.3)] hover:shadow-[0_0_0_1px_rgba(255,255,255,.25)]",
+            : "shadow-[0_6px_18px_rgba(0,0,0,.3)] hover:shadow-[0_0_0_1px_color-mix(in_oklab,var(--color-ink)_25%,transparent)]",
         )}
       >
         <span
@@ -209,7 +209,7 @@ const Tile = memo(function Tile({
             "absolute inset-0 flex items-center justify-center overflow-hidden rounded-md transition-opacity",
             seeThrough
               ? "[background:repeating-conic-gradient(#d9d6ce_0_25%,#f4f1ea_0_50%)_0_0/12px_12px]"
-              : "bg-[#2a2926]",
+              : "bg-selected",
             !picked && "opacity-[.42]",
           )}
         >
@@ -231,7 +231,7 @@ const Tile = memo(function Tile({
         <span
           aria-hidden="true"
           className={cn(
-            "absolute top-[7px] left-[7px] flex size-[18px] items-center justify-center rounded-[5px] border-[1.5px] text-[#1a1208]",
+            "absolute top-[7px] left-[7px] flex size-[18px] items-center justify-center rounded-[5px] border-[1.5px] text-[#1a1208] [[data-theme=light]_&]:text-white",
             picked
               ? "border-cat-rose bg-cat-rose"
               : "border-white/50 bg-[rgba(11,11,10,.55)]",
@@ -257,7 +257,7 @@ const Tile = memo(function Tile({
           onClick={() => onSave(index)}
           aria-label={`Save page ${index + 1} as an image`}
           title="Save just this page"
-          className="inline-flex size-6 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-text-tertiary hover:bg-white/8 hover:text-text max-sm:size-9"
+          className="inline-flex size-6 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-text-tertiary hover:bg-ink/8 hover:text-text max-sm:size-9"
         >
           <Download size={13} aria-hidden />
         </button>
@@ -586,7 +586,7 @@ export function PdfToImage({ tool }: { tool: Tool }) {
         {/* toolbar */}
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 border-b border-border-subtle bg-toolbar px-3 py-2.5">
           {doc ? (
-            <div className="flex min-h-9 max-w-full min-w-0 items-center gap-2.5 rounded-[9px] border border-white/8 bg-[#0d0d0c] pr-1.5 pl-2.5">
+            <div className="flex min-h-9 max-w-full min-w-0 items-center gap-2.5 rounded-[9px] border border-ink/8 bg-editor pr-1.5 pl-2.5">
               <span
                 aria-hidden="true"
                 className="h-5 w-1 shrink-0 rounded-sm bg-cat-rose"
@@ -603,7 +603,7 @@ export function PdfToImage({ tool }: { tool: Tool }) {
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="min-h-7 cursor-pointer rounded-[7px] border-0 bg-white/5 px-2.5 text-xs text-text-strong hover:bg-white/10 max-sm:min-h-10"
+                className="min-h-7 cursor-pointer rounded-[7px] border-0 bg-ink/5 px-2.5 text-xs text-text-strong hover:bg-ink/10 max-sm:min-h-10"
               >
                 Replace
               </button>
@@ -612,7 +612,7 @@ export function PdfToImage({ tool }: { tool: Tool }) {
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="inline-flex min-h-[34px] cursor-pointer items-center gap-[7px] rounded-[9px] border border-white/14 bg-white/4 px-[13px] text-[13px] font-semibold text-text hover:border-white/25 max-sm:min-h-11"
+              className="inline-flex min-h-[34px] cursor-pointer items-center gap-[7px] rounded-[9px] border border-ink/14 bg-ink/4 px-[13px] text-[13px] font-semibold text-text hover:border-ink/25 max-sm:min-h-11"
             >
               <Plus size={14} aria-hidden className="text-cat-rose" />
               Choose a PDF
@@ -620,11 +620,11 @@ export function PdfToImage({ tool }: { tool: Tool }) {
           )}
           {doc && (
             <>
-              <span aria-hidden="true" className="h-5 w-px bg-white/8 max-sm:hidden" />
+              <span aria-hidden="true" className="h-5 w-px bg-ink/8 max-sm:hidden" />
               <div
                 role="group"
                 aria-label="Quick select"
-                className="flex gap-0.5 rounded-lg border border-white/7 bg-[#0d0d0c] p-0.5"
+                className="flex gap-0.5 rounded-lg border border-ink/7 bg-editor p-0.5"
               >
                 {QUICK.map((k) => (
                   <button
@@ -639,7 +639,7 @@ export function PdfToImage({ tool }: { tool: Tool }) {
                       setRange("");
                       setRangeError("");
                     }}
-                    className="min-h-7 cursor-pointer rounded-md border-0 bg-transparent px-2.5 text-xs text-text-strong hover:bg-white/6 hover:text-text max-sm:min-h-10"
+                    className="min-h-7 cursor-pointer rounded-md border-0 bg-transparent px-2.5 text-xs text-text-strong hover:bg-ink/6 hover:text-text max-sm:min-h-10"
                   >
                     {k.label}
                   </button>
@@ -647,10 +647,10 @@ export function PdfToImage({ tool }: { tool: Tool }) {
               </div>
               <label
                 className={cn(
-                  "flex min-h-[34px] items-center gap-[7px] rounded-[9px] border bg-[#0d0d0c] px-2.5",
+                  "flex min-h-[34px] items-center gap-[7px] rounded-[9px] border bg-editor px-2.5",
                   rangeError
-                    ? "border-[rgba(224,121,95,.6)]"
-                    : "border-white/10",
+                    ? "border-error/6"
+                    : "border-ink/10",
                 )}
               >
                 <span className="text-xs text-text-faint">Pages</span>
@@ -668,7 +668,7 @@ export function PdfToImage({ tool }: { tool: Tool }) {
               <span
                 className={cn(
                   "text-[12.5px]",
-                  rangeError ? "text-[#f0a892]" : "text-text-faint",
+                  rangeError ? "text-error-text" : "text-text-faint",
                 )}
               >
                 {rangeError || `${nSel} of ${plural(pageCount, "page")}`}
@@ -688,14 +688,14 @@ export function PdfToImage({ tool }: { tool: Tool }) {
         >
           <div
             className={cn(
-              "box-border min-w-0 overflow-auto p-[18px] [background:radial-gradient(70%_60%_at_50%_0%,rgba(208,128,112,.06),transparent_70%)]",
+              "box-border min-w-0 overflow-auto p-[18px] [background:radial-gradient(70%_60%_at_50%_0%,color-mix(in_oklab,var(--color-cat-rose)_6%,transparent),transparent_70%)] [[data-theme=light]_&]:[background:none]",
               full ? "h-full" : "lg:h-[max(var(--ws-min,440px),calc(100dvh-var(--chrome-top,165px)-108px))]",
             )}
           >
             {s.error && (
               <div
                 role="alert"
-                className="mb-3.5 rounded-[9px] border border-[rgba(224,121,95,.3)] bg-[rgba(224,121,95,.1)] px-3 py-[9px] text-[13px] text-[#f0a892]"
+                className="mb-3.5 rounded-[9px] border border-error/3 bg-error/1 px-3 py-[9px] text-[13px] text-error-text"
               >
                 {s.error}
               </div>
@@ -726,7 +726,7 @@ export function PdfToImage({ tool }: { tool: Tool }) {
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="flex min-h-[320px] w-full cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[14px] border-[1.5px] border-dashed border-white/16 bg-transparent text-sm text-text-tertiary hover:border-white/30 lg:h-full"
+                className="flex min-h-[320px] w-full cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[14px] border-[1.5px] border-dashed border-ink/16 bg-transparent text-sm text-text-tertiary hover:border-ink/30 lg:h-full"
               >
                 <FileUp size={28} aria-hidden className="text-cat-rose" />
                 <span className="text-[17px] font-bold text-text">
@@ -847,7 +847,7 @@ export function PdfToImage({ tool }: { tool: Tool }) {
                   value={pattern}
                   onChange={(e) => setPattern(e.target.value)}
                   spellCheck={false}
-                  className="min-h-9 rounded-lg border border-white/10 bg-[#0d0d0c] px-2.5 font-mono text-[12.5px] text-[#f0ece2] outline-none focus-visible:border-border-strong max-sm:min-h-11"
+                  className="min-h-9 rounded-lg border border-ink/10 bg-editor px-2.5 font-mono text-[12.5px] text-text outline-none focus-visible:border-border-strong max-sm:min-h-11"
                 />
                 <span className="text-xs text-text-faint">
                   Saves as{" "}
@@ -872,7 +872,7 @@ export function PdfToImage({ tool }: { tool: Tool }) {
                 </Setting>
               )}
             </div>
-            <div className="flex flex-col gap-2 border-t border-border-subtle bg-[#121211] p-3.5">
+            <div className="flex flex-col gap-2 border-t border-border-subtle bg-surface p-3.5">
               <span className="text-[12.5px] text-text-key">{summary}</span>
               {busy ? (
                 <div className="flex gap-2">
@@ -882,10 +882,10 @@ export function PdfToImage({ tool }: { tool: Tool }) {
                     aria-valuemax={busy.total}
                     aria-valuenow={busy.done}
                     aria-label="Rendering pages"
-                    className="relative flex min-h-[46px] grow items-center justify-center overflow-hidden rounded-[11px] bg-white/6 text-[14px] font-bold"
+                    className="relative flex min-h-[46px] grow items-center justify-center overflow-hidden rounded-[11px] bg-ink/6 text-[14px] font-bold"
                   >
                     <span
-                      className="absolute inset-y-0 left-0 bg-white/10 transition-[width]"
+                      className="absolute inset-y-0 left-0 bg-ink/10 transition-[width]"
                       style={{ width: `${(busy.done / busy.total) * 100}%` }}
                     />
                     <span className="relative">
@@ -897,7 +897,7 @@ export function PdfToImage({ tool }: { tool: Tool }) {
                     onClick={() => {
                       cancel.current = true;
                     }}
-                    className="min-h-[46px] cursor-pointer rounded-[11px] border border-white/14 bg-transparent px-3.5 text-[13px] font-semibold text-text-strong hover:border-white/30"
+                    className="min-h-[46px] cursor-pointer rounded-[11px] border border-ink/14 bg-transparent px-3.5 text-[13px] font-semibold text-text-strong hover:border-ink/30"
                   >
                     Stop
                   </button>

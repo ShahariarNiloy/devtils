@@ -54,7 +54,7 @@ export function Toolbar({ state }: { state: JwtDecoderState }) {
               onClick={() => state.pickSample(id)}
               className={cn(
                 "min-h-[30px] cursor-pointer rounded-full border px-[11px] font-mono text-xs transition-colors max-md:min-h-11",
-                on ? "border-brand bg-brand text-on-brand" : "border-white/12 bg-transparent text-text-muted hover:border-clay-light/60 hover:text-text",
+                on ? "border-brand bg-brand text-on-brand" : "border-ink/12 bg-transparent text-text-muted hover:border-clay-light/60 hover:text-text",
               )}
             >
               {SAMPLE_LABELS[id]}
@@ -69,7 +69,7 @@ export function Toolbar({ state }: { state: JwtDecoderState }) {
           <button
             type="button"
             aria-label="More actions"
-            className="flex size-8 cursor-pointer items-center justify-center rounded-lg text-text-faint transition-colors hover:bg-white/6 hover:text-text max-md:size-11"
+            className="flex size-8 cursor-pointer items-center justify-center rounded-lg text-text-faint transition-colors hover:bg-ink/6 hover:text-text max-md:size-11"
           >
             <MoreHorizontal size={16} aria-hidden />
           </button>

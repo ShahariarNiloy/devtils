@@ -26,7 +26,7 @@ export const StatusBar = memo(function StatusBar() {
   if (fileCount === 0) status = { text: "Waiting for images", tone: "text-text-faint" };
   else if (compressingCount > 0 || queuedCount > 0) {
     const parts = [compressingCount > 0 && `${compressingCount} compressing`, queuedCount > 0 && `${queuedCount} queued`];
-    status = { text: parts.filter(Boolean).join(" · "), tone: "text-[#f0c9a0]" };
+    status = { text: parts.filter(Boolean).join(" · "), tone: "text-tier-pro-text" };
   } else if (doneCount === 0) status = { text: `${errorCount} failed`, tone: "text-error-text" };
   else
     status = {

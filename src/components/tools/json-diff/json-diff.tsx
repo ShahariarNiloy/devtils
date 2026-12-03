@@ -298,7 +298,7 @@ export function JsonDiff({ tool }: { tool: Tool }) {
               // Height = the input editors' (panels/inputs.tsx) + the 49px the edit step's
               // toolbar and pane header add over the result bar, so Compare doesn't resize the window.
               onKeyDown={onResultsKey}
-              className="h-[70dvh] overflow-x-hidden overflow-y-auto bg-[#0d0d0c] outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--color-brand)] sm:h-[calc(max(var(--ws-min,520px),calc(100dvh-var(--chrome-top,165px)-156px))+49px)]"
+              className="h-[70dvh] overflow-x-hidden overflow-y-auto bg-editor outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--color-brand)] sm:h-[calc(max(var(--ws-min,520px),calc(100dvh-var(--chrome-top,165px)-156px))+49px)]"
             >
               {state === "some" && rows && list && effectiveView === "split" && (
                 <SplitRows
