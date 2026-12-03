@@ -54,9 +54,9 @@ Visit [utilyx.dev](https://utilyx.dev) and start using tools immediately — no 
    - `uuid-generator.tsx` — `"use client"` component that takes `{ tool: Tool }` and renders inside `<ToolShell>`.
    - `index.ts` — `export { UuidGenerator } from "./uuid-generator";`
 
-3. **Wire it into the component map** at `src/lib/implemented-tools.ts` — add the tool to `COMPONENT_MAP` (keyed by slug). `generateStaticParams` picks it up automatically.
+3. **Mark it live and give it a loader** — add the slug to `LIVE_SLUGS` in `src/lib/tools/live.ts` and a `next/dynamic` loader to `LOADERS` in `src/components/tool-loaders.tsx` (typed `Record<LiveSlug, …>`, so the two must match). Each tool ships as its own chunk. `generateStaticParams` picks the slug up from the registry automatically.
 
-4. **Need a new icon?** No registration step — `<ToolIcon name="kebab-case" />` resolves any Lucide icon at render time. The resolver lives at `src/components/shared/tool-icon.tsx`.
+4. **Give it an icon** — add a named Lucide import to `TOOL_ICONS` in `src/components/shared/key-icon.tsx`. Without one the tool falls back to its category's icon.
 
 That's it — the homepage card, catalogue, command palette entry, sidebar count, breadcrumb, JSON-LD, and OG image are all driven by the registry.
 
