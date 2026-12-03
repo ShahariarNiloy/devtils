@@ -58,7 +58,7 @@ const SelectContent = forwardRef<HTMLDivElement, Radix.SelectContentProps>(
         position={position}
         sideOffset={sideOffset}
         className={cn(
-          "z-50 min-w-32 overflow-hidden rounded-[10px] border border-white/10 bg-surface-soft p-1 text-text shadow-float",
+          "z-50 min-w-32 overflow-hidden rounded-[10px] border border-ink/10 bg-surface-soft p-1 text-text shadow-float",
           "data-[state=open]:animate-scale-in",
           position === "popper" &&
             "max-h-[min(340px,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)]",
@@ -86,7 +86,7 @@ const SelectItem = forwardRef<HTMLDivElement, Radix.SelectItemProps>(
       ref={ref}
       className={cn(
         "relative flex min-h-8 cursor-pointer items-center rounded-md py-1.5 pr-3 pl-7 text-[13px] text-text-tertiary outline-none select-none",
-        "data-[highlighted]:bg-white/6 data-[highlighted]:text-text data-[state=checked]:text-text",
+        "data-[highlighted]:bg-ink/6 data-[highlighted]:text-text data-[state=checked]:text-text",
         "data-[disabled]:cursor-default data-[disabled]:opacity-40",
         className,
       )}

@@ -29,7 +29,7 @@ export function ToolbarField({ label, value, onChange, ariaLabel, className, max
     <label
       htmlFor={id}
       className={cn(
-        "flex min-h-11 min-w-0 flex-[0_1_220px] items-center gap-2 rounded-[10px] border border-white/10 bg-[#0d0d0c] px-3 text-[13px] text-text-faint transition-colors focus-within:border-clay-light/50",
+        "flex min-h-11 min-w-0 flex-[0_1_220px] items-center gap-2 rounded-[10px] border border-ink/10 bg-editor px-3 text-[13px] text-text-faint transition-colors focus-within:border-clay-light/50",
         className,
       )}
     >
@@ -62,7 +62,7 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
     <div
       role="group"
       aria-label={label}
-      className="flex gap-0.5 rounded-[11px] border border-border-subtle bg-[#0d0d0c] p-[3px]"
+      className="flex gap-0.5 rounded-[11px] border border-border-subtle bg-editor p-[3px]"
     >
       {options.map(([v, text]) => {
         const on = v === value;
@@ -76,7 +76,7 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
               "min-h-[38px] rounded-lg px-3.5 font-mono text-[13px] font-medium transition-colors",
               on
                 ? "bg-selected text-text shadow-[inset_0_1px_0_rgba(255,255,255,.08)]"
-                : "text-text-tertiary hover:bg-white/6 hover:text-text",
+                : "text-text-tertiary hover:bg-ink/6 hover:text-text",
             )}
           >
             {text}
@@ -109,7 +109,7 @@ export function ToggleChip({ label, checked, onChange, hint }: ToggleChipProps) 
         aria-hidden="true"
         className={cn(
           "relative inline-block h-5 w-[34px] shrink-0 rounded-full motion-safe:transition-colors",
-          checked ? "bg-accent" : "bg-[#3a3833]",
+          checked ? "bg-accent" : "bg-ink/15",
         )}
       >
         <span

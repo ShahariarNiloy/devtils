@@ -140,7 +140,7 @@ export function ConverterOutputPane({
                   <th
                     key={i}
                     scope="col"
-                    className="border-b border-white/10 px-2 py-1.5 text-left font-bold break-all text-text-strong"
+                    className="border-b border-ink/10 px-2 py-1.5 text-left font-bold break-all text-text-strong"
                   >
                     {c}
                   </th>
@@ -153,7 +153,7 @@ export function ConverterOutputPane({
                   {preview.cols.map((_, ci) => {
                     const v = r[ci];
                     return (
-                      <td key={ci} className="border-b border-white/5 px-2 py-1.5 break-all text-text-muted">
+                      <td key={ci} className="border-b border-ink/5 px-2 py-1.5 break-all text-text-muted">
                         {v === undefined || v === "" ? "—" : v}
                       </td>
                     );

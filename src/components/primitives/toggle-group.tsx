@@ -26,7 +26,7 @@ export const ToggleGroupItem = forwardRef<HTMLButtonElement, Radix.ToggleGroupIt
       className={cn(
         "inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-md px-2 font-mono text-sm text-text-muted transition-colors",
         "hover:text-text hover:bg-surface-3",
-        "data-[state=on]:bg-brand data-[state=on]:text-charcoal data-[state=on]:hover:bg-brand-glow",
+        "data-[state=on]:bg-brand data-[state=on]:text-on-brand data-[state=on]:hover:bg-brand-glow",
         className,
       )}
       {...rest}

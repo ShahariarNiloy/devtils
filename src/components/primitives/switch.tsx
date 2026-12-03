@@ -23,7 +23,7 @@ export const Switch = forwardRef<HTMLButtonElement, Radix.SwitchProps>(
         className={cn(
           "block h-3.5 w-3.5 rounded-full bg-text shadow-sm",
           "translate-x-0.5 transition-transform data-[state=checked]:translate-x-4.5",
-          "data-[state=checked]:bg-charcoal",
+          "data-[state=checked]:bg-on-brand",
         )}
       />
     </Radix.Root>

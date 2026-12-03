@@ -263,7 +263,7 @@ export function ConverterShell({
                 type="button"
                 aria-label="More options"
                 title="More options"
-                className="flex size-11 shrink-0 items-center justify-center rounded-[10px] text-text-tertiary transition-colors hover:bg-white/6 hover:text-text"
+                className="flex size-11 shrink-0 items-center justify-center rounded-[10px] text-text-tertiary transition-colors hover:bg-ink/6 hover:text-text"
               >
                 <MoreHorizontal size={16} aria-hidden />
               </button>

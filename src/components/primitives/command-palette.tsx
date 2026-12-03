@@ -219,14 +219,14 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
         hideClose
         aria-describedby={undefined}
         className={cn(
-          "flex flex-col overflow-hidden p-0 shadow-[inset_0_1px_0_rgba(255,255,255,.07),0_0_0_1px_rgba(255,255,255,.09),0_0_90px_-20px_rgba(197,142,94,.35),0_40px_80px_-30px_rgba(0,0,0,.9)]",
+          "flex flex-col overflow-hidden p-0 shadow-[inset_0_1px_0_rgba(255,255,255,.07),0_0_0_1px_color-mix(in_oklab,var(--color-ink)_9%,transparent),0_0_90px_-20px_color-mix(in_oklab,var(--color-accent)_35%,transparent),0_40px_80px_-30px_rgba(0,0,0,.9)] [[data-theme=light]_&]:shadow-[inset_0_1px_0_rgba(255,255,255,.8),0_0_0_1px_color-mix(in_oklab,var(--color-ink)_10%,transparent),0_0_90px_-20px_color-mix(in_oklab,var(--color-accent)_20%,transparent),0_40px_80px_-30px_rgba(26,26,24,.28)]",
           isMobile
             ? "top-0 h-dvh max-h-dvh w-full max-w-none rounded-none"
             : "top-[110px] max-h-[min(620px,calc(100dvh-140px))] w-[min(680px,calc(100vw-96px))] rounded-2xl",
         )}
       >
         <DialogTitle className="sr-only">Command palette</DialogTitle>
-        <div className="flex items-center gap-3 border-b border-white/[.07] px-[18px] py-4">
+        <div className="flex items-center gap-3 border-b border-ink/[.07] px-[18px] py-4">
           <Search size={20} strokeWidth={2} className="shrink-0 text-text-faint" aria-hidden />
           <label htmlFor="pal-q" className="sr-only">Search tools and actions</label>
           <input
@@ -271,7 +271,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                 }}
                 className={cn(
                   "min-h-8 rounded-full border px-[11px] text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay-light",
-                  on ? "border-clay-light/50 bg-clay-light/14 text-clay-cream" : "border-white/10 text-text-tertiary hover:text-text",
+                  on ? "border-clay-light/50 bg-clay-light/14 text-clay-cream" : "border-ink/10 text-text-tertiary hover:text-text",
                 )}
               >
                 {s.label}
@@ -300,7 +300,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                     className={cn(
                       "flex cursor-pointer items-center gap-3 rounded-[10px] px-2.5 py-1.5",
                       isMobile ? "min-h-14" : "min-h-12",
-                      on ? "bg-clay-light/10 shadow-[inset_0_0_0_1px_rgba(224,160,114,.35)]" : "hover:bg-white/5",
+                      on ? "bg-clay-light/10 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-clay-light)_35%,transparent)]" : "hover:bg-ink/5",
                     )}
                   >
                     <span aria-hidden="true" className={cn("surface-key flex size-[30px] shrink-0 items-center justify-center rounded-lg font-mono text-[10px]", it.tint)}>
@@ -312,7 +312,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                       </span>
                       {it.desc && <span className="truncate text-xs text-text-faint">{it.desc}</span>}
                     </span>
-                    {it.soon && <span className="rounded-md border border-white/10 px-[7px] py-0.5 text-[11px] text-text-tertiary">soon</span>}
+                    {it.soon && <span className="rounded-md border border-ink/10 px-[7px] py-0.5 text-[11px] text-text-tertiary">soon</span>}
                     {it.meta && <span className="text-xs text-text-faint">{it.meta}</span>}
                     {on && !isMobile && (
                       <kbd className="surface-key inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-[5px] font-mono text-[11px] text-text">↵</kbd>
@@ -334,7 +334,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
         </div>
 
         {!isMobile && (
-          <div className="flex flex-wrap items-center gap-x-[18px] gap-y-1.5 border-t border-white/[.07] bg-[rgba(18,18,17,.9)] px-4 py-2.5 text-xs text-text-faint">
+          <div className="flex flex-wrap items-center gap-x-[18px] gap-y-1.5 border-t border-ink/[.07] bg-surface/90 [[data-theme=light]_&]:bg-toolbar/90 px-4 py-2.5 text-xs text-text-faint">
             <span className="inline-flex items-center gap-1.5"><FootKey>↑</FootKey><FootKey>↓</FootKey>navigate</span>
             <span className="inline-flex items-center gap-1.5"><FootKey>↵</FootKey>open</span>
             <span className="inline-flex items-center gap-1.5"><FootKey wide>&gt;</FootKey>actions</span>

@@ -15,7 +15,7 @@ const DialogOverlay = forwardRef<HTMLDivElement, Radix.DialogOverlayProps>(
     <Radix.Overlay
       ref={ref}
       className={cn(
-        "fixed inset-0 z-40 bg-[rgba(8,8,7,.62)] backdrop-blur-[6px]",
+        "fixed inset-0 z-40 bg-[rgba(8,8,7,.62)] [[data-theme=light]_&]:bg-charcoal/25 backdrop-blur-[6px]",
         "data-[state=open]:animate-[fade-in_180ms_ease-out] data-[state=closed]:animate-[fade-out_120ms_ease-in]",
         className,
       )}
@@ -37,7 +37,7 @@ const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
       <Radix.Content
         ref={ref}
         className={cn(
-          "fixed left-1/2 top-[20%] z-50 w-[min(540px,calc(100vw-32px))] -translate-x-1/2 rounded-[18px] bg-[rgba(26,26,24,.97)] shadow-[inset_0_1px_0_rgba(255,255,255,.07),0_0_0_1px_rgba(255,255,255,.09),0_40px_80px_-30px_rgba(0,0,0,.9)]",
+          "fixed left-1/2 top-[20%] z-50 w-[min(540px,calc(100vw-32px))] -translate-x-1/2 rounded-[18px] bg-[color-mix(in_oklab,var(--color-surface-soft)_97%,transparent)] shadow-[inset_0_1px_0_rgba(255,255,255,.07),0_0_0_1px_color-mix(in_oklab,var(--color-ink)_9%,transparent),0_40px_80px_-30px_rgba(0,0,0,.9)] [[data-theme=light]_&]:bg-surface [[data-theme=light]_&]:shadow-[inset_0_1px_0_rgba(255,255,255,.8),0_0_0_1px_color-mix(in_oklab,var(--color-ink)_10%,transparent),0_40px_80px_-30px_rgba(26,26,24,.28)]",
           "data-[state=open]:animate-[scale-in_200ms_cubic-bezier(0.2,0.9,0.4,1)] data-[state=closed]:animate-[scale-out_120ms_ease-in]",
           className,
         )}
@@ -122,7 +122,7 @@ const DialogSideSheetContent = forwardRef<HTMLDivElement, Radix.DialogContentPro
           e.preventDefault();
         }}
         className={cn(
-          "fixed inset-y-0 right-0 z-50 flex w-[min(560px,100vw)] flex-col border-l border-white/[.08] bg-[rgba(22,22,21,.98)] shadow-[-30px_0_80px_-30px_rgba(0,0,0,.9)]",
+          "fixed inset-y-0 right-0 z-50 flex w-[min(560px,100vw)] flex-col border-l border-ink/[.08] bg-[color-mix(in_oklab,var(--color-surface)_60%,var(--color-surface-soft))] shadow-[-30px_0_80px_-30px_rgba(0,0,0,.9)] [[data-theme=light]_&]:shadow-[-30px_0_80px_-30px_rgba(26,26,24,.22)]",
           "data-[state=open]:animate-[sheet-right-in_220ms_cubic-bezier(0.2,0.9,0.4,1)] data-[state=closed]:animate-[sheet-right-out_160ms_ease-in]",
           className,
         )}

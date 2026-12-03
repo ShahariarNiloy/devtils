@@ -99,10 +99,10 @@ const baseTheme = EditorView.theme(
     ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "transparent" },
     ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--color-text)" },
     "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": {
-      backgroundColor: "rgba(246, 242, 234, 0.16) !important",
+      backgroundColor: "color-mix(in oklab, var(--color-text) 16%, transparent) !important",
     },
     ".cm-placeholder": { color: "var(--color-text-faint)" },
-    ".cm-search-hit": { backgroundColor: "rgba(224, 160, 114, 0.32)", borderRadius: "2px" },
+    ".cm-search-hit": { backgroundColor: "color-mix(in oklab, var(--color-clay-light) 32%, transparent)", borderRadius: "2px" },
   },
   { dark: true },
 );
