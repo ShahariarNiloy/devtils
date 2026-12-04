@@ -350,7 +350,7 @@ export function ClosingSection() {
         </Link>
         <Link
           href="/tools/json-formatter"
-          className="inline-flex min-h-[46px] items-center rounded-[11px] border border-border-strong px-5 text-[15px] font-medium text-text hover:text-white"
+          className="inline-flex min-h-[46px] items-center rounded-[11px] border border-border-strong px-5 text-[15px] font-medium text-text hover:bg-surface-soft"
         >
           Try JSON Formatter
         </Link>
