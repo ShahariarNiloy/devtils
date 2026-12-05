@@ -284,6 +284,7 @@ export const TOOLS: Tool[] = [
       "markdown",
       "yaml",
       "graphql",
+      "minify",
     ],
     showcase: true,
   },
@@ -380,7 +381,7 @@ export const TOOLS: Tool[] = [
     name: "Cron expression parser",
     description:
       "Decode any cron expression into human-readable schedule description.",
-    category: "Calc",
+    category: "Time",
     tier: "free",
     icon: "calendar-cog",
     tags: ["cron", "schedule", "parse"],
@@ -616,7 +617,7 @@ export const TOOLS: Tool[] = [
     name: "Diff checker",
     description:
       "Compare two text blocks side-by-side with line, word, and character diff.",
-    category: "Text",
+    category: "Compare",
     tier: "free",
     icon: "git-compare",
     tags: ["diff", "compare", "text"],
@@ -1171,7 +1172,7 @@ export const TOOLS: Tool[] = [
     name: "JSON diff",
     description:
       "Compare two JSON documents as data: arrays by key, ignore fields, verified JSON Patch (RFC 6902).",
-    category: "JSON",
+    category: "Compare",
     tier: "free",
     icon: "diff",
     tags: ["json", "diff", "compare", "json patch", "rfc 6902"],
@@ -1186,7 +1187,7 @@ export const TOOLS: Tool[] = [
     category: "JSON",
     tier: "free",
     icon: "braces",
-    tags: ["json", "format", "prettify", "validate"],
+    tags: ["json", "format", "prettify", "validate", "minify"],
     featured: true,
     shortcut: "g j",
     order: 1,
@@ -1874,7 +1875,7 @@ export const TOOLS: Tool[] = [
     name: "Regex tester",
     description:
       "Test regular expressions with live match highlighting and explanations.",
-    category: "Text",
+    category: "Code",
     tier: "free",
     icon: "regex",
     tags: ["regex", "pattern", "test"],
@@ -2068,7 +2069,7 @@ export const TOOLS: Tool[] = [
     name: "Timestamp converter",
     description:
       "Convert Unix timestamps to dates with timezone, format, and code snippet support.",
-    category: "Calc",
+    category: "Time",
     tier: "free",
     icon: "clock",
     tags: [
@@ -2166,7 +2167,7 @@ export const TOOLS: Tool[] = [
     name: "UUID / ULID generator",
     description:
       "Generate UUID v1, v4, v7, ULID, NanoID, and custom-format IDs in bulk.",
-    category: "Calc",
+    category: "Data",
     tier: "free",
     icon: "fingerprint",
     tags: ["uuid", "ulid", "nanoid", "id"],

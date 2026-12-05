@@ -70,6 +70,21 @@ export const CATEGORY_META: Record<ToolCategory, CategoryMeta> = {
     doodleComponent: 'CalcDoodle',
     order: 8,
   },
+  // Added with the Dec 2026 refiling: Compare sits after Text, Time after Calc.
+  Compare: {
+    iconBg: 'var(--color-cream)',
+    iconColor: 'var(--color-terracotta-deep)',
+    doodleColor: 'var(--color-terracotta-deep)',
+    doodleComponent: 'TextDoodle',
+    order: 2.5,
+  },
+  Time: {
+    iconBg: 'var(--color-surface-tint)',
+    iconColor: 'var(--color-terracotta)',
+    doodleColor: 'var(--color-terracotta)',
+    doodleComponent: 'CalcDoodle',
+    order: 8.5,
+  },
   SEO: {
     iconBg: 'var(--color-cream)',
     iconColor: 'var(--color-terracotta-deep)',

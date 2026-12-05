@@ -40,8 +40,8 @@ interface CategoryCopy {
 
 const COPY: Partial<Record<ToolCategory, CategoryCopy>> = {
   JSON: {
-    eyebrow: "format, convert, compare",
-    lede: "Format, validate, compare and convert JSON to the types and formats your code needs. All in your browser.",
+    eyebrow: "format, validate, convert",
+    lede: "Format, validate and convert JSON to the types and formats your code needs. All in your browser.",
     guideTitle: "Which tool do I need?",
     guide: [
       {
@@ -54,7 +54,7 @@ const COPY: Partial<Record<ToolCategory, CategoryCopy>> = {
       },
       {
         t: "Two versions that differ",
-        d: "JSON diff shows exactly which fields changed.",
+        d: "JSON diff, under Compare, shows exactly which fields changed.",
       },
     ],
   },
@@ -78,21 +78,21 @@ const COPY: Partial<Record<ToolCategory, CategoryCopy>> = {
   },
   Text: {
     title: "Text tools",
-    eyebrow: "match, compare, convert",
-    lede: "Test regular expressions, compare two versions, change case and count words — as you type, right in your browser.",
+    eyebrow: "convert, count, preview",
+    lede: "Change case, count words and preview Markdown — as you type, right in your browser.",
     guideTitle: "Which tool do I need?",
     guide: [
       {
-        t: "A pattern that won't match",
-        d: "The regex tester shows every match and capture group live, with flags you can toggle.",
-      },
-      {
-        t: "Two drafts or configs",
-        d: "The diff checker highlights changed lines and words side by side.",
-      },
-      {
         t: "Names in the wrong style",
         d: "The case converter switches between camelCase, snake_case, kebab-case and more.",
+      },
+      {
+        t: "A word or character limit",
+        d: "The word counter shows words, characters and reading time as you type.",
+      },
+      {
+        t: "A README before you push it",
+        d: "The Markdown preview renders it the way it will look.",
       },
     ],
   },
@@ -117,9 +117,21 @@ const COPY: Partial<Record<ToolCategory, CategoryCopy>> = {
     ],
   },
   Calc: {
-    title: "Time and ID tools",
-    eyebrow: "timestamps, IDs, cron",
-    lede: "Unix timestamps, UUIDs and ULIDs, cron schedules and file permissions — worked out instantly.",
+    title: "Calculators",
+    eyebrow: "permissions, numbers, sizes",
+    lede: "File permissions and other quick developer arithmetic — worked out instantly.",
+    guideTitle: "Where to start",
+    guide: [
+      {
+        t: "A chmod number to read or write",
+        d: "The chmod calculator turns 755 into rwxr-xr-x and back.",
+      },
+    ],
+  },
+  Time: {
+    title: "Date and time tools",
+    eyebrow: "timestamps and schedules",
+    lede: "Unix timestamps and cron schedules, read in plain words and in your time zone.",
     guideTitle: "Which tool do I need?",
     guide: [
       {
@@ -127,21 +139,49 @@ const COPY: Partial<Record<ToolCategory, CategoryCopy>> = {
         d: "The timestamp converter shows the date in UTC and in your time zone.",
       },
       {
-        t: "IDs for a database",
-        d: "The UUID / ULID generator makes v4, v7 or sortable ULIDs in bulk.",
-      },
-      {
         t: "When does this cron run?",
         d: "The cron parser explains it in plain words and lists the next runs.",
       },
     ],
   },
-  Code: {
-    title: "Code formatters",
-    eyebrow: "format and minify",
-    lede: "Make SQL, XML, JavaScript, CSS and HTML readable again — or minify them for production.",
+  Compare: {
+    title: "Compare tools",
+    eyebrow: "diff text and JSON",
+    lede: "See exactly what changed between two versions — plain text line by line, or JSON field by field.",
     guideTitle: "Which tool do I need?",
     guide: [
+      {
+        t: "Two drafts, configs or logs",
+        d: "The diff checker highlights changed lines and words side by side.",
+      },
+      {
+        t: "Two API responses",
+        d: "JSON diff compares by structure, so key order and formatting don't count as changes.",
+      },
+    ],
+  },
+  Data: {
+    title: "Data and ID tools",
+    eyebrow: "IDs and records",
+    lede: "Generate and inspect IDs for databases and APIs, without a round trip to a server.",
+    guideTitle: "Where to start",
+    guide: [
+      {
+        t: "IDs for a database",
+        d: "The UUID / ULID generator makes v4, v7 or sortable ULIDs in bulk, and reads any ID you paste.",
+      },
+    ],
+  },
+  Code: {
+    title: "Code tools",
+    eyebrow: "format, minify, match",
+    lede: "Make SQL, XML, JavaScript, CSS and HTML readable again, and test regular expressions against real input.",
+    guideTitle: "Which tool do I need?",
+    guide: [
+      {
+        t: "A pattern that won't match",
+        d: "The regex tester shows every match and capture group live, with flags you can toggle.",
+      },
       {
         t: "A one-line query from the logs",
         d: "The SQL formatter breaks it into clauses you can actually read.",
@@ -240,7 +280,7 @@ const COPY: Partial<Record<ToolCategory, CategoryCopy>> = {
   },
   PDF: {
     eyebrow: "Documents",
-    lede: "Merge, split, compress and sign PDFs, and convert images to PDF and back, in your browser. Your files are read and written on your device — no upload, no size limit, no daily cap.",
+    lede: "Merge, split, compress and sign PDFs, and convert images to PDF and back, in your browser. Your files are read and written on your device — no upload, no daily cap.",
     guide: [
       {
         t: "Several PDFs that belong together",

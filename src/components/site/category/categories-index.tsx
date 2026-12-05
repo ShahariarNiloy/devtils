@@ -16,6 +16,9 @@ const ORDER: ToolCategory[] = [
   "Image",
   "Encoding",
   "Code",
+  "Compare",
+  "Time",
+  "Data",
   "Design",
   "Calc",
   "Security",
@@ -27,19 +30,22 @@ const ORDER: ToolCategory[] = [
 const DESC: Partial<Record<ToolCategory, string>> = {
   JSON: "Format, validate, diff and convert JSON into types for TypeScript, Zod, Go, Python and Rust.",
   SEO: "Hreflang, canonicals, robots.txt, sitemaps, share cards and structured data — checked as you type.",
-  Text: "Regex, diffs, case conversion and word counts.",
+  Text: "Case conversion, word counts and Markdown preview.",
+  Compare: "Diff plain text or JSON, side by side.",
+  Time: "Unix timestamps and cron schedules.",
+  Data: "UUIDs and ULIDs: generate them or read one.",
   Image: "Compress to a size budget and make blur placeholders.",
   Encoding: "Base64, URL and HTML entity encoding, both ways.",
-  Code: "Readable SQL, XML, JavaScript, CSS and HTML.",
+  Code: "Readable SQL, XML, JavaScript, CSS and HTML; regex testing.",
   Design: "Colour formats and CSS units.",
-  Calc: "Timestamps, UUIDs, cron and file permissions.",
+  Calc: "File permissions (chmod).",
   Security: "Decode and verify JWTs, generate passwords.",
   Network: "Turn curl commands into code, build new ones, and take URLs apart.",
   PDF: "Merge, split, compress, sign and convert PDFs without uploading them.",
 };
 
 /** Short display names where the category key reads badly on a card. */
-const NAMES: Partial<Record<ToolCategory, string>> = { Calc: "Time & IDs" };
+const NAMES: Partial<Record<ToolCategory, string>> = { Time: "Date & time", Data: "Data & IDs" };
 
 /** Board badges: SEO is the newest category; one with nothing live yet is "Soon". */
 function badgeFor(c: ToolCategory, live: number): BrowseCategory["badge"] {

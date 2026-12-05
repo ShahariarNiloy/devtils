@@ -167,6 +167,8 @@ const CATEGORY_ICONS: Record<ToolCategory, LucideIcon> = {
   Code: Code,
   Design: Palette,
   Calc: Calculator,
+  Time: Clock,
+  Compare: GitCompare,
   Network: Globe,
   Security: Shield,
   Data: Table,

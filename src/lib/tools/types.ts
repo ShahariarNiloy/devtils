@@ -24,6 +24,8 @@ export type ToolCategory =
   | 'Code'
   | 'Design'
   | 'Calc'
+  | 'Time'
+  | 'Compare'
   | 'Network'
   | 'Security'
   | 'Data'
@@ -68,6 +70,12 @@ export interface Tool {
    * sort order is unambiguous and easy to adjust in one place.
    */
   order?: number;
+  /**
+   * Largest input the lab harness has seen this tool handle, e.g.
+   * "Tested to 49.9 MB". Not part of the registry data: the tool page
+   * fills it in on the server from the benchmark results.
+   */
+  testedLimit?: string;
 }
 
 /**
