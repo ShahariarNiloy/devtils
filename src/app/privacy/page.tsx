@@ -6,6 +6,8 @@ import {
   type LegalTldr,
 } from "@/components/site/legal";
 import { SITE_NAME } from "@/lib/site";
+import { RUM_ENABLED } from "@/lib/perf/rum-config";
+import { RUM_SECTION } from "./rum-section";
 
 const DESCRIPTION = `How ${SITE_NAME} handles your data. Short version: every tool runs in your browser; nothing leaves your device.`;
 
@@ -159,7 +161,7 @@ export default function PrivacyPage() {
         </>
       }
       tldr={TLDR}
-      sections={SECTIONS}
+      sections={RUM_ENABLED ? [...SECTIONS.slice(0, -2), RUM_SECTION, ...SECTIONS.slice(-2)] : SECTIONS}
       lastUpdated="Last updated: 2026-11-23."
     />
   );
