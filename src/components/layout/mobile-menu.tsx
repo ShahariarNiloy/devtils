@@ -6,6 +6,7 @@ import { CATEGORIES, SHOWCASE_TOOLS } from "@/lib/tools-registry";
 import { CATEGORY_TINT, type Tint } from "@/lib/tools/presentation";
 import { Dialog, DialogClose, DialogSheetContent, DialogTitle } from "@/components/primitives/dialog";
 import { BrandMark } from "./brand/brand-mark";
+import { NAV_LINKS } from "./nav-links";
 
 const TINT_BG: Record<Tint, string> = {
   clay: "bg-cat-clay",
@@ -21,12 +22,8 @@ const CATS = CATEGORIES.map((c) => ({
   href: `/tools/category/${c.toLowerCase().replace(/\./g, "-")}`,
 })).filter((c) => c.n > 0);
 
-const LINKS = [
-  { href: "/tools", label: "Tools", meta: String(SHOWCASE_TOOLS.length) },
-  { href: "/blog", label: "Blog", meta: "" },
-  { href: "/changelog", label: "What's new", meta: "" },
-  { href: "/faq", label: "FAQ", meta: "" },
-];
+// The header's links (nav-links.ts), in the same order; Tools shows its count.
+const LINKS = NAV_LINKS.map((l) => ({ ...l, meta: l.href === "/tools" ? String(SHOWCASE_TOOLS.length) : "" }));
 
 interface MobileMenuProps {
   open: boolean;

@@ -13,6 +13,7 @@ import { SEO_TITLES } from "@/lib/tools/seo-titles";
 import { RelatedReading } from "@/components/blog/related-reading";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { OG_HEIGHT, OG_WIDTH, ogImagePath } from "@/lib/og/url";
+import { testedLimitFor } from "@/lib/perf/results";
 
 /**
  * Statically pre-render only the LIVE tools. The other 151 registry
@@ -82,6 +83,12 @@ export async function generateMetadata({
   };
 }
 
+/** The tool, plus its measured maximum input (shown in the header, linked to /benchmarks). */
+function withLimit<T extends { slug: string }>(tool: T): T & { testedLimit?: string } {
+  const testedLimit = testedLimitFor(tool.slug);
+  return testedLimit ? { ...tool, testedLimit } : tool;
+}
+
 export default async function ToolPage({
   params,
 }: {
@@ -95,11 +102,10 @@ export default async function ToolPage({
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip text-base leading-[1.55]">
       <ToolJsonLd tool={tool} isLive={isLive} />
-      {/* Live tools start at their own title row (logo, breadcrumb and ⌘K
-          live there); the site nav only frames the coming-soon page. */}
-      {!isLive && <Header variant="tool" />}
+      {/* The site nav on every page; compact here, above the tool's own title row. */}
+      <Header variant="tool" />
       <main id="main" className="flex-1">
-        {isLive ? <ToolRenderer slug={slug} tool={tool} /> : <ComingSoon tool={tool} />}
+        {isLive ? <ToolRenderer slug={slug} tool={withLimit(tool)} /> : <ComingSoon tool={tool} />}
         {isLive ? <RelatedReading slug={slug} /> : null}
       </main>
       <HomeFooter variant="compact" wide />

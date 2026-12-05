@@ -10,127 +10,77 @@ import {
 import { cn } from "@/lib/cn";
 import { BrandMark, Keycap } from "./brand/brand-mark";
 import { MobileMenu } from "./mobile-menu";
+import { NAV_LINKS } from "./nav-links";
+import { ModKey } from "@/components/shared/mod-key";
 
 /**
- * Where the nav is rendered. The v2 mockups differ only in the links that
- * are shown and the right-hand action:
- *   - landing   → ⌘K hint + "Open tools"
- *   - catalogue → "Request a tool"  (Tools is the current page)
- *   - tool      → "Jump to tool ⌘K" (Tools is the current section)
- *   - blog      → "Search ⌘K"       (Blog is the current section)
- *   - site      → "Search ⌘K"       (Tools is the current section; SitePage
- *                 boards: categories index and category pages)
+ * Which page the nav is on. Every page gets the same links in the same
+ * order (nav-links.ts) and the same ⌘K / Ctrl K search; the variant only
+ * marks the current section, and `tool` is a compact version for tool pages.
  */
 export type HeaderVariant = "landing" | "catalogue" | "tool" | "blog" | "site";
 
-interface NavLink {
-  href: string;
-  label: string;
-}
+const CURRENT: Record<HeaderVariant, string | null> = {
+  landing: null,
+  catalogue: "/tools",
+  tool: "/tools",
+  site: "/tools/category",
+  blog: "/blog",
+};
 
-const LANDING_LINKS: NavLink[] = [
-  { href: "/tools", label: "Tools" },
-  { href: "/blog", label: "Blog" },
-  { href: "/tools/category", label: "Categories" },
-  { href: "/changelog", label: "Changelog" },
-  { href: "/faq", label: "FAQ" },
-];
-
-const SECTION_LINKS: NavLink[] = [
-  { href: "/tools", label: "Tools" },
-  { href: "/blog", label: "Blog" },
-  { href: "/changelog", label: "Changelog" },
-  { href: "/faq", label: "FAQ" },
-];
-
-/** Floating glass nav (v2). Not sticky — it sits 16px below the viewport top. */
+/**
+ * Floating glass nav (v2). Not sticky — it sits below the viewport top. It
+ * owns the command palette on every page; other buttons open it with
+ * `openCommandPalette()`.
+ */
 export function Header({ variant = "landing" }: { variant?: HeaderVariant }) {
-  const { open, setOpen, hint } = useCommandPalette();
+  const { open, setOpen } = useCommandPalette();
   const [menuOpen, setMenuOpen] = useState(false);
-  const links = variant === "landing" ? LANDING_LINKS : SECTION_LINKS;
-  const mod = hint.startsWith("⌘") ? "⌘" : "Ctrl";
+  const current = CURRENT[variant];
+  const compact = variant === "tool";
 
   return (
-    <div className="relative z-[5] flex justify-center px-5 pt-4">
+    <div className={cn("relative z-[5] flex justify-center px-5", compact ? "pt-3" : "pt-4")}>
       <nav
         aria-label="Primary"
-        className="surface-glass flex w-full max-w-[1000px] flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border border-border py-2.5 pr-3 pl-[18px]"
+        className={cn(
+          "surface-glass flex w-full flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border border-border pr-3 pl-[18px]",
+          compact ? "max-w-[1400px] py-1.5" : "max-w-[1000px] py-2.5",
+        )}
       >
-        <Link href="/" aria-label="utilyx — home" className="text-text hover:text-text">
+        <Link href="/" aria-label="utilyx — home" className="flex min-h-11 items-center text-text hover:text-text">
           <BrandMark />
         </Link>
 
-        {/* ≥ sm: inline links + action */}
+        {/* ≥ sm: inline links + search */}
         <div className="hidden grow flex-wrap justify-center gap-[22px] text-sm sm:flex">
-          {links.map((l) => {
-            const current =
-              variant === "blog" ? l.href === "/blog" : variant !== "landing" && l.href === "/tools";
-            return (
-              <Link
-                key={l.href}
-                href={l.href}
-                aria-current={current ? "page" : undefined}
-                className={cn(
-                  "transition-colors hover:text-text",
-                  current ? "font-semibold text-text" : "text-text-tertiary",
-                )}
-              >
-                {l.label}
-              </Link>
-            );
-          })}
+          {NAV_LINKS.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              aria-current={l.href === current ? "page" : undefined}
+              className={cn(
+                "transition-colors hover:text-text",
+                l.href === current ? "font-semibold text-text" : "text-text-tertiary",
+              )}
+            >
+              {l.label}
+            </Link>
+          ))}
         </div>
 
-        {variant === "landing" && (
-          <>
-            <button
-              type="button"
-              onClick={() => setOpen(true)}
-              aria-label="Open command palette"
-              className="hidden items-center gap-1.5 rounded-md sm:flex"
-            >
-              <Keycap>{mod}</Keycap>
-              <Keycap>K</Keycap>
-            </button>
-            <Link
-              href="/tools"
-              className="btn-action hidden min-h-9 items-center rounded-[9px] px-3.5 text-sm font-semibold sm:inline-flex"
-            >
-              Open tools
-            </Link>
-          </>
-        )}
-        {variant === "catalogue" && (
-          <Link
-            href="/request"
-            className="btn-action hidden min-h-9 items-center rounded-[9px] px-3.5 text-sm font-semibold sm:inline-flex"
-          >
-            Request a tool
-          </Link>
-        )}
-        {variant === "tool" && (
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            className="hidden items-center gap-1.5 text-xs text-text-tertiary transition-colors hover:text-text sm:flex"
-          >
-            Jump to tool
-            <Keycap className="text-[11px]">{mod}</Keycap>
-            <Keycap className="text-[11px]">K</Keycap>
-          </button>
-        )}
-
-        {(variant === "blog" || variant === "site") && (
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            className="hidden min-h-9 items-center gap-1.5 text-xs text-text-tertiary transition-colors hover:text-text sm:flex"
-          >
-            Search
-            <Keycap className="text-[11px]">{mod}</Keycap>
-            <Keycap className="text-[11px]">K</Keycap>
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-keyshortcuts="Meta+K Control+K"
+          className="hidden min-h-9 items-center gap-1.5 text-xs text-text-tertiary transition-colors hover:text-text sm:flex"
+        >
+          Search
+          <Keycap className="text-[11px]">
+            <ModKey />
+          </Keycap>
+          <Keycap className="text-[11px]">K</Keycap>
+        </button>
 
         {/* < sm: search + menu */}
         <span className="grow sm:hidden" />
