@@ -155,3 +155,16 @@ export function decodeEntities(input: string): EntityDecodeResult {
 export function looksEscaped(s: string): boolean {
   return /&(#[xX][0-9a-fA-F]+|#\d+|[A-Za-z][A-Za-z0-9]*);/.test(s) && !/[<>]/.test(s);
 }
+
+export interface EntityTask {
+  input: string;
+  encode: boolean;
+  opts: EntityEncodeOptions;
+}
+
+export type EntityTaskResult = { encoded: EntityEncodeResult; decoded: null } | { encoded: null; decoded: EntityDecodeResult };
+
+/** Encode or decode in one call, so the whole job can run in a worker. */
+export function runEntityTask({ input, encode, opts }: EntityTask): EntityTaskResult {
+  return encode ? { encoded: encodeEntities(input, opts), decoded: null } : { encoded: null, decoded: decodeEntities(input) };
+}

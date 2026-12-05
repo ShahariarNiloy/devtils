@@ -11,6 +11,12 @@ import {
   type LanguageId,
 } from "./code-formatter.lib";
 import { useLiveText } from "./use-live-text";
+import { createTaskRunner, type TaskRunner } from "@/components/layout/tool-perf/task-runner";
+import { useToolTimingMark } from "@/components/layout/tool-perf/use-tool-timing";
+import { debounceFor, shouldUseWorker } from "@/lib/perf/thresholds";
+
+type CodeTask = { code: string; language: LanguageId; options: FormatOptions };
+const createWorker = () => new Worker(new URL("./code-formatter.worker.ts", import.meta.url));
 
 /**
  * State + debounced formatting for the code-formatter UI.
@@ -25,7 +31,6 @@ import { useLiveText } from "./use-live-text";
  * one-shot plugin import (only fires on first format per language).
  */
 
-const DEBOUNCE_MS = 250;
 const SAMPLES: Record<LanguageId, string> = {
   javascript: `const greet = (name) => {if (!name) {return 'Hello, stranger';} const hour = new Date().getHours(); return hour < 12 ? \`Good morning, \${name}\` : \`Hello, \${name}\`;}; export default greet;`,
   typescript: `interface User{id:number;name:string;email?:string;}function getUser(id:number):User{return{id,name:"a",email:"a@b.com"};}const list:User[]=[1,2,3].map(i=>getUser(i));`,
@@ -91,6 +96,10 @@ export function useCodeFormatter(): CodeFormatterState {
   // Monotonic counter so a slow in-flight format doesn't overwrite a
   // newer result that finished first.
   const requestId = useRef<number>(0);
+  // Large inputs format in a worker (shared runner): Prettier froze the page
+  // for over a second on a 1 MB minified bundle.
+  const runner = useRef<TaskRunner<CodeTask, FormatResult> | null>(null);
+  useEffect(() => () => runner.current?.dispose(), []);
 
   // Debounced format. Re-runs on every input/language/option change.
   // The `setPending(true)` at the top is a legitimate effect-bridging
@@ -102,11 +111,16 @@ export function useCodeFormatter(): CodeFormatterState {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPending(true);
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
+    const run = () => {
       const id = ++requestId.current;
       const started = performance.now();
-      void format(input, language, options).then((result: FormatResult) => {
-        if (id !== requestId.current) return; // a newer request superseded us
+      const job: Promise<FormatResult | null> = shouldUseWorker(input.length)
+        ? (runner.current ??= createTaskRunner<CodeTask, FormatResult>(createWorker))
+            .run({ code: input, language, options })
+            .then((o) => (o.status === "done" ? o.output : o.status === "error" ? { ok: false, error: o.error } : null))
+        : format(input, language, options);
+      void job.then((result) => {
+        if (!result || id !== requestId.current) return; // a newer request superseded us
         const ms = Math.round(performance.now() - started);
         setElapsed(ms);
         if (result.ok) {
@@ -121,11 +135,16 @@ export function useCodeFormatter(): CodeFormatterState {
         }
         setPending(false);
       });
-    }, DEBOUNCE_MS);
+    };
+    // Small inputs format immediately; only large ones wait for typing to pause.
+    const delay = debounceFor(input.length);
+    if (delay === 0) run();
+    else timer.current = setTimeout(run, delay);
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
   }, [input, language, options]);
+  useToolTimingMark(input, !pending, input.length, shouldUseWorker(input.length) ? "worker" : "sync");
 
   const setOption = useCallback(
     <K extends keyof FormatOptions>(key: K, value: FormatOptions[K]) => {

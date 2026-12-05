@@ -68,6 +68,9 @@ export function buildHreflangSitemap(raw: string, opts: SitemapOptions): Sitemap
       }
       seenLoc.set(a.url, `row ${ri + 1}, ${a.lang}`);
       count++;
+      // Past the protocol's limit the file can't be used anyway; keep counting
+      // but stop building XML (10,000 pages × 50 locales would be gigabytes).
+      if (count > MAX_URLS) continue;
       xml.push("  <url>", `    <loc>${escapeXml(a.url)}</loc>`);
       if (opts.lastmod && opts.today) xml.push(`    <lastmod>${opts.today}</lastmod>`);
       for (const b of alts) {
@@ -86,7 +89,7 @@ export function buildHreflangSitemap(raw: string, opts: SitemapOptions): Sitemap
       `${count} <url> ${count === 1 ? "entry" : "entries"} for ${pages.length} ${pages.length === 1 ? "page" : "pages"} in ${heads.length} ${heads.length === 1 ? "locale" : "locales"}. Each version lists every alternate, including itself.`,
     );
   }
-  if (count > MAX_URLS) push("err", "Over 50,000 URLs. Split into several sitemaps with a sitemap index.");
+  if (count > MAX_URLS) push("err", `${count.toLocaleString("en-US")} URLs is over the 50,000 limit. The output below stops at the first 50,000; split the rest into more sitemaps with a sitemap index.`);
   const out = heads.length ? xml.join("\n") : "";
   if (new TextEncoder().encode(out).length > MAX_BYTES) push("err", "Over 50 MB uncompressed. Split into several sitemaps with a sitemap index.");
   if (heads.length && !hasProblems(checks)) push("ok", "Ready to upload. Reference it from robots.txt or Search Console.");

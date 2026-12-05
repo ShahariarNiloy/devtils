@@ -18,7 +18,10 @@ import {
 import { useShortcut } from "@/lib/keyboard";
 import type { Tool } from "@/lib/tools-registry";
 import { HtmlEntityContent, seoData } from "./content";
-import { ENTITY_SAMPLE, decodeEntities, encodeEntities, looksEscaped } from "./html-entity.lib";
+import { ENTITY_SAMPLE, looksEscaped, runEntityTask } from "./html-entity.lib";
+import { useWorkerTask } from "@/components/layout/tool-perf/use-worker-task";
+
+const createWorker = () => new Worker(new URL("./html-entity.worker.ts", import.meta.url));
 
 const chars = (n: number) => `${n.toLocaleString()} chars`;
 
@@ -30,8 +33,11 @@ export function HtmlEntity({ tool }: { tool: Tool }) {
   const [quotes, setQuotes] = useState(true);
   const enc = mode === "encode";
 
-  const encoded = useMemo(() => (enc ? encodeEntities(input, { nonAscii, preferNamed, quotes }) : null), [enc, input, nonAscii, preferNamed, quotes]);
-  const decoded = useMemo(() => (enc ? null : decodeEntities(input)), [enc, input]);
+  // Small inputs on every keystroke; large ones in a worker (shared runner).
+  const task = useMemo(() => ({ input, encode: enc, opts: { nonAscii, preferNamed, quotes } }), [input, enc, nonAscii, preferNamed, quotes]);
+  const { output: result } = useWorkerTask({ input: task, size: input.length, compute: runEntityTask, createWorker });
+  const encoded = result?.encoded ?? null;
+  const decoded = result?.decoded ?? null;
   const output = encoded?.output ?? decoded?.output ?? "";
 
   const swap = useCallback(() => {

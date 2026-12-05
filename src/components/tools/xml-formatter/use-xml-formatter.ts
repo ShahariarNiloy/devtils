@@ -20,8 +20,12 @@ import {
   shareHashFor,
 } from "./xml-share";
 import { useLiveText } from "@/components/tools/code-formatter/use-live-text";
+import { createTaskRunner, type TaskRunner } from "@/components/layout/tool-perf/task-runner";
+import { useToolTimingMark } from "@/components/layout/tool-perf/use-tool-timing";
+import { debounceFor, shouldUseWorker } from "@/lib/perf/thresholds";
+import type { XmlTask } from "./xml-formatter.worker";
 
-const DEBOUNCE_MS = 250;
+const createWorker = () => new Worker(new URL("./xml-formatter.worker.ts", import.meta.url));
 const STORAGE_KEY = "xml-formatter:flavor";
 
 /**
@@ -100,6 +104,9 @@ export function useXmlFormatter(): XmlFormatterState {
 
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const requestId = useRef<number>(0);
+  // Large documents format in a worker (shared runner), so the page stays usable.
+  const runner = useRef<TaskRunner<XmlTask, FormatResult> | null>(null);
+  useEffect(() => () => runner.current?.dispose(), []);
 
   // Resolve "auto" once per input change so the rest of the hook + UI
   // can deal in concrete flavors only.
@@ -149,12 +156,14 @@ export function useXmlFormatter(): XmlFormatterState {
     }
   }, [flavor, hydrated]);
 
-  // ── Debounced format / minify / json ───────────────────────────────
+  // ── Format / minify / json ─────────────────────────────────────────
+  // Small inputs run immediately (no debounce); large ones wait for typing
+  // to pause and run in a worker (shared size thresholds).
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPending(true);
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
+    const run = () => {
       const id = ++requestId.current;
       const started = performance.now();
       const finish = (result: FormatResult) => {
@@ -171,6 +180,16 @@ export function useXmlFormatter(): XmlFormatterState {
         setPending(false);
       };
 
+      const opts = applyFlavor(options, effectiveFlavor);
+      if (shouldUseWorker(input.length)) {
+        void (runner.current ??= createTaskRunner<XmlTask, FormatResult>(createWorker))
+          .run({ xml: input, mode, options: opts })
+          .then((o) => {
+            if (o.status === "done") finish(o.output);
+            else if (o.status === "error") finish({ ok: false, error: o.error });
+          });
+        return;
+      }
       if (mode === "minify") {
         finish({ ok: true, output: minify(input) });
         return;
@@ -179,13 +198,16 @@ export function useXmlFormatter(): XmlFormatterState {
         void xmlToJson(input).then(finish);
         return;
       }
-      const opts = applyFlavor(options, effectiveFlavor);
       void format(input, opts).then(finish);
-    }, DEBOUNCE_MS);
+    };
+    const delay = debounceFor(input.length);
+    if (delay === 0) run();
+    else timer.current = setTimeout(run, delay);
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
   }, [input, options, effectiveFlavor, mode]);
+  useToolTimingMark(input, !pending, input.length, shouldUseWorker(input.length) ? "worker" : "sync");
 
   // ── Derived ────────────────────────────────────────────────────────
   const stats = useMemo(() => statsFor(input, output), [input, output]);

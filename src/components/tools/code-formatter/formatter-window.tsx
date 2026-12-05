@@ -14,7 +14,6 @@ import {
 } from "@/components/primitives/dropdown-menu";
 import { flushPendingEdits, LazyCodeEditor, type CodeLanguage } from "@/components/primitives/code-editor";
 import { Tooltip } from "@/components/primitives/tooltip";
-import { CodeView } from "@/components/tools/json-formatter/views/code-view";
 import { cn } from "@/lib/cn";
 import { highlight, type Lang } from "@/lib/highlight";
 import { FileText, MoreHorizontal } from "lucide-react";
@@ -30,10 +29,11 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { splitHighlightedLines } from "./split-lines.lib";
+import { VirtualLines } from "@/components/layout/tool-perf/virtual-lines";
+import { HIGHLIGHT_MAX_CHARS, VIRTUALIZE_MIN_LINES } from "@/lib/perf/thresholds";
 import { Dropdown } from "@/components/primitives/select";
+import { withKeys } from "@/components/shared/mod-key";
 
-/** Above this many output lines, fall back to the single-<pre> CodeView. */
-const MAX_LINE_ROWS = 4000;
 const MAX_HIGHLIGHT = 1_000_000;
 
 // ── Window ─────────────────────────────────────────────────────────────
@@ -230,7 +230,7 @@ export function MoreMenu({ children, label = "More options" }: { children: React
 
 /** Right-aligned shortcut hint inside a menu row. */
 export function MenuHint({ children }: { children: ReactNode }) {
-  return <span className="ml-auto pl-3 font-mono text-[11px] text-text-faint">{children}</span>;
+  return <span className="ml-auto pl-3 font-mono text-[11px] text-text-faint">{withKeys(children)}</span>;
 }
 
 // ── Panes ──────────────────────────────────────────────────────────────
@@ -321,6 +321,9 @@ export function InputEditor({
   return (
     <LazyCodeEditor
       language={EDITOR_LANG[lang] ?? "plain"}
+      // No colouring above the shared threshold: on a 1 MB minified bundle the
+      // highlighter's parse was the main thread's longest task (~80 ms).
+      highlightMax={HIGHLIGHT_MAX_CHARS}
       value={value}
       onChange={onChange}
       placeholder={placeholder}
@@ -399,18 +402,26 @@ export function OutputPane({
  * Very long outputs fall back to the single-<pre> CodeView.
  */
 export function OutputLines({ text, lang, placeholder = "Output will appear here." }: { text: string; lang: Lang; placeholder?: string }) {
-  const html = useMemo(() => (text ? highlight(text, lang, MAX_HIGHLIGHT) : ""), [text, lang]);
-  const lines = useMemo(() => (html ? splitHighlightedLines(html) : []), [html]);
+  // Past the size threshold the output is shown uncoloured, and past a few
+  // hundred lines it is windowed (shared VirtualLines): rendering a 30,000-line
+  // result as rows froze the page for over a second.
+  const colour = text.length <= HIGHLIGHT_MAX_CHARS;
+  const html = useMemo(() => (text && colour ? highlight(text, lang, MAX_HIGHLIGHT) : ""), [text, lang, colour]);
+  const lines = useMemo(() => (html ? splitHighlightedLines(html) : text ? text.split("\n") : []), [html, text]);
+  const height = "max(var(--ws-min,440px),calc(100dvh - var(--chrome-top,165px) - 176px))";
   const scroll = "h-[max(var(--ws-min,440px),calc(100dvh-var(--chrome-top,165px)-176px))] grow overflow-auto";
 
   if (!text) {
     return <p className="px-4 py-3.5 font-mono text-[12.5px] text-text-faint sm:text-[13px]">{placeholder}</p>;
   }
-  if (lines.length > MAX_LINE_ROWS) {
+  if (lines.length > VIRTUALIZE_MIN_LINES) {
     return (
-      <div className="h-[max(var(--ws-min,440px),calc(100dvh-var(--chrome-top,165px)-176px))] min-h-0">
-        <CodeView variant="v2" value={text} highlighted={html} indent="2" lang={lang} maxHighlightSize={MAX_HIGHLIGHT} />
-      </div>
+      <VirtualLines
+        count={lines.length}
+        height={height}
+        className="py-3.5 text-syntax-plain"
+        renderLine={(i) => (colour ? <span dangerouslySetInnerHTML={{ __html: lines[i] || " " }} /> : lines[i] || " ")}
+      />
     );
   }
   return (
@@ -421,10 +432,11 @@ export function OutputLines({ text, lang, placeholder = "Output will appear here
             <span aria-hidden className="w-10 shrink-0 select-none pr-3 text-right text-text-ghost sm:w-12">
               {i + 1}
             </span>
-            <span
-              className="min-w-0 whitespace-pre-wrap break-words pr-3.5"
-              dangerouslySetInnerHTML={{ __html: l || " " }}
-            />
+            {colour ? (
+              <span className="min-w-0 whitespace-pre-wrap break-words pr-3.5" dangerouslySetInnerHTML={{ __html: l || " " }} />
+            ) : (
+              <span className="min-w-0 whitespace-pre-wrap break-words pr-3.5">{l || " "}</span>
+            )}
           </div>
         ))}
       </div>

@@ -158,3 +158,19 @@ export function textStats(input: string): TextStats {
 }
 
 export const SAMPLE_INPUT = "user profile settings\nAPI response handler\nlast_login_at\nisVisibleOnMobile";
+
+export interface ConvertAllResult {
+  stats: TextStats;
+  outputs: { id: CaseId; output: string }[];
+}
+
+/** Stats plus every requested conversion — the whole job, so it can run in a worker. */
+export function convertAll(input: string, ids: readonly CaseId[]): ConvertAllResult {
+  return {
+    stats: textStats(input),
+    outputs: ids.map((id) => {
+      const def = cases.find((c) => c.id === id);
+      return { id, output: def ? convertLines(def, input) : "" };
+    }),
+  };
+}

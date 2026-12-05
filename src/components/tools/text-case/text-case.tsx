@@ -13,24 +13,33 @@ import { Clipboard, MoreHorizontal, RotateCcw } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { CaseConverterContent, seoData } from "./content";
-import { cases, convertLines, SAMPLE_INPUT, textStats } from "./text-case.lib";
+import { useWorkerTask } from "@/components/layout/tool-perf/use-worker-task";
+import { flushPendingEdits, LazyCodeEditor } from "@/components/primitives/code-editor";
+import { PreviewNote } from "@/components/layout/tool-perf/preview-note";
+import { previewOf } from "@/lib/perf/thresholds";
+import { cases, convertAll, SAMPLE_INPUT, type CaseId, type ConvertAllResult } from "./text-case.lib";
 
 const PRIMARY_COUNT = cases.filter((c) => c.primary).length;
 const EXTRA_COUNT = cases.length - PRIMARY_COUNT;
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+const compute = ({ text, ids }: { text: string; ids: CaseId[] }) => convertAll(text, ids);
+const createWorker = () => new Worker(new URL("./text-case.worker.ts", import.meta.url));
+/** Characters shown per result card; ten cards share one panel. */
+const PREVIEW_CHARS = 2_000;
+const NONE: ConvertAllResult = { stats: { lines: 0, totalLines: 0, words: 0 }, outputs: [] };
 
 export function TextCase({ tool }: { tool: Tool }) {
   const [input, setInput] = useState(SAMPLE_INPUT);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const inputRef = useRef<HTMLDivElement>(null);
 
   // `/` focuses the input — consistent with the other tools. ignoreInEditable
   // so typing a literal "/" inside the textarea still works.
   useShortcut({ key: "/", ignoreInEditable: true, label: "Focus input" }, (e) => {
     e.preventDefault();
-    inputRef.current?.focus();
+    inputRef.current?.querySelector<HTMLElement>(".cm-content")?.focus();
   });
 
   // "Copied" reverts after a beat.
@@ -40,17 +49,24 @@ export function TextCase({ tool }: { tool: Tool }) {
     return () => clearTimeout(t);
   }, [copiedId]);
 
-  const stats = useMemo(() => textStats(input), [input]);
   const visible = useMemo(() => (showAll ? cases : cases.filter((c) => c.primary)), [showAll]);
+  // Small inputs convert on every keystroke; large ones in a worker (shared runner),
+  // keeping the previous result on screen until the new one is ready.
+  const task = useMemo(() => ({ text: input, ids: visible.map((c) => c.id) }), [input, visible]);
+  const { output: result = NONE } = useWorkerTask({ input: task, size: input.length, compute, createWorker });
+  const stats = result.stats;
   const conversions = useMemo(
-    () => visible.map((c) => ({ ...c, output: convertLines(c, input) })),
-    [visible, input],
+    () => visible.map((c) => ({ ...c, output: result.outputs.find((o) => o.id === c.id)?.output ?? "" })),
+    [visible, result],
   );
 
   const onPaste = async () => {
     try {
       const text = await navigator.clipboard.readText();
-      if (text) setInput(text);
+      if (text) {
+        flushPendingEdits();
+        setInput(text);
+      }
     } catch {
       toast.error("Couldn't read clipboard");
     }
@@ -73,16 +89,19 @@ export function TextCase({ tool }: { tool: Tool }) {
           {/* Input */}
           <div className="flex min-w-0 flex-[1_1_320px] flex-col border-border-subtle max-sm:border-b sm:border-r">
             <div className="flex min-h-[46px] items-center gap-2 border-b border-border-subtle pr-2 pl-4">
-              <label htmlFor="cs-in" className="text-[13px] font-bold text-text">
+              <span className="text-[13px] font-bold text-text">
                 Text
-              </label>
+              </span>
               <span className="text-xs text-text-faint">
                 {plural(stats.lines, "line")} · {plural(stats.words, "word")}
               </span>
               <span className="grow" />
               <button
                 type="button"
-                onClick={() => setInput("")}
+                onClick={() => {
+                  flushPendingEdits();
+                  setInput("");
+                }}
                 disabled={!input}
                 className="min-h-9 cursor-pointer rounded-lg px-2.5 text-xs font-semibold text-text-tertiary transition-colors hover:bg-white/6 hover:text-text disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-text-tertiary"
               >
@@ -103,22 +122,36 @@ export function TextCase({ tool }: { tool: Tool }) {
                     <Clipboard size={14} aria-hidden />
                     Paste from clipboard
                   </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => setInput(SAMPLE_INPUT)}>
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      flushPendingEdits();
+                      setInput(SAMPLE_INPUT);
+                    }}
+                  >
                     <RotateCcw size={14} aria-hidden />
                     Load sample
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
-            <textarea
-              id="cs-in"
-              ref={inputRef}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              spellCheck={false}
-              placeholder="Type or paste words, one item per line"
-              className="m-0 min-h-[220px] grow resize-none border-0 bg-transparent p-4 font-mono text-base leading-[1.8] text-text outline-none placeholder:text-placeholder"
-            />
+            {/* The shared editor draws only the lines on screen; a <textarea>
+                laid out a 10 MB input in full (2.6 s). */}
+            <div id="cs-in" ref={inputRef} className="relative min-h-[220px] grow">
+              <div className="absolute inset-0">
+                <LazyCodeEditor
+                  value={input}
+                  onChange={setInput}
+                  language="plain"
+                  wrap
+                  lineNumbers={false}
+                  lineHeight={1.8}
+                  padding="16px"
+                  ariaLabel="Text"
+                  placeholder="Type or paste words, one item per line"
+                  className="h-full text-base"
+                />
+              </div>
+            </div>
           </div>
 
           {/* Results */}
@@ -140,11 +173,13 @@ export function TextCase({ tool }: { tool: Tool }) {
                       {copied ? "Copied" : "Copy"}
                     </button>
                   </div>
+                  {/* A capped preview: laying out ten copies of a 1 MB line froze the page. Copy gives the full text. */}
                   <pre
                     className={`m-0 font-mono text-base leading-[1.6] break-all whitespace-pre-wrap ${empty ? "text-text-ghost" : "text-text"}`}
                   >
-                    {empty ? "—" : c.output}
+                    {empty ? "—" : previewOf(c.output, PREVIEW_CHARS).text}
                   </pre>
+                  <PreviewNote hidden={previewOf(c.output, PREVIEW_CHARS).hidden} total={c.output.length} />
                 </div>
               );
             })}

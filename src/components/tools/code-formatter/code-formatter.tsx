@@ -12,7 +12,10 @@ import {
 } from "@/components/primitives/dropdown-menu";
 import { useShortcut } from "@/lib/keyboard";
 import type { Tool } from "@/lib/tools-registry";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Loader2 } from "lucide-react";
+import { useDelayedFlag } from "@/components/layout/tool-perf/use-delayed-flag";
+import { SYNC_MAX_CHARS } from "@/lib/perf/thresholds";
+import { formatBytes } from "@/components/tools/json-formatter/json-formatter.lib";
 import { useCallback, useRef } from "react";
 import { toast } from "sonner";
 import { getLanguage, LANGUAGES, toHighlighterLang, type LanguageId } from "./code-formatter.lib";
@@ -237,7 +240,10 @@ export function CodeFormatter({ tool }: { tool: Tool }) {
               />
             </InputPane>
             <OutputPane label={lang.label} summary={output ? linesLabel(outLines) : undefined} onCopy={onCopy} canCopy={!!output} error={errorText}>
-              <OutputLines text={output} lang={hLang} placeholder={s.error ? `Fix the ${lang.label} on the left to see output.` : undefined} />
+              <div className="relative flex min-h-0 flex-1 flex-col">
+                <FormattingNote active={s.pending && s.input.length > SYNC_MAX_CHARS} chars={s.input.length} />
+                <OutputLines text={output} lang={hLang} placeholder={s.error ? `Fix the ${lang.label} on the left to see output.` : undefined} />
+              </div>
             </OutputPane>
           </PaneRow>
 
@@ -247,5 +253,27 @@ export function CodeFormatter({ tool }: { tool: Tool }) {
 
       <CodeFormatterContent />
     </ToolShell>
+  );
+}
+
+/**
+ * "Formatting 1.0 MB…" over the output while a large input is in the worker,
+ * shown only after 150 ms (shared PROGRESS_DELAY_MS) so quick formats never
+ * flash it. Its own component: the delay timer's state changes re-render
+ * only this note. When it lived in CodeFormatter, the reset as the result
+ * arrived rendered the whole tool a second time (a 69 ms freeze at 1 MB, 4×).
+ * An overlay, so showing it never resizes the panes.
+ */
+function FormattingNote({ active, chars }: { active: boolean; chars: number }) {
+  const show = useDelayedFlag(active);
+  if (!show) return null;
+  return (
+    <div
+      role="status"
+      className="surface-glass pointer-events-none absolute top-2 right-3 z-10 flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs text-text-tertiary"
+    >
+      <Loader2 size={13} aria-hidden className="animate-spin" />
+      Formatting {formatBytes(chars)}… the previous result stays until the new one is ready.
+    </div>
   );
 }

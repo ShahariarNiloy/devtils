@@ -1,7 +1,8 @@
 "use client";
 
 import { Download, Eraser, RotateCcw } from "lucide-react";
-import { useDeferredValue, useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
+import { useWorkerTask } from "@/components/layout/tool-perf/use-worker-task";
 import { ToolShell } from "@/components/layout/tool-shell";
 import type { Tool } from "@/lib/tools-registry";
 import {
@@ -15,11 +16,14 @@ import {
   downloadText,
 } from "../seo-shared";
 import { HreflangSitemapContent, seoData } from "./content";
-import { SAMPLE_CSV, buildHreflangSitemap } from "./hreflang-sitemap.lib";
+import { SAMPLE_CSV, buildHreflangSitemap, type SitemapOptions, type SitemapResult } from "./hreflang-sitemap.lib";
 
 type OptionId = "lastmod" | "xdef";
 
 const noopSubscribe = () => () => {};
+const EMPTY: SitemapResult = { xml: "", checks: [], urlCount: 0 };
+const compute = ({ csv, opts }: { csv: string; opts: SitemapOptions }) => buildHreflangSitemap(csv, opts);
+const createWorker = () => new Worker(new URL("./hreflang-sitemap.worker.ts", import.meta.url));
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
 export function HreflangSitemap({ tool }: { tool: Tool }) {
@@ -28,12 +32,10 @@ export function HreflangSitemap({ tool }: { tool: Tool }) {
   const [firstIsXDefault, setFirstIsXDefault] = useState(false);
   // Today's date only exists on the client; the static HTML renders without lastmod.
   const today = useSyncExternalStore(noopSubscribe, todayIso, () => "");
-  const deferredCsv = useDeferredValue(csv);
-
-  const result = useMemo(
-    () => buildHreflangSitemap(deferredCsv, { lastmod, firstIsXDefault, today }),
-    [deferredCsv, lastmod, firstIsXDefault, today],
-  );
+  // Small tables build on every keystroke; big ones in a worker (shared runner).
+  const task = useMemo(() => ({ csv, opts: { lastmod, firstIsXDefault, today } }), [csv, lastmod, firstIsXDefault, today]);
+  const { output, error } = useWorkerTask({ input: task, size: csv.length, compute, createWorker });
+  const result = error ? { ...EMPTY, checks: [{ level: "err" as const, text: error }] } : (output ?? EMPTY);
 
   const toggle = (id: OptionId) => (id === "lastmod" ? setLastmod((v) => !v) : setFirstIsXDefault((v) => !v));
 
