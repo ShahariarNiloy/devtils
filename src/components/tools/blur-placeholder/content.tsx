@@ -36,7 +36,7 @@ export const seoData = {
     {
       question: "Is my image uploaded?",
       answer:
-        "No. The image is drawn onto a canvas in this tab and every format is worked out there, so there's no file size limit and nothing to wait for.",
+        "No. The image is drawn onto a canvas in this tab and every format is worked out there, so the file never leaves your device. The largest image we have tested is on the benchmarks page.",
     },
     {
       question: "What size should the placeholder be?",

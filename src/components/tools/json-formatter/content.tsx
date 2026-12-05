@@ -1,7 +1,7 @@
 import { ToolContent } from "@/components/shared/tool-content";
 
 export const seoData = {
-  intro: "A full JSON workspace: format, minify, validate, sort, repair, and explore. The editor draws only the lines on screen, so typing stays instant even in multi-megabyte documents. Five view modes — Code, Tree, Table, Graph, Path — let you pick the right lens for the document at hand. JSONPath queries, fuzzy search, structural diff, and ten output formats round out the tool.",
+  intro: "A full JSON workspace: format, minify, validate, sort, repair, and explore. The editor draws only the lines on screen, so multi-megabyte documents stay editable. Five view modes — Code, Tree, Table, Graph, Path — let you pick the right lens for the document at hand. JSONPath queries, fuzzy search, structural diff, and ten output formats round out the tool.",
   usesTitle: "What people use it for",
   usesNote: "Five jobs it does better than a text editor.",
   useCases: [
@@ -50,7 +50,7 @@ export const seoData = {
         {
           question: "How large a JSON file can it handle?",
           answer:
-            "Paste any size; uploaded files can be up to 50 MB. The editor only draws the lines on screen, so typing stays instant even on a 20 MB document, and parsing above ~250 KB runs in a background worker so the page never freezes. Above 1 MB, syntax colouring switches off (like VS Code does for huge files) to keep keystrokes fast. Some extras scale back on very large documents: drafts over 1 MB aren't autosaved, and share links are limited to about 256 KB compressed.",
+            "Paste any size; uploaded files can be up to 50 MB. The editor only draws the lines on screen, and parsing above ~250 KB runs in a background worker, so the page stays usable while a large file loads. Above 1 MB, syntax colouring switches off (like VS Code does for huge files) to keep keystrokes fast. Some extras scale back on very large documents: drafts over 1 MB aren't autosaved, and share links are limited to about 256 KB compressed.",
         },
         {
           question: "What does the Repair feature do?",

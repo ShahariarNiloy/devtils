@@ -54,7 +54,7 @@ export const META_DESCRIPTIONS: Record<string, string> = {
   "curl-to-php":
     "Convert a curl command to PHP Guzzle code: headers, query, json, form_params, multipart, auth and timeout options. Free, runs in your browser.",
   "merge-pdf":
-    "Merge PDF files in your browser: reorder, rotate or delete pages, then download one PDF. No upload, no size limit, no daily cap. Free, no sign-up.",
+    "Merge PDF files in your browser: reorder, rotate or delete pages, then download one PDF. No upload, no daily cap. Free, no sign-up.",
   "sign-pdf":
     "Sign a PDF in your browser: draw, type or upload your signature, add initials, dates and text, and download. Nothing is uploaded. Free, no account.",
   "split-pdf":

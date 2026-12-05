@@ -2,7 +2,7 @@ import type { ToolContentProps } from "@/components/shared/tool-content";
 
 export const seoData = {
   intro:
-    "Turn photos, scans and screenshots into one PDF in your browser. Drop in JPG, PNG, WebP, GIF or iPhone HEIC files — or paste a screenshot — drag them into order, rotate any that came in sideways, and pick A4, Letter or pages the shape of each image. JPEGs go in untouched when they're already small enough, screenshots stay pixel-sharp, and colour profiles travel with every image, so nothing shifts colour. Nothing is uploaded, there's no watermark and no limit on how many images.",
+    "Turn photos, scans and screenshots into one PDF in your browser. Drop in JPG, PNG, WebP, GIF or iPhone HEIC files — or paste a screenshot — drag them into order, rotate any that came in sideways, and pick A4, Letter or pages the shape of each image. JPEGs go in untouched when they're already small enough, screenshots stay pixel-sharp, and colour profiles travel with every image, so nothing shifts colour. Nothing is uploaded and there's no watermark or daily cap. The largest batch we have tested is on the benchmarks page.",
   usesTitle: "Good for",
   usesNote: "The everyday reasons people need this.",
   useCases: [

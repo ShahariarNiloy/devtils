@@ -32,7 +32,7 @@ const SHOWCASE: ShowcaseTool[] = [
   {
     slug: "json-formatter", name: "JSON Formatter", glyph: "{}", cat: "JSON", group: "code", tint: "clay",
     desc: "Format, validate, query",
-    sample: '{\n  "tool": "utilyx",\n  "private": true,\n  "tools": 23,\n  "server": null\n}',
+    sample: `{\n  "tool": "utilyx",\n  "private": true,\n  "tools": ${DISTINCT_LIVE_TOOL_COUNT},\n  "server": null\n}`,
   },
   {
     slug: "json-to-typescript", name: "JSON → TypeScript", glyph: "TS", cat: "Code", group: "code", tint: "teal",
@@ -40,7 +40,7 @@ const SHOWCASE: ShowcaseTool[] = [
     sample: "interface Tool {\n  tool: string;\n  private: boolean;\n  tools: number;\n  server: null;\n}",
   },
   {
-    slug: "regex-tester", name: "Regex Tester", glyph: ".*", cat: "Text", group: "text", tint: "sage",
+    slug: "regex-tester", name: "Regex Tester", glyph: ".*", cat: "Code", group: "text", tint: "sage",
     desc: "Live match highlighting",
     sample: "/^(\\w+)@(\\w+)\\.dev$/gm\n\nhello@utilyx.dev   ✓ match\nteam@utilyx.dev    ✓ match\nnot-an-email       ✗",
   },
@@ -104,8 +104,8 @@ export const LANDING_FAQ: { q: string; a: string }[] = [
   { q: "Is it free?", a: "The core tools are free, forever." },
   { q: "Do I need an account?", a: "No. Open a tool and use it." },
   {
-    q: "Are there limits or watermarks?",
-    a: "No. No daily caps, no file-size paywall, no watermark on what you make. The only limit is your device's memory.",
+    q: "Are there caps or watermarks?",
+    a: "No daily caps, no sign-up and no watermark on what you make. Tools that take files do have a size limit, and each tool page shows the largest input we have tested.",
   },
   {
     q: "Can I paste tokens or keys?",

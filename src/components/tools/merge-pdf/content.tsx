@@ -2,7 +2,7 @@ import type { ToolContentProps } from "@/components/shared/tool-content";
 
 export const seoData = {
   intro:
-    "Combine PDFs into one file in your browser. Add as many files as you like, then reorder, rotate or delete pages before you merge — drag thumbnails, or select several and move them together. Pages are copied as they are, so text stays selectable and images aren't re-compressed. Nothing is uploaded: the files are read and joined on your device, with no size limit and no daily cap.",
+    "Combine PDFs into one file in your browser. Add as many files as you like, then reorder, rotate or delete pages before you merge — drag thumbnails, or select several and move them together. Pages are copied as they are, so text stays selectable and images aren't re-compressed. Nothing is uploaded: the files are read and joined on your device, with no daily cap. The largest input we have tested is shown on the benchmarks page.",
   usesTitle: "Why merge here",
   usesNote: "Same result, without the upload.",
   useCases: [
@@ -13,10 +13,10 @@ export const seoData = {
       description: "Contracts, payslips and ID scans are joined in this tab. Open your browser's network panel — nothing goes out.",
     },
     {
-      tag: "No limits",
+      tag: "No daily cap",
       tint: "teal",
       title: "",
-      description: "No file size cap, no page cap, no “2 tasks per hour”. Your computer does the work, so there's nothing to ration.",
+      description: "No “2 tasks per hour” and no sign-up. Your computer does the work, so the practical limit is its memory; the largest merge we have tested is on the benchmarks page.",
     },
     {
       tag: "Same quality",

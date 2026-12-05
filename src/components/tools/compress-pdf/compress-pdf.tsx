@@ -268,7 +268,7 @@ export function CompressPdf({ tool }: { tool: Tool }) {
               >
                 {stale && result ? "Compressing…" : label}
               </button>
-              <span className="text-center text-[11.5px] text-text-faint">No upload · no size limit · no daily cap</span>
+              <span className="text-center text-[11.5px] text-text-faint">No upload · no daily cap</span>
             </div>
           </div>
         </div>

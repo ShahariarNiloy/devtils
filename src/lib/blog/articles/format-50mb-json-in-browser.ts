@@ -7,7 +7,7 @@ const a = (v: string, href: string): Span => ({ t: "link", v, href });
 
 export const post: BlogPost = {
   slug: "format-50mb-json-in-browser",
-  title: "Formatting a 50 MB JSON file without freezing the browser",
+  title: "Formatting a 50 MB JSON file without crashing the tab",
   description:
     "JSON.parse handles 50 MB in about a quarter of a second. The freezes come from everything around it. How our formatter avoids them, with measurements.",
   date: "2026-11-21",

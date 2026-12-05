@@ -45,7 +45,7 @@ export const SEO_TITLES: Record<string, string> = {
   "url-parser": "URL Parser — Split a URL into Its Parts",
   "image-compressor": "Image Compressor — JPEG, PNG, WebP & AVIF",
   "blur-placeholder": "Blur Placeholder Generator — blurDataURL",
-  "merge-pdf": "Merge PDF Online — Free, No Upload, No Limits",
+  "merge-pdf": "Merge PDF Online — Free, No Upload, No Sign-up",
   "sign-pdf": "Sign PDF Online — Free, Private, No Upload",
   "split-pdf": "Split PDF Online — Extract Pages, No Upload",
   "compress-pdf": "Compress PDF Online — Free, No Upload",

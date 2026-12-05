@@ -22,7 +22,7 @@ Utilyx is a beautifully crafted web app of essential utilities for developers. F
 - **Keyboard-first** — Press `⌘ K` (or `Ctrl K`) anywhere to search and jump between tools; press `?` for a shortcut overlay.
 - **Offline** — Every tool runs locally in your browser; nothing leaves your machine.
 - **Dark & light mode** — Thoughtfully designed for both themes.
-- **Lightning fast** — Static-generated pages, syntax-highlighted overlay editor, off-main-thread conversion for large inputs.
+- **Measured speed** — Static-generated pages and off-main-thread work for large inputs. Every tool is timed by a Playwright harness; see `perf/` and the `/benchmarks` page.
 - **Accessible** — Skip link, keyboard navigation, focus rings, WCAG AA contrast.
 - **Beautiful** — Attention to typography, motion, micro-interactions, and details.
 

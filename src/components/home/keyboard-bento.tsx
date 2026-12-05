@@ -1,16 +1,20 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { GHOST_KEYS } from "./landing-data";
+import { FAST_CLAIM } from "@/lib/perf/claims";
+import { withKeys } from "@/components/shared/mod-key";
 
 interface Perk {
   title: string;
   body: string;
+  /** Where the claim is backed up (e.g. the benchmarks page). */
+  href?: string;
   stroke: string;
   icon: ReactNode;
 }
 
 const PERKS: Perk[] = [
-  { title: "Fast.", body: "Decoded in 1.1 ms.", stroke: "var(--color-cat-clay)", icon: <path d="M13 2 4 14h7l-1 8 9-12h-7z" /> },
+  { title: "Fast.", body: FAST_CLAIM, href: "/benchmarks", stroke: "var(--color-cat-clay)", icon: <path d="M13 2 4 14h7l-1 8 9-12h-7z" /> },
   {
     title: "Private.", body: "0 bytes sent.", stroke: "var(--color-cat-sage)",
     icon: (<><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>),
@@ -20,7 +24,7 @@ const PERKS: Perk[] = [
     icon: (<><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10" /></>),
   },
   {
-    title: "No limits.", body: "No caps, no watermarks.", stroke: "var(--color-cat-rose)",
+    title: "No daily cap.", body: "File limits shown on each tool.", stroke: "var(--color-cat-rose)",
     icon: <path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z" />,
   },
   {
@@ -66,7 +70,14 @@ export function KeyboardBento() {
                 {p.icon}
               </svg>
               <p className="m-0 text-sm leading-[1.4] text-text-faint">
-                <strong className="font-bold text-text">{p.title}</strong> {p.body}
+                <strong className="font-bold text-text">{p.title}</strong>{" "}
+                {p.href ? (
+                  <Link href={p.href} className="underline decoration-border underline-offset-2 hover:text-text">
+                    {withKeys(p.body)}
+                  </Link>
+                ) : (
+                  p.body
+                )}
               </p>
             </div>
           ))}
