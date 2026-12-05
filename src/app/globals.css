@@ -283,6 +283,17 @@ h3,
   letter-spacing: -0.02em;
 }
 
+/* Long previews: blocks scrolled out of view skip layout and paint until
+   they're near the viewport. A 1 MB document spent ~360 ms laying out every
+   block in one task. `auto` remembers each block's real size once rendered,
+   so the scrollbar settles; find-in-page and anchors still reach skipped
+   blocks (Chrome renders them on demand). Only above a block count, so
+   short previews render as before. */
+.md-render[data-long] > * {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 72px;
+}
+
 /* Element defaults live in the base layer so utilities win. */
 @layer base {
   h1,
@@ -1274,4 +1285,36 @@ a {
 [data-offscreen] *::before,
 [data-offscreen] *::after {
   animation-play-state: paused !important;
+}
+
+/* <ModKey/>, <KeyCombo/> (components/shared/mod-key.tsx): shortcut keys for
+   the platform, ⌘⇧D on Apple devices and Ctrl+Shift+D elsewhere. `data-os` is set on <html>
+   by an inline script before first paint (app/layout.tsx), so there is no
+   hydration mismatch and no flash of the wrong key. Ctrl is the default. */
+.mod-key::before {
+  content: "Ctrl";
+}
+.shift-key::before {
+  content: "Shift";
+}
+.alt-key::before {
+  content: "Alt";
+}
+.enter-key::before {
+  content: "Enter";
+}
+[data-os="mac"] .mod-key::before {
+  content: "⌘";
+}
+[data-os="mac"] .shift-key::before {
+  content: "⇧";
+}
+[data-os="mac"] .alt-key::before {
+  content: "⌥";
+}
+[data-os="mac"] .enter-key::before {
+  content: "↵";
+}
+[data-os="mac"] .key-plus {
+  display: none;
 }

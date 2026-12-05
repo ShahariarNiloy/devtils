@@ -14,6 +14,7 @@ import { cn } from "@/lib/cn";
 import { SAMPLE_IDS, SAMPLE_LABELS } from "../jwt-samples";
 import type { JwtDecoderState } from "../useJwtDecoder";
 import { Segmented } from "./ui";
+import { withKeys } from "@/components/shared/mod-key";
 
 const MODES = [
   { value: "decode", label: "Decode & verify" },
@@ -117,7 +118,7 @@ function MenuRow({ icon, label, hint, onSelect, disabled }: { icon: ReactNode; l
         {icon}
       </span>
       <span className="grow">{label}</span>
-      {hint && <span className="font-mono text-[11px] text-text-faint">{hint}</span>}
+      {hint && <span className="font-mono text-[11px] text-text-faint">{withKeys(hint)}</span>}
     </DropdownMenuItem>
   );
 }

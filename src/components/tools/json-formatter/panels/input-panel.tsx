@@ -9,6 +9,7 @@ import { Tooltip } from "@/components/primitives/tooltip";
 import { LazyJsonEditor } from "../views/json-editor-lazy";
 import { TRANSFORM_LABELS } from "../js-to-json.lib";
 import type { JsonFormatterState } from "../use-json-formatter";
+import { keyLabel, useIsMac } from "@/lib/keyboard";
 
 interface InputPanelProps {
   state: JsonFormatterState;
@@ -25,6 +26,7 @@ interface InputPanelProps {
 }
 
 function InputPanelImpl({ state, onLoadFile, onOpenFetchUrl, problemCount, problemLines, isMobile = false, fileInputRef }: InputPanelProps) {
+  const mac = useIsMac();
   const [isDragOver, setIsDragOver] = useState(false);
   const ownFileRef = useRef<HTMLInputElement>(null);
   const fileRef = fileInputRef ?? ownFileRef;
@@ -148,7 +150,7 @@ function InputPanelImpl({ state, onLoadFile, onOpenFetchUrl, problemCount, probl
       {/* Editor */}
       <div className="flex-1 overflow-hidden">
         <LazyJsonEditor
-          placeholder="Paste JSON here, or press ⌘V anywhere…"
+          placeholder={`Paste JSON here, or press ${keyLabel("⌘V", mac)} anywhere…`}
           errorLines={editorErrorLines}
           value={state.input}
           onChange={state.setInput}

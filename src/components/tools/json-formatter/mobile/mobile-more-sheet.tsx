@@ -18,6 +18,7 @@ import {
   FileCheck,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { withKeys } from "@/components/shared/mod-key";
 
 interface MobileMoreSheetProps {
   open: boolean;
@@ -452,7 +453,7 @@ function SheetItem({
       </span>
       <span className="flex-1 truncate font-medium">{label}</span>
       {shortcut && (
-        <span className="font-mono text-[11px] text-text-faint">{shortcut}</span>
+        <span className="font-mono text-[11px] text-text-faint">{withKeys(shortcut)}</span>
       )}
       {trailing}
     </button>

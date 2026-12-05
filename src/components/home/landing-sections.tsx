@@ -5,6 +5,7 @@ import { Keycap } from "@/components/layout/brand/brand-mark";
 import { InstallButton } from "./install-button";
 import { COMING_NEXT, LANDING_FAQ, type Tint } from "./landing-data";
 import { categoryIcon, KeyIcon } from "@/components/shared/key-icon";
+import { ModKey, KeyCombo } from "@/components/shared/mod-key";
 
 const TINT_TEXT: Record<Tint, string> = {
   clay: "text-cat-clay",
@@ -258,7 +259,7 @@ export function InstallSection() {
           </span>
           <div className="flex items-center gap-2">
             <Keycap className="size-11 rounded-[10px] font-sans text-lg text-text">
-              ⌘
+              <ModKey />
             </Keycap>
             <Keycap className="size-11 rounded-[10px] text-[17px] text-clay-light">
               K
@@ -271,7 +272,7 @@ export function InstallSection() {
             Learn one shortcut
           </h3>
           <p className="m-0 text-sm text-text-tertiary">
-            ⌘K works on every page. Type a few letters, hit enter, you&apos;re
+            <KeyCombo keys="⌘K" /> works on every page. Type a few letters, hit enter, you&apos;re
             in the tool.
           </p>
         </div>
@@ -330,7 +331,7 @@ export function ClosingSection() {
       />
       <div aria-hidden="true" className="relative flex gap-3.5">
         <span className="surface-key flex size-24 items-center justify-center rounded-[22px] text-[40px] text-text">
-          ⌘
+          <ModKey />
         </span>
         <span className="surface-key flex size-24 items-center justify-center rounded-[22px] font-mono text-[38px] text-clay-light">
           K

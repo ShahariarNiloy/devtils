@@ -6,6 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/primitives/dialog";
+import { KeyCombo } from "@/components/shared/mod-key";
 
 const SHORTCUTS: [string, string][] = [
   ["⌘ K", "Focus the input"],
@@ -40,7 +41,7 @@ export function ShortcutsOverlay({ open, onOpenChange }: Props) {
             >
               <span className="text-text-muted">{label}</span>
               <kbd className="rounded border border-border-subtle bg-surface-soft px-1.5 py-0.5 font-mono text-[12px] text-text">
-                {keys}
+                <KeyCombo keys={keys} />
               </kbd>
             </li>
           ))}

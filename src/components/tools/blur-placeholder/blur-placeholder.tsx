@@ -13,6 +13,7 @@ import { SettingsPanel } from "./parts/settings-panel";
 import { Stage } from "./parts/stage";
 import { CHECKER, Chip, Seg, useCopy } from "./parts/ui";
 import { SAMPLES, useBlurPlaceholder } from "./use-blur-placeholder";
+import { KeyCombo } from "@/components/shared/mod-key";
 
 const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes("Files");
 
@@ -95,7 +96,7 @@ export function BlurPlaceholder({ tool }: { tool: Tool }) {
           <span className="grow" />
           <span className="hidden text-xs text-text-faint sm:inline">
             Drop, paste{" "}
-            <span className="surface-key rounded-[5px] border border-white/12 px-[5px] py-px font-mono text-[11px]">⌘V</span> or choose an
+            <span className="surface-key rounded-[5px] border border-white/12 px-[5px] py-px font-mono text-[11px]"><KeyCombo keys="⌘V" /></span> or choose an
             image
           </span>
         </div>

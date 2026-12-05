@@ -1,5 +1,6 @@
 import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
+import { withKeys } from "@/components/shared/mod-key";
 
 /**
  * Inline keyboard-shortcut chip. Renders one or more keycaps separated by
@@ -14,7 +15,7 @@ export function Kbd({ className, children, ...rest }: HTMLAttributes<HTMLElement
       )}
       {...rest}
     >
-      {children}
+      {withKeys(children)}
     </kbd>
   );
 }

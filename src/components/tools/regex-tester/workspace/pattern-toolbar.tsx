@@ -15,6 +15,7 @@ import { cn } from "@/lib/cn";
 import { MATCH_CAP, toRegExpConstructor, toRegexLiteral } from "../regex.lib";
 import { FLAG_TITLES, TOOLBAR_FLAGS } from "../hooks/use-regex-state";
 import type { RegexTesterState } from "../hooks/use-regex-tester";
+import { withKeys } from "@/components/shared/mod-key";
 
 interface PatternToolbarProps {
   state: RegexTesterState;
@@ -159,7 +160,7 @@ function MenuRow({ icon, label, hint, onClick, disabled }: { icon: ReactNode; la
     <DropdownMenuItem onSelect={onClick} disabled={disabled} className="flex items-center gap-2.5">
       <span aria-hidden="true" className="flex w-3.5 justify-center text-text-faint">{icon}</span>
       <span className="grow">{label}</span>
-      {hint && <span className="font-mono text-[11px] text-text-faint">{hint}</span>}
+      {hint && <span className="font-mono text-[11px] text-text-faint">{withKeys(hint)}</span>}
     </DropdownMenuItem>
   );
 }

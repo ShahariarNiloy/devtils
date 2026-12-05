@@ -7,6 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/primitives/dialog";
+import { withKeys } from "@/components/shared/mod-key";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -49,7 +50,7 @@ function Step({ n, children }: { n: number; children: React.ReactNode }) {
 function Code({ children }: { children: React.ReactNode }) {
   return (
     <code className="font-mono text-sm rounded bg-surface-soft px-1.5 py-0.5 border border-border-subtle">
-      {children}
+      {withKeys(children)}
     </code>
   );
 }

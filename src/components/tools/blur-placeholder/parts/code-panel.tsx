@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { useShortcut } from "@/lib/keyboard";
 import { kb, pctOf, valueOf, type FormatInfo, type OutTab, type Result } from "../blur-placeholder.lib";
 import { Seg } from "./ui";
+import { KeyCombo } from "@/components/shared/mod-key";
 
 const TABS: { id: OutTab; label: string }[] = [
   { id: "next", label: "Next.js" },
@@ -71,7 +72,7 @@ export function CodePanel({
           aria-keyshortcuts="Meta+C Control+C"
           className="btn-action inline-flex min-h-[30px] cursor-pointer items-center gap-1.5 rounded-lg border-0 px-3 text-xs font-semibold max-sm:min-h-11"
         >
-          {copied ? "Copied" : "Copy"} <span className="font-mono text-[10.5px] opacity-60">⌘C</span>
+          {copied ? "Copied" : "Copy"} <span className="font-mono text-[10.5px] opacity-60"><KeyCombo keys="⌘C" /></span>
         </button>
       </div>
       <pre

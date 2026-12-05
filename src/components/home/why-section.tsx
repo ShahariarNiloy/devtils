@@ -4,6 +4,7 @@ import { LandingPrivateArt } from "@/components/illustrations/landing-private";
 import { LandingSimpleArt } from "@/components/illustrations/landing-simple";
 import { LIVE_COUNT } from "./landing-data";
 import { PauseOffscreen } from "@/components/shared/pause-offscreen";
+import { withKeys } from "@/components/shared/mod-key";
 
 interface Pillar {
   n: string;
@@ -72,10 +73,10 @@ export function WhySection() {
               <span className="font-mono text-xs text-clay-light">{p.n}</span>
               <h3 className="m-0 text-[22px] text-text">{p.title}</h3>
               <p className="m-0 text-[15px] leading-[1.6] text-text-tertiary">
-                {p.body}
+                {withKeys(p.body)}
               </p>
               <span className="mt-auto pt-1.5 font-mono text-xs text-text-strong">
-                {p.foot}
+                {withKeys(p.foot)}
               </span>
             </li>
           ))}

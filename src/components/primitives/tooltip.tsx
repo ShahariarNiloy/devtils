@@ -3,6 +3,7 @@
 import * as Radix from "@radix-ui/react-tooltip";
 import { forwardRef, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { withKeys } from "@/components/shared/mod-key";
 
 export const TooltipProvider = Radix.Provider;
 export const TooltipRoot = Radix.Root;
@@ -58,7 +59,7 @@ export function Tooltip({
             <span className="flex items-center gap-2">
               {content}
               {shortcut ? (
-                <span className="text-text-faint font-mono text-sm">{shortcut}</span>
+                <span className="text-text-faint font-mono text-sm">{withKeys(shortcut)}</span>
               ) : null}
             </span>
             <Radix.Arrow className="fill-[var(--color-surface-soft)]" />

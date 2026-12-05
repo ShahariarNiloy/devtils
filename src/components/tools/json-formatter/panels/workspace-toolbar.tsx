@@ -15,6 +15,7 @@ import { cn } from "@/lib/cn";
 import { useHandoff } from "../hooks/use-handoff";
 import type { ConvertTarget, IndentStyle, SortOrder } from "../json-formatter.types";
 import type { JsonFormatterState } from "../use-json-formatter";
+import { KeyCombo } from "@/components/shared/mod-key";
 
 type Mode = "format" | "minify" | "sort";
 
@@ -116,7 +117,7 @@ export function WorkspaceToolbar({
             )}
           >
             {working ? <span className="animate-pulse">{BUSY_LABEL[m]}</span> : label}
-            {m === "format" && !isMobile && <span className="font-mono text-[10px] text-text-faint">⌘↵</span>}
+            {m === "format" && !isMobile && <span className="font-mono text-[10px] text-text-faint"><KeyCombo keys="⌘↵" /></span>}
             {m === "sort" && on && <span className="font-mono text-[10px] text-text-faint">{sortDir === "asc" ? "A–Z" : "Z–A"}</span>}
           </button>
         );
@@ -212,7 +213,7 @@ export function WorkspaceToolbar({
         >
           <Search size={14} aria-hidden />
           Find
-          <kbd className="font-mono text-[10px] text-text-faint">⌘/</kbd>
+          <kbd className="font-mono text-[10px] text-text-faint"><KeyCombo keys="⌘/" /></kbd>
         </button>
       </Tooltip>
       <Tooltip content="Validate against a JSON Schema" side="bottom">

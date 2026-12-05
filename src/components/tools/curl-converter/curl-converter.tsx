@@ -35,6 +35,7 @@ import { BuildFormView } from "./parts/build-form";
 import { CodeView } from "./parts/code-panel";
 import { ParsedView } from "./parts/parsed-view";
 import { Segmented, Switch } from "./parts/ui";
+import { KeyCombo } from "@/components/shared/mod-key";
 
 type Page = "convert" | "build" | Exclude<Lang, "curl">;
 type Mode = "convert" | "build";
@@ -427,7 +428,7 @@ export function CurlConverter({ tool }: { tool: Tool }) {
               >
                 {copied ? "Copied" : "Copy"}
                 <span className="hidden font-mono text-[10.5px] opacity-55 sm:inline">
-                  ⌘⇧C
+                  <KeyCombo keys="⌘⇧C" />
                 </span>
               </button>
               <span className="sr-only" aria-live="polite">

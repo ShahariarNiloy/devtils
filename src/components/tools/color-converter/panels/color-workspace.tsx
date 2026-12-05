@@ -19,6 +19,7 @@ import {
   type FormatRow,
   type ScaleStep,
 } from "../color-converter.lib";
+import { KeyCombo } from "@/components/shared/mod-key";
 
 /** "Copy" → "Copied" for a moment after a click (mockup button label). */
 export function useCopiedLabel() {
@@ -252,7 +253,7 @@ export function MoreMenu({ open, onToggle, onCopyAll, onCopyPermalink }: MoreMen
         <DropdownMenuItem onClick={onCopyAll}>Copy all formats</DropdownMenuItem>
         <DropdownMenuItem onClick={onCopyPermalink}>
           Copy permalink
-          <span className="ml-auto pl-4 font-mono text-[10px] text-text-faint">⌘L</span>
+          <span className="ml-auto pl-4 font-mono text-[10px] text-text-faint"><KeyCombo keys="⌘L" /></span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

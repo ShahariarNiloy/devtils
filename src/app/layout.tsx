@@ -11,6 +11,7 @@ import {
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Toaster } from "sonner";
+import { PlatformAttr } from "@/components/shared/platform-attr";
 import "./globals.css";
 
 import { Fredoka, JetBrains_Mono, Noto_Sans } from "next/font/google";
@@ -88,11 +89,18 @@ export default function RootLayout({
       className={`${fredoka.variable} ${notoSans.variable} ${jetbrains.variable} h-full antialiased`}
     >
       <body className="min-h-screen bg-bg text-text font-sans">
+        {/* Before first paint: lets <ModKey/> show ⌘ on Apple devices, Ctrl elsewhere (globals.css). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `if(/Mac|iPhone|iPad|iPod/.test(navigator.platform))document.documentElement.dataset.os="mac"`,
+          }}
+        />
         <a href="#main" className="skip-link">
           Skip to main content
         </a>
         {children}
         <WebMcpProvider />
+        <PlatformAttr />
         <ShortcutsOverlay />
         <Toaster
           position="bottom-right"

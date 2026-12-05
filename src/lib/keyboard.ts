@@ -141,3 +141,20 @@ export function isMac(): boolean {
   if (typeof navigator === "undefined") return false;
   return /Mac|iPod|iPhone|iPad/.test(navigator.platform);
 }
+
+const noSubscribe = () => () => {};
+
+/**
+ * `isMac()` for render: false on the server and during hydration, the real
+ * answer after. For string attributes (title, placeholder); visible key caps
+ * use `<KeyCombo>` from components/shared/mod-key, which needs no JS.
+ */
+export function useIsMac(): boolean {
+  return useSyncExternalStore(noSubscribe, isMac, () => false);
+}
+
+/** A Mac-style combo ("⌘⇧U", "⌘V") as text for the platform: "Ctrl+Shift+U" off Apple devices. */
+export function keyLabel(keys: string, mac: boolean): string {
+  if (mac) return keys;
+  return keys.replace(/[⌘⌥⇧↵]/g, (g) => ({ "⌘": "Ctrl+", "⌥": "Alt+", "⇧": "Shift+", "↵": "Enter" })[g] ?? g);
+}

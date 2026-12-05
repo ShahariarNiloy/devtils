@@ -15,6 +15,7 @@ import { cn } from "@/lib/cn";
 import { DETECTED_FORMAT_LABEL, FORMAT_OVERRIDES } from "../timestamp-converter.constants";
 import type { WorldZoneRow } from "../timestamp-converter.lib";
 import type { DetectedFormat, ParseResult, ToolMode } from "../timestamp-converter.types";
+import { withKeys } from "@/components/shared/mod-key";
 
 // ── Toolbar: input, kind pill, Now ─────────────────────────────────
 
@@ -200,7 +201,7 @@ interface MoreMenuProps {
 }
 
 function Kbd({ children }: { children: React.ReactNode }) {
-  return <span className="ml-auto pl-4 font-mono text-[10px] text-text-faint">{children}</span>;
+  return <span className="ml-auto pl-4 font-mono text-[10px] text-text-faint">{withKeys(children)}</span>;
 }
 
 export function MoreMenu({ mode, onMode, open, onToggle, onSwap, onPermalink, onShortcuts, className }: MoreMenuProps) {

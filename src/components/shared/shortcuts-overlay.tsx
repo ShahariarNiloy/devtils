@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/primitives/dialog";
 import { useRegisteredShortcuts, useShortcut, type RegisteredShortcut } from "@/lib/keyboard";
+import { KeyCombo } from "@/components/shared/mod-key";
 
 const OPEN_EVENT = "utilyx:open-shortcuts";
 
@@ -72,7 +73,7 @@ export function ShortcutsOverlay() {
                   <span className="flex gap-1">
                     {s.keys.map((k) => (
                       <kbd key={k} className="surface-key inline-flex h-[26px] min-w-[26px] items-center justify-center rounded-[6px] px-1.5 font-mono text-xs text-text">
-                        {k}
+                        <KeyCombo keys={k} />
                       </kbd>
                     ))}
                   </span>
@@ -81,7 +82,6 @@ export function ShortcutsOverlay() {
             </section>
           ))}
         </div>
-        <p className="m-0 mt-[18px] text-[13px] text-text-faint">On Windows and Linux, use Ctrl instead of ⌘.</p>
       </DialogContent>
     </Dialog>
   );

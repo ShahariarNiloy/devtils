@@ -11,7 +11,7 @@ import {
   DropdownMenuSeparator,
 } from "@/components/primitives/dropdown-menu";
 import { encodeShareToken } from "@/components/tools/json-formatter/share-link";
-import { useShortcut } from "@/lib/keyboard";
+import { keyLabel, useIsMac, useShortcut } from "@/lib/keyboard";
 import type { Tool } from "@/lib/tools-registry";
 import { CHARSETS, PRESETS, decode, toDataUri } from "./base64.lib";
 import type { Base64Variant, OutputTab } from "./base64.types";
@@ -40,6 +40,7 @@ const ALPHABETS: { value: Base64Variant; label: string }[] = [
 const fmtB = (n: number) => `${n.toLocaleString()} B`;
 
 export function Base64({ tool }: { tool: Tool }) {
+  const mac = useIsMac();
   const s = useBase64();
   const router = useRouter();
   const enc = s.direction === "encode";
@@ -246,7 +247,7 @@ export function Base64({ tool }: { tool: Tool }) {
           label: "URL-safe",
           on: s.variant === "url-safe",
           onToggle: toggleUrlSafe,
-          title: "Swap + / for - _ and drop = padding (⌘⇧U)",
+          title: `Swap + / for - _ and drop = padding (${keyLabel("⌘⇧U", mac)})`,
         }}
         sizes={sizes}
         inLabel={enc ? "Text" : "Base64"}

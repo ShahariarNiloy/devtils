@@ -16,7 +16,7 @@ import {
   type EncMode,
   type EncStatus,
 } from "@/components/tools/base64/enc-workspace";
-import { useShortcut } from "@/lib/keyboard";
+import { keyLabel, useIsMac, useShortcut } from "@/lib/keyboard";
 import type { Tool } from "@/lib/tools-registry";
 import { UrlEncoderContent, seoData } from "./content";
 import { URL_SAMPLE, decodeUrl, encodeUrl, looksEncoded } from "./url-encoder.lib";
@@ -24,6 +24,7 @@ import { URL_SAMPLE, decodeUrl, encodeUrl, looksEncoded } from "./url-encoder.li
 const chars = (n: number) => `${n.toLocaleString()} chars`;
 
 export function UrlEncoder({ tool }: { tool: Tool }) {
+  const mac = useIsMac();
   const [input, setInput] = useState(URL_SAMPLE);
   const [mode, setMode] = useState<EncMode>("encode");
   const [fullUrl, setFullUrl] = useState(false);
@@ -113,8 +114,8 @@ export function UrlEncoder({ tool }: { tool: Tool }) {
           on: fullUrl,
           onToggle: () => setFullUrl((v) => !v),
           title: enc
-            ? "On: keep URL delimiters so the address still works. Off: encode everything, for a single value. (⌘⇧U)"
-            : "On: leave escaped delimiters (%2F, %26, %3D…) alone so the URL's structure can't change. (⌘⇧U)",
+            ? `On: keep URL delimiters so the address still works. Off: encode everything, for a single value. (${keyLabel("⌘⇧U", mac)})`
+            : `On: leave escaped delimiters (%2F, %26, %3D…) alone so the URL's structure can't change. (${keyLabel("⌘⇧U", mac)})`,
         }}
         sizes={`${chars(input.length)} → ${chars(outLen)}`}
         inLabel={enc ? "Text" : "Encoded"}
