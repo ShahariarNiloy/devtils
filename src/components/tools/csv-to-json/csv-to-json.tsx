@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, type ClipboardEvent } from "react";
+import { toast } from "sonner";
 import {
   booleanCodec,
   ConverterShell,
@@ -18,6 +19,15 @@ import { rowsFromSample } from "@/components/tools/json-to-csv/json-to-csv.lib";
 import type { Tool } from "@/lib/tools-registry";
 import { CsvToJsonContent, seoData } from "./content";
 import { csvToJson, SAMPLE_CSV, type CsvToJsonResult } from "./csv-to-json.lib";
+
+/** 50 MB, the JSON formatter's limit. 100 MB crashed the tab; 50 MB worked. */
+const MAX_CSV_CHARS = 50 * 1024 * 1024;
+
+function refuseTooLarge(chars: number) {
+  toast.error("Too large — maximum 50 MB", {
+    description: `This CSV is ${(chars / 1024 / 1024).toFixed(1)} MB. Split it into smaller files to convert it in the browser.`,
+  });
+}
 
 const DELIMS = [
   ["auto", "Auto"],
@@ -60,6 +70,24 @@ export function CsvToJson({ tool }: { tool: Tool }) {
 
   const c = useConverter({ convert, parseInput, initialInput: SAMPLE_CSV, acceptHandoff: false });
 
+  // Inputs over MAX_CSV_CHARS are refused before they reach the editor or
+  // the parser: 100 MB crashed the tab (cell strings + records + ~2.5× JSON).
+  const { setInput } = c;
+  const setInputCapped = useCallback(
+    (v: string) => {
+      if (v.length > MAX_CSV_CHARS) refuseTooLarge(v.length);
+      else setInput(v);
+    },
+    [setInput],
+  );
+  const onPasteCapture = useCallback((e: ClipboardEvent<HTMLDivElement>) => {
+    const text = e.clipboardData.getData("text/plain");
+    if (text.length <= MAX_CSV_CHARS) return;
+    e.preventDefault();
+    e.stopPropagation();
+    refuseTooLarge(text.length);
+  }, []);
+
   const parsed = isResult(c.parse.parsed) ? c.parse.parsed : null;
   const preview = useMemo(
     () =>
@@ -75,42 +103,44 @@ export function CsvToJson({ tool }: { tool: Tool }) {
       : undefined;
 
   return (
-    <ConverterShell
-      tool={tool}
-      relatedSlugs={seoData.relatedSlugs}
-      input={c.input}
-      onInputChange={c.setInput}
-      parseError={c.parse.error}
-      onLoadSample={(s) => {
-        try {
-          c.loadInput(toCSV(rowsFromSample(s.value), {}).output);
-        } catch {
-          c.loadInput(SAMPLE_CSV);
+    <div className="contents" onPasteCapture={onPasteCapture}>
+      <ConverterShell
+        tool={tool}
+        relatedSlugs={seoData.relatedSlugs}
+        input={c.input}
+        onInputChange={setInputCapped}
+        parseError={c.parse.error}
+        onLoadSample={(s) => {
+          try {
+            c.loadInput(toCSV(rowsFromSample(s.value), {}).output);
+          } catch {
+            c.loadInput(SAMPLE_CSV);
+          }
+        }}
+        inputLang="csv"
+        inputLabel="CSV"
+        output={c.output}
+        outputBytes={c.outputBytes}
+        outputLang="json"
+        outputLabel="JSON"
+        summary={parsed ? tableSummary(parsed.rows.length, parsed.columns.length) : ""}
+        statusVerb="Converted"
+        statusNote={detected}
+        preview={preview}
+        downloadExt="json"
+        downloadMime="application/json"
+        downloadName="data"
+        conversionError={c.conversionError}
+        content={<CsvToJsonContent />}
+        toolbar={
+          <>
+            <Segmented label="Delimiter" value={delimiter} options={DELIMS} onChange={setDelimiter} />
+            <ToggleChip label="Header row" checked={header} onChange={setHeader} hint="First row holds column names" />
+            <ToggleChip label="Infer types" checked={inferTypes} onChange={setInferTypes} hint="Numbers, booleans and null instead of strings" />
+            <ToggleChip label="Nest a.b columns" checked={nest} onChange={setNest} hint="stats.stars becomes { stats: { stars } }" />
+          </>
         }
-      }}
-      inputLang="csv"
-      inputLabel="CSV"
-      output={c.output}
-      outputBytes={c.outputBytes}
-      outputLang="json"
-      outputLabel="JSON"
-      summary={parsed ? tableSummary(parsed.rows.length, parsed.columns.length) : ""}
-      statusVerb="Converted"
-      statusNote={detected}
-      preview={preview}
-      downloadExt="json"
-      downloadMime="application/json"
-      downloadName="data"
-      conversionError={c.conversionError}
-      content={<CsvToJsonContent />}
-      toolbar={
-        <>
-          <Segmented label="Delimiter" value={delimiter} options={DELIMS} onChange={setDelimiter} />
-          <ToggleChip label="Header row" checked={header} onChange={setHeader} hint="First row holds column names" />
-          <ToggleChip label="Infer types" checked={inferTypes} onChange={setInferTypes} hint="Numbers, booleans and null instead of strings" />
-          <ToggleChip label="Nest a.b columns" checked={nest} onChange={setNest} hint="stats.stars becomes { stats: { stars } }" />
-        </>
-      }
-    />
+      />
+    </div>
   );
 }

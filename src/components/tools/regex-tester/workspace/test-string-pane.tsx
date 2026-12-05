@@ -1,6 +1,6 @@
 "use client";
 
-import type { RegexTesterState } from "../hooks/use-regex-tester";
+import { HIGHLIGHT_TEXT_LIMIT, type RegexTesterState } from "../hooks/use-regex-tester";
 
 /**
  * Left pane (mockup): the test string, matches painted live. An invisible
@@ -23,6 +23,26 @@ export function TestStringPane({ state }: { state: RegexTesterState }) {
           {textTooLargeToHighlight ? "too large to highlight — matches still listed" : "matches highlight as you type"}
         </span>
       </div>
+      {/* Decided from the live text: the deferred one lags a big paste by a render. */}
+      {text.length > HIGHLIGHT_TEXT_LIMIT ? (
+        // Past the highlight limit there is nothing to paint behind the text,
+        // so skip the sizer and paint layers: laying out a 1 MB text three
+        // times froze the page for seconds. The textarea scrolls on its own.
+        <textarea
+          aria-labelledby="rx-text-label"
+          value={text}
+          onChange={(e) => {
+            state.setText(e.target.value);
+            state.setSelectedMatch(null);
+          }}
+          spellCheck={false}
+          autoComplete="off"
+          autoCapitalize="off"
+          autoCorrect="off"
+          placeholder="Paste or type text to test against…"
+          className={`${metrics} h-[70vh] min-h-60 w-full grow resize-none border-0 bg-transparent text-syntax-plain caret-text outline-none placeholder:text-placeholder selection:bg-clay-light/30`}
+        />
+      ) : (
       <div className="max-h-[70vh] min-h-60 grow overflow-y-auto">
         <div className="relative min-h-60">
           {/* Sizer: the live text, invisible, sets the editor height. */}
@@ -50,6 +70,7 @@ export function TestStringPane({ state }: { state: RegexTesterState }) {
           />
         </div>
       </div>
+      )}
     </div>
   );
 }

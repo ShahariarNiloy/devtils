@@ -307,6 +307,11 @@ export function highlight(text: string, lang: HighlightLang): CodeLine[] {
   return text.split("\n").map(LINE_HIGHLIGHTERS[lang]);
 }
 
+/** One line's tokens (for windowed output, which colours only the lines in view). */
+export function highlightLine(line: string, lang: HighlightLang): CodeLine {
+  return LINE_HIGHLIGHTERS[lang](line);
+}
+
 /* ── Small parsing helpers ──────────────────────────────────────────── */
 
 /**

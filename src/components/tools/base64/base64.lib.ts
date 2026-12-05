@@ -51,41 +51,51 @@ function textToBytes(text: string, charset: Charset): Uint8Array {
 
 function bytesToText(bytes: Uint8Array, charset: Charset): string {
   if (charset === "utf-8") return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
-  let out = "";
-  for (let i = 0; i < bytes.length; i++) out += String.fromCharCode(bytes[i]!);
-  return out;
+  // One code unit per byte, in slices: appending a character at a time
+  // built a chain of millions of string pieces (out of memory at 50 MB).
+  const parts: string[] = [];
+  for (let i = 0; i < bytes.length; i += 8192) {
+    parts.push(String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + 8192))));
+  }
+  return parts.join("");
 }
 
 // ── Core byte → b64 (no btoa/atob) ───────────────────────────────────────────
 
 function bytesToBase64(bytes: Uint8Array, alphabet: string): string {
+  // Characters go into a byte buffer and become one string at the end.
+  // Appending four characters at a time made a chain of ~17 million string
+  // pieces for a 50 MB input and ran the tab out of memory.
   const len = bytes.length;
   const remainder = len % 3;
   const fullLen = len - remainder;
-  let out = "";
-
+  const codes = new Uint8Array(Math.ceil(len / 3) * 4);
+  const abc = new Uint8Array(64);
+  for (let k = 0; k < 64; k++) abc[k] = alphabet.charCodeAt(k);
+  let o = 0;
   for (let i = 0; i < fullLen; i += 3) {
-    const a = bytes[i]!;
-    const b = bytes[i + 1]!;
-    const c = bytes[i + 2]!;
-    const triplet = (a << 16) | (b << 8) | c;
-    out +=
-      alphabet[(triplet >> 18) & 0x3f]! +
-      alphabet[(triplet >> 12) & 0x3f]! +
-      alphabet[(triplet >> 6)  & 0x3f]! +
-      alphabet[triplet & 0x3f]!;
+    const triplet = (bytes[i]! << 16) | (bytes[i + 1]! << 8) | bytes[i + 2]!;
+    codes[o++] = abc[(triplet >> 18) & 0x3f]!;
+    codes[o++] = abc[(triplet >> 12) & 0x3f]!;
+    codes[o++] = abc[(triplet >> 6) & 0x3f]!;
+    codes[o++] = abc[triplet & 0x3f]!;
   }
-
   if (remainder === 1) {
     const a = bytes[fullLen]!;
-    out += alphabet[(a >> 2) & 0x3f]! + alphabet[(a << 4) & 0x3f]! + "==";
+    codes[o++] = abc[(a >> 2) & 0x3f]!;
+    codes[o++] = abc[(a << 4) & 0x3f]!;
+    codes[o++] = 0x3d;
+    codes[o++] = 0x3d;
   } else if (remainder === 2) {
     const a = bytes[fullLen]!;
     const b = bytes[fullLen + 1]!;
-    out += alphabet[(a >> 2) & 0x3f]! + alphabet[((a << 4) | (b >> 4)) & 0x3f]! + alphabet[(b << 2) & 0x3f]! + "=";
+    codes[o++] = abc[(a >> 2) & 0x3f]!;
+    codes[o++] = abc[((a << 4) | (b >> 4)) & 0x3f]!;
+    codes[o++] = abc[(b << 2) & 0x3f]!;
+    codes[o++] = 0x3d;
   }
-
-  return out;
+  // The alphabet is ASCII, so any ASCII-compatible decoder gives the same text.
+  return new TextDecoder("latin1").decode(codes);
 }
 
 function base64ToBytes(input: string, lookup: Int8Array): Uint8Array {
@@ -147,8 +157,11 @@ export function encode(input: string, options: EncodeOptions): EncodeResult {
   const inputBytes = bytes.length;
   const outputChars = output.length;
   const sizeDelta = inputBytes === 0 ? 0 : Math.round(((outputChars - inputBytes) / inputBytes) * 100);
-  const roundTripOk = roundTripCheck(input, output, options);
-  return { output, inputBytes, outputChars, sizeDelta, roundTripOk };
+  // Base64 itself is lossless, so a round trip can only fail where the
+  // charset can't hold the text (Latin-1/ASCII, lone surrogates): compare
+  // the bytes back to the text instead of decoding the whole output again.
+  const roundTripOk = !input || bytesToText(bytes, options.charset) === input;
+  return { output, bytes, inputBytes, outputChars, sizeDelta, roundTripOk };
 }
 
 export function decode(input: string, options: DecodeOptions): DecodeResult {

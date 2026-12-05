@@ -5,6 +5,9 @@ import { useCallback, useEffect, useRef, useState, type DragEvent, type ReactNod
 import { toast } from "sonner";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/primitives/dropdown-menu";
 import { cn } from "@/lib/cn";
+import { flushPendingEdits, LazyCodeEditor } from "@/components/primitives/code-editor";
+import { PreviewNote } from "@/components/layout/tool-perf/preview-note";
+import { previewOf } from "@/lib/perf/thresholds";
 
 export type EncMode = "encode" | "decode";
 export type EncTone = "ok" | "error" | "idle" | "busy";
@@ -240,18 +243,24 @@ export function EncWorkspace(props: EncWorkspaceProps) {
             </button>
           </div>
           {inputBanner}
-          <label htmlFor={id} className="sr-only">{inLabel}</label>
-          <textarea
-            id={id}
-            value={input}
-            onChange={(e) => onInput(e.target.value)}
-            spellCheck={false}
-            autoCapitalize="off"
-            autoCorrect="off"
-            autoComplete="off"
-            placeholder={placeholder}
-            className="m-0 min-h-[220px] w-full grow resize-none border-0 bg-transparent p-4 font-mono text-base leading-[1.8] break-all text-text outline-none placeholder:text-text-ghost"
-          />
+          {/* The shared editor draws only the lines on screen; a <textarea> laid
+              out a multi-MB input in full on every change. */}
+          <div id={id} className="relative min-h-[220px] w-full grow">
+            <div className="absolute inset-0">
+              <LazyCodeEditor
+                value={input}
+                onChange={onInput}
+                language="plain"
+                wrap
+                lineNumbers={false}
+                lineHeight={1.8}
+                padding="16px"
+                ariaLabel={inLabel}
+                placeholder={placeholder}
+                className="h-full text-base"
+              />
+            </div>
+          </div>
           {dragging && (
             <div className="pointer-events-none absolute inset-2 top-[54px] flex items-center justify-center rounded-xl border border-dashed border-border-strong font-mono text-xs text-text-tertiary">
               Drop to load the file
@@ -270,7 +279,11 @@ export function EncWorkspace(props: EncWorkspaceProps) {
             {outputHeaderExtra}
             <button
               type="button"
-              onClick={onSwap}
+              onClick={() => {
+                // Deliver keystrokes the editor is still debouncing before swapping.
+                flushPendingEdits();
+                onSwap();
+              }}
               disabled={!canSwap}
               title="Use output as input"
               className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 px-2.5 text-xs font-semibold text-text-key transition-colors enabled:hover:bg-white/6 disabled:cursor-not-allowed disabled:opacity-50"
@@ -293,7 +306,9 @@ export function EncWorkspace(props: EncWorkspaceProps) {
                   OUT_TONE[outTone],
                 )}
               >
-                {output || <span className="text-text-ghost">Output appears here as you type.</span>}
+                {/* A capped preview: laying out a multi-MB result froze the page. Copy gives all of it. */}
+                {output ? previewOf(output).text : <span className="text-text-ghost">Output appears here as you type.</span>}
+                <PreviewNote hidden={previewOf(output).hidden} total={output.length} className="mt-3" />
               </pre>
             )}
           </div>

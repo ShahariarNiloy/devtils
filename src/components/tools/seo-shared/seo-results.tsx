@@ -10,9 +10,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/primitives/dropdown-menu";
 import { cn } from "@/lib/cn";
+import { HIGHLIGHT_MAX_CHARS, VIRTUALIZE_MIN_LINES } from "@/lib/perf/thresholds";
+import { VirtualLines } from "@/components/layout/tool-perf/virtual-lines";
 import {
   countChecks,
   highlight,
+  highlightLine,
   sortChecks,
   summaryChips,
   type Check,
@@ -144,7 +147,26 @@ interface CodePanelProps<T extends string> {
 
 /** Highlighted, line-numbered output with format tabs, Copy and a ⋯ menu. */
 export function SeoCodePanel<T extends string>({ text, lang, label = "Output", tabs, tab, onTab, menu, emptyText }: CodePanelProps<T>) {
-  const lines = useMemo(() => highlight(text, lang), [text, lang]);
+  // Long output is windowed (only the lines in view are in the DOM) and,
+  // past the size threshold, left uncoloured: a 10,000-line sitemap
+  // rendered whole froze the page for 1.5 s.
+  const rawLines = useMemo(() => (text ? text.split("\n") : []), [text]);
+  const windowed = rawLines.length > VIRTUALIZE_MIN_LINES;
+  const colour = text.length <= HIGHLIGHT_MAX_CHARS;
+  const lines = useMemo(() => (windowed ? [] : highlight(text, lang)), [windowed, text, lang]);
+  const renderLine = useCallback(
+    (i: number) =>
+      colour
+        ? highlightLine(rawLines[i], lang).map((t, j) => (
+            // Tokens of one line, in order.
+            // eslint-disable-next-line react/no-array-index-key
+            <span key={j} className={TOKEN_CLASS[t.k]}>
+              {t.v}
+            </span>
+          ))
+        : rawLines[i],
+    [colour, rawLines, lang],
+  );
   const { copied, copy } = useCopy();
 
   return (
@@ -205,26 +227,30 @@ export function SeoCodePanel<T extends string>({ text, lang, label = "Output", t
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
-      <div className="py-2.5 font-mono text-base leading-[1.7]" aria-label={label} role="region">
-        {lines.length === 0 ? (
-          <div className="px-3 text-text-faint">{emptyText ?? "Nothing to show yet."}</div>
-        ) : (
-          lines.map((toks, i) => (
-            <div key={i} className="flex">
-              <span aria-hidden="true" className="w-10 shrink-0 pr-2.5 text-right text-text-ghost select-none sm:w-12">
-                {i + 1}
-              </span>
-              <span className="min-w-0 pr-3 break-all whitespace-pre-wrap">
-                {toks.map((t, j) => (
-                  <span key={j} className={TOKEN_CLASS[t.k]}>
-                    {t.v}
-                  </span>
-                ))}
-              </span>
-            </div>
-          ))
-        )}
-      </div>
+      {windowed ? (
+        <VirtualLines count={rawLines.length} renderLine={renderLine} ariaLabel={label} className="py-2.5" />
+      ) : (
+        <div className="py-2.5 font-mono text-base leading-[1.7]" aria-label={label} role="region">
+          {lines.length === 0 ? (
+            <div className="px-3 text-text-faint">{emptyText ?? "Nothing to show yet."}</div>
+          ) : (
+            lines.map((toks, i) => (
+              <div key={i} className="flex">
+                <span aria-hidden="true" className="w-10 shrink-0 pr-2.5 text-right text-text-ghost select-none sm:w-12">
+                  {i + 1}
+                </span>
+                <span className="min-w-0 pr-3 break-all whitespace-pre-wrap">
+                  {toks.map((t, j) => (
+                    <span key={j} className={TOKEN_CLASS[t.k]}>
+                      {t.v}
+                    </span>
+                  ))}
+                </span>
+              </div>
+            ))
+          )}
+        </div>
+      )}
     </div>
   );
 }

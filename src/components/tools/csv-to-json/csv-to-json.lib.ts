@@ -109,7 +109,10 @@ export function csvToJson(text: string, o: CsvToJsonOptions): CsvToJsonResult {
   const all = parseCsvRows(text, delimiter);
   const headerCells = o.header && all.length ? all[0] : [];
   const rows = o.header ? all.slice(1) : all;
-  const width = Math.max(headerCells.length, ...rows.map((r) => r.length), 0);
+  // A loop, not Math.max(...rows): spreading one argument per row overflowed
+  // the call stack at ~170,000 rows (a 10 MB file).
+  let width = headerCells.length;
+  for (const r of rows) if (r.length > width) width = r.length;
   const columns = columnNames(headerCells, width);
   const paths = o.nest ? nestPaths(columns) : columns.map(() => null);
 

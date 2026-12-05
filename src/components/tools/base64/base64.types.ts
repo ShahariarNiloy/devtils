@@ -17,6 +17,8 @@ export interface DecodeOptions {
 
 export interface EncodeResult {
   output: string;
+  /** The input as bytes in the chosen charset (what was encoded). */
+  bytes: Uint8Array;
   inputBytes: number;
   outputChars: number;
   /** Percentage size change vs input bytes; positive for growth, negative for shrink. */

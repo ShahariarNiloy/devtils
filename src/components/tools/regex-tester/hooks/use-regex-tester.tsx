@@ -24,7 +24,7 @@ const EMPTY_MATCHES: RegexMatch[] = [];
 // Above this test-string size the inline match overlay (up to ~10k React
 // nodes rebuilt per keystroke) is skipped — the match list / extract still
 // work; only the highlight backgrounds drop. Keeps big inputs responsive.
-const HIGHLIGHT_TEXT_LIMIT = 200_000;
+export const HIGHLIGHT_TEXT_LIMIT = 200_000;
 import { useShortcut } from "@/lib/keyboard";
 import type { RegexMode } from "../regex.lib";
 import { SAMPLE_FLAGS, SAMPLE_PATTERN, SAMPLE_TEXT, saveHistory, type HistoryEntry } from "./use-regex-state";

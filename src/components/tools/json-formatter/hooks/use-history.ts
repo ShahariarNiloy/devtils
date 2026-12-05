@@ -141,7 +141,10 @@ export function useHistory() {
 
   const push = useCallback(
     (raw: string, name?: string) => {
-      if (!raw.trim()) return;
+      // UTF-8 is never shorter than the UTF-16 length, so an input longer than
+      // the cap can be skipped without encoding it (that count took ~70 ms of
+      // main thread on a 50 MB file).
+      if (raw.length > MAX_STORE_BYTES || !raw.trim()) return;
       const bytes = byteLength(raw);
       if (bytes > MAX_STORE_BYTES) return;
       const hash = cyrb53(raw);

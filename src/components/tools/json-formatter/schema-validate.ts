@@ -70,12 +70,15 @@ function validate(value: unknown, schema: JsonSchema, path: string): ValidationR
           return fail(path, `missing required key "${required}"`);
         }
       }
+      // Walk the object's own keys and look each up in the schema. Walking the
+      // schema's properties instead is O(objects × properties): a sample whose
+      // records all have different keys has a schema with one property per
+      // record, and that loop froze the page for 20+ seconds at 10 MB.
       const props = schema.properties ?? {};
-      for (const [k, sub] of Object.entries(props)) {
-        if (k in obj) {
-          const r = validate(obj[k], sub, path ? `${path}.${k}` : k);
-          if (!r.ok) return r;
-        }
+      for (const k of Object.keys(obj)) {
+        if (!Object.hasOwn(props, k)) continue;
+        const r = validate(obj[k], props[k], path ? `${path}.${k}` : k);
+        if (!r.ok) return r;
       }
     }
   }
