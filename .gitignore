@@ -46,3 +46,8 @@ AGENTS.md
 /CLAUDE.md
 /AGENTS.md
 .agents
+/perf/.cache
+/perf/traces
+# Harness outputs (perf/README.md). Not read by the site: the site reads
+# src/lib/perf/benchmarks.json, which `pnpm perf:summary` writes and which is tracked.
+/perf/results

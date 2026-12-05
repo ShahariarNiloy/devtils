@@ -11,6 +11,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "perf/.cache/**",
   ]),
 
   // ── TypeScript ────────────────────────────────────────────────────────────
@@ -106,6 +107,12 @@ const eslintConfig = defineConfig([
       // Avoid `alert`, `confirm`, `prompt` — they block the thread.
       "no-alert": "error",
     },
+  },
+
+  // ── Perf harness: Node CLI scripts that print their results ─────────────
+  {
+    files: ["perf/**/*.ts"],
+    rules: { "no-console": "off" },
   },
 
   // ── Lib / pure files (no React, no client-side APIs) ─────────────────────

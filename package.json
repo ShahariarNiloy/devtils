@@ -7,9 +7,15 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test": "npx tsx src/components/tools/json-formatter/codegen/__tests__/emitters.test.ts && npx tsx src/components/tools/json-formatter/__tests__/repair.test.ts && npx tsx src/components/tools/image-compressor/png-quantize/__tests__/quantize.test.ts && npx tsx src/components/tools/image-compressor/__tests__/compressor.test.ts && npx tsx src/components/home/__tests__/paste-detect.test.ts && npx tsx src/lib/blog/__tests__/blog.test.ts && npx tsx src/components/tools/json-diff/__tests__/lib.test.ts && npx tsx src/components/tools/jwt-decoder/__tests__/lib.test.ts && npx tsx src/components/tools/json-formatter/__tests__/offmain.test.ts && npx tsx src/components/tools/blur-placeholder/__tests__/lib.test.ts && npx tsx src/components/tools/blur-placeholder/__tests__/parity.test.ts && npx tsx src/components/tools/pdf-shared/__tests__/pdf.test.ts && npx tsx src/components/tools/pdf-shared/__tests__/images.test.ts && npx tsx src/components/tools/curl-converter/__tests__/lib.test.ts && npx tsx src/components/tools/seo-checker/__tests__/lib.test.ts && npx tsx src/__tests__/integrity.test.ts",
+    "test": "npx tsx src/components/tools/json-formatter/codegen/__tests__/emitters.test.ts && npx tsx src/components/tools/json-formatter/__tests__/repair.test.ts && npx tsx src/components/tools/image-compressor/png-quantize/__tests__/quantize.test.ts && npx tsx src/components/tools/image-compressor/__tests__/compressor.test.ts && npx tsx src/components/home/__tests__/paste-detect.test.ts && npx tsx src/lib/blog/__tests__/blog.test.ts && npx tsx src/components/tools/json-diff/__tests__/lib.test.ts && npx tsx src/components/tools/jwt-decoder/__tests__/lib.test.ts && npx tsx src/components/tools/json-formatter/__tests__/offmain.test.ts && npx tsx src/components/tools/blur-placeholder/__tests__/lib.test.ts && npx tsx src/components/tools/blur-placeholder/__tests__/parity.test.ts && npx tsx src/components/tools/pdf-shared/__tests__/pdf.test.ts && npx tsx src/components/tools/pdf-shared/__tests__/images.test.ts && npx tsx src/components/tools/curl-converter/__tests__/lib.test.ts && npx tsx src/components/tools/seo-checker/__tests__/lib.test.ts && npx tsx src/lib/tools/__tests__/search.test.ts && npx tsx src/__tests__/integrity.test.ts",
     "og:build": "npx tsx scripts/generate-og.ts",
-    "bench:pdf": "npx tsx scripts/bench-pdf.ts"
+    "bench:pdf": "npx tsx scripts/bench-pdf.ts",
+    "perf:run": "npx tsx perf/harness/run.ts",
+    "perf:summary": "npx tsx perf/harness/summarize.ts",
+    "perf:regress": "npx tsx perf/harness/regress.ts",
+    "perf:trace": "npx tsx perf/harness/trace.ts",
+    "perf:memory": "npx tsx perf/harness/memory.ts",
+    "perf:check": "npx tsx perf/harness/regress.ts --tools json-formatter,json-to-typescript,diff-checker,base64,regex-tester --cases size-1MB --throttle 4 --runs 5 --name regress --fail-on-regression"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
@@ -82,6 +88,7 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "playwright": "^1.65.2",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
