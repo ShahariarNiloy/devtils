@@ -72,7 +72,8 @@ export function JsonToZod({ tool }: { tool: Tool }) {
   // `inferJsonSchema`, so if that schema accepts the sample, the emitted
   // Zod schema does too (without eval'ing generated code).
   const validation = useMemo(() => {
-    if (c.parse.error || c.parse.empty) return null;
+    // Large inputs are parsed in the worker only, so there's no value here to check.
+    if (c.parse.error || c.parse.empty || c.parse.deferred) return null;
     try {
       return validateAgainstSchema(c.parse.parsed, inferJsonSchema(c.parse.parsed));
     } catch {

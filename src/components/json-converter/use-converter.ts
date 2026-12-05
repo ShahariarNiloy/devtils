@@ -6,7 +6,8 @@ import type {
   ConvertTarget,
 } from "@/components/tools/json-formatter/json-formatter.types";
 import { flushPendingEdits } from "@/components/primitives/code-editor";
-import { runConversion } from "@/components/tools/json-formatter/convert-client";
+import { runConversionDetailed } from "@/components/tools/json-formatter/convert-client";
+import { byteLength } from "@/components/tools/json-formatter/json-formatter.lib";
 import { consumeHandoffInput } from "./handoff";
 import { findLossyJsonNumbers, type LossyNumber } from "./number-precision";
 
@@ -35,6 +36,12 @@ export interface ParseState {
    */
   lossy: LossyNumber[];
   error: { message: string; line?: number; col?: number } | null;
+  /**
+   * True for a large JSON input whose parse runs in the worker (with the
+   * conversion), not on the main thread: `parsed` is then undefined, and
+   * `error` / `lossy` arrive with the worker's answer.
+   */
+  deferred?: boolean;
 }
 
 export interface UseConverterArgs {
@@ -192,7 +199,18 @@ export function useConverter({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Large JSON inputs are parsed in the conversion worker only: parsing 10 MB
+  // on the main thread (plus the lossy-number scan) froze the page on every
+  // edit. The worker sends back the output, imprecise numbers and any parse
+  // error; nothing big crosses back.
+  const deferParse = !!worker && !parseInput && input.length >= WORKER_THRESHOLD;
+  const [deferred, setDeferred] = useState<{ input: string; lossy: LossyNumber[]; error: ParseState["error"] } | null>(null);
+
   const parse = useMemo<ParseState>(() => {
+    if (deferParse) {
+      const done = deferred?.input === input;
+      return { parsed: undefined, empty: false, lossy: done ? deferred.lossy : [], error: done ? deferred.error : null, deferred: true };
+    }
     const trimmed = input.trim();
     if (!trimmed) return { parsed: null, empty: true, lossy: [], error: null };
     const lossy: LossyNumber[] = [];
@@ -213,7 +231,7 @@ export function useConverter({
       const { line, col } = locateParseError(input, message, parseInput ? input : trimmed, trimmedStart);
       return { parsed: null, empty: false, lossy: [], error: { message, line, col } };
     }
-  }, [input, parseInput]);
+  }, [input, parseInput, deferParse, deferred]);
 
   // ── Synchronous path (small inputs) ──────────────────────────────────────
   const syncResult = useMemo(() => {
@@ -233,6 +251,10 @@ export function useConverter({
   >(null);
   const [isComputing, setIsComputing] = useState(false);
   const workerSeq = useRef(0);
+  // The result on screen, carried while a worker job runs so the output
+  // doesn't blank when an input first crosses into the worker path.
+  const lastResult = useRef<ConversionResult | { error: string } | null>(null);
+  const [carried, setCarried] = useState<ConversionResult | { error: string } | null>(null);
 
   // Stash worker options in a ref so changes don't break the run effect's
   // identity — the effect already depends on parse + input.length, and we
@@ -242,9 +264,14 @@ export function useConverter({
     [worker],
   );
 
+  // What the worker run depends on: whether the input can be converted, not
+  // the parse object itself. In the deferred path the worker's own answer
+  // updates `parse`; depending on the object re-ran the whole conversion.
+  const runnable = parse.deferred ? "deferred" : parse.error || parse.empty ? "no" : "yes";
+
   useEffect(() => {
     if (!worker) return;
-    if (parse.error || parse.empty) return;
+    if (runnable === "no") return;
     if (input.length < WORKER_THRESHOLD) return;
     const id = ++workerSeq.current;
     // The worker run IS the external system this effect synchronises with —
@@ -252,30 +279,38 @@ export function useConverter({
     // out. Re-disable for the synchronous isComputing flip below.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsComputing(true);
-    runConversion(worker.target, input, worker.options)
-      .then((result) => {
-        if (id !== workerSeq.current) return; // superseded
-        setAsyncResult(result);
-        setIsComputing(false);
-      })
-      .catch((err: unknown) => {
-        if (id !== workerSeq.current) return;
-        setAsyncResult({
-          error: err instanceof Error ? err.message : "Conversion failed",
-        });
-        setIsComputing(false);
-      });
+    setCarried(lastResult.current);
+    void runConversionDetailed(worker.target, input, worker.options).then((r) => {
+      if (id !== workerSeq.current) return; // superseded
+      if (r.ok) {
+        setAsyncResult(r.result);
+        setDeferred({ input, lossy: r.lossy, error: null });
+      } else if (r.parse) {
+        // Locate the error only now, on the failure path (one pass over the text).
+        const trimmed = input.trim();
+        const { line, col } = locateParseError(input, r.message, trimmed, input.length - input.trimStart().length);
+        setAsyncResult(null);
+        setDeferred({ input, lossy: [], error: { message: r.message, line, col } });
+      } else {
+        setAsyncResult({ error: r.message });
+        setDeferred({ input, lossy: [], error: null });
+      }
+      setIsComputing(false);
+    });
     // `input` is the JSON text we send to the worker; `workerOptionsKey`
     // captures option changes; `parse` covers validity transitions. `worker`
     // itself isn't deeply compared — its target rarely changes for a given
     // tool, so identity is fine.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [input, parse, workerOptionsKey]);
+  }, [input, runnable, workerOptionsKey]);
 
   // ── Pick the active result ───────────────────────────────────────────────
   // A worker result from an earlier (large, valid) input must not outlive it.
   const result =
-    parse.error || parse.empty ? null : (syncResult ?? asyncResult);
+    parse.error || parse.empty ? null : (syncResult ?? asyncResult ?? (isComputing ? carried : null));
+  useEffect(() => {
+    if (result) lastResult.current = result;
+  }, [result]);
 
   const { output, outputResult, conversionError } = useMemo<{
     output: string;
@@ -302,7 +337,8 @@ export function useConverter({
     }
   }, [result, postProcess]);
 
-  const inputBytes = useMemo(() => new Blob([input]).size, [input]);
+  // Chunked count: `new Blob([input])` encodes the whole text in one task.
+  const inputBytes = useMemo(() => byteLength(input), [input]);
   const outputBytes = outputResult?.size ?? 0;
 
   return {

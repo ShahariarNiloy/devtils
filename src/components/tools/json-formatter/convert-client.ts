@@ -1,6 +1,7 @@
 "use client";
 
 import type { ConversionResult, ConvertTarget } from "./json-formatter.types";
+import type { LossyNumber } from "@/components/json-converter/number-precision";
 
 let workerSingleton: Worker | null = null;
 function getConvertWorker(): Worker {
@@ -15,8 +16,8 @@ function getConvertWorker(): Worker {
 let seq = 0;
 
 type ConvertResponse =
-  | { id: number; ok: true; result: ConversionResult }
-  | { id: number; ok: false; message: string };
+  | { id: number; ok: true; result: ConversionResult; lossy?: LossyNumber[] }
+  | { id: number; ok: false; message: string; parse?: boolean };
 
 /**
  * Run a JSON → X conversion in the worker. Resolves with the converted
@@ -42,5 +43,30 @@ export function runConversion(
     };
     worker.addEventListener("message", onMessage);
     worker.postMessage({ id, target, jsonText, options });
+  });
+}
+
+export type DetailedConversion =
+  | { ok: true; result: ConversionResult; lossy: LossyNumber[] }
+  /** `parse`: the text isn't valid JSON (as opposed to a conversion failure). */
+  | { ok: false; message: string; parse: boolean };
+
+/**
+ * Like `runConversion`, but the worker also reports imprecise numbers and
+ * whether a failure was a parse error, so a caller can skip parsing the
+ * text on the main thread altogether.
+ */
+export function runConversionDetailed(target: ConvertTarget, jsonText: string, options?: unknown): Promise<DetailedConversion> {
+  return new Promise((resolve) => {
+    const worker = getConvertWorker();
+    const id = ++seq;
+    const onMessage = (e: MessageEvent<ConvertResponse>) => {
+      const data = e.data;
+      if (data.id !== id) return;
+      worker.removeEventListener("message", onMessage);
+      resolve(data.ok ? { ok: true, result: data.result, lossy: data.lossy ?? [] } : { ok: false, message: data.message, parse: !!data.parse });
+    };
+    worker.addEventListener("message", onMessage);
+    worker.postMessage({ id, target, jsonText, options, detail: true });
   });
 }

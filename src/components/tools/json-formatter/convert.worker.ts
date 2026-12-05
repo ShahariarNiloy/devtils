@@ -33,16 +33,19 @@ import {
   type YamlOptions,
   type ZodOptions,
 } from "./json-convert";
+import { findLossyJsonNumbers, type LossyNumber } from "@/components/json-converter/number-precision";
 
 interface ConvertRequest {
   id: number;
   target: ConvertTarget;
   jsonText: string;
   options?: unknown;
+  /** Also report imprecise numbers, and whether a failure was a parse error. */
+  detail?: boolean;
 }
 type ConvertResponse =
-  | { id: number; ok: true; result: ConversionResult }
-  | { id: number; ok: false; message: string };
+  | { id: number; ok: true; result: ConversionResult; lossy?: LossyNumber[] }
+  | { id: number; ok: false; message: string; parse?: boolean };
 
 const ctx = self as unknown as DedicatedWorkerGlobalScope;
 
@@ -63,13 +66,20 @@ function run(target: ConvertTarget, value: unknown, opts: unknown): ConversionRe
 }
 
 ctx.onmessage = (e: MessageEvent<ConvertRequest>) => {
-  const { id, target, jsonText, options } = e.data;
+  const { id, target, jsonText, options, detail } = e.data;
+  let value: unknown;
   try {
-    const value: unknown = JSON.parse(jsonText);
+    value = JSON.parse(jsonText);
+  } catch (err) {
+    ctx.postMessage({ id, ok: false, message: err instanceof Error ? err.message : "Invalid JSON", parse: true } satisfies ConvertResponse);
+    return;
+  }
+  try {
     ctx.postMessage({
       id,
       ok: true,
       result: run(target, value, options ?? {}),
+      ...(detail ? { lossy: findLossyJsonNumbers(jsonText) } : {}),
     } satisfies ConvertResponse);
   } catch (err) {
     ctx.postMessage({
