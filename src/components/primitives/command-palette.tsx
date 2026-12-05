@@ -11,6 +11,7 @@ import { SHOWCASE_TOOLS, type Tool } from "@/lib/tools-registry";
 import { LIVE_SLUGS } from "@/lib/tools/live";
 import { CATEGORY_TINT, TOOL_PRESENTATION, type Tint } from "@/lib/tools/presentation";
 import { useIsMobile } from "@/lib/use-is-mobile";
+import { scoreText, searchEntries } from "@/lib/tools/search";
 import { KeyIcon, toolIcon } from "@/components/shared/key-icon";
 import { EmptySearch } from "@/components/illustrations/empty-search";
 
@@ -66,18 +67,6 @@ interface Item {
   meta: string;
   soon: boolean;
   run: () => void;
-}
-
-/** Case-insensitive rank: prefix > substring (earlier is better) > subsequence. */
-function score(text: string, q: string): number {
-  if (!q) return 1;
-  const n = text.toLowerCase();
-  const i = n.indexOf(q);
-  if (i === 0) return 100;
-  if (i > 0) return 80 - Math.min(i, 60);
-  let j = 0;
-  for (let k = 0; k < n.length && j < q.length; k++) if (n[k] === q[j]) j++;
-  return j === q.length ? 10 : 0;
 }
 
 function Highlight({ text, q }: { text: string; q: string }) {
@@ -173,17 +162,14 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
         if (scope === "seo") return t.category === "SEO";
         return true;
       });
-      const ranked = inScope
-        .map((t) => {
-          const p = TOOL_PRESENTATION[t.slug];
-          const s = Math.max(score(`${p?.label ?? t.name} ${t.category}`, q), score(t.name, q), q ? score(t.tags.join(" "), q) / 2 : 0);
-          return { t, s };
-        })
-        .filter((x) => x.s > 0)
-        .sort((a, b) => b.s - a.s);
+      // The same search as the /tools catalogue (lib/tools/search).
+      const ranked = searchEntries(
+        inScope.map((t) => ({ t, name: t.name, label: TOOL_PRESENTATION[t.slug]?.label, category: t.category, tags: t.tags })),
+        q,
+      );
       if (ranked.length) out.push({ title: q ? "Tools" : scope === "all" ? "All tools" : "Tools", items: ranked.map((x) => toolItem(x.t)) });
     }
-    const acts = actionMode || !q ? actions : actions.filter((a) => score(a.name, q) > 0);
+    const acts = actionMode || !q ? actions : actions.filter((a) => scoreText(a.name, q) > 0);
     if (actionMode || (q && acts.length) || (!q && scope === "all")) {
       out.push({ title: "Actions", items: actionMode ? acts : acts.slice(0, 3) });
     }

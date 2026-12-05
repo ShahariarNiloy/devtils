@@ -22,7 +22,7 @@ import { CATEGORY_GLYPH, TOOL_PRESENTATION as META } from "@/lib/tools/presentat
 export type { Task };
 
 /** Panel order and header glyphs (JSON is the full-width panel). */
-const PANEL_ORDER: ToolCategory[] = ["Text", "Calc", "Code", "Encoding", "Security", "Design", "SEO", "Image", "Network"];
+const PANEL_ORDER: ToolCategory[] = ["Text", "Compare", "Code", "Time", "Data", "Encoding", "Security", "Design", "Calc", "SEO", "Image", "Network"];
 
 export interface CatalogueRow {
   slug: string;
@@ -31,8 +31,10 @@ export interface CatalogueRow {
   desc: string;
   task: Task | null;
   live: boolean;
-  /** Lower-cased text the search box matches against. */
-  haystack: string;
+  /** Search fields (lib/tools/search, the same search as the ⌘K palette). */
+  label?: string;
+  category: string;
+  tags: readonly string[];
   conv?: { dir: "out" | "in"; short: string };
 }
 
@@ -56,7 +58,9 @@ function toRow(t: Tool): CatalogueRow {
     desc,
     task: m?.task ?? null,
     live: IMPLEMENTED_TOOL_SLUGS.has(t.slug),
-    haystack: `${t.name} ${desc} ${t.category} ${m?.conv?.short ?? ""} ${t.tags.join(" ")}`.toLowerCase(),
+    label: m?.label,
+    category: t.category,
+    tags: t.tags,
     conv: m?.conv,
   };
 }

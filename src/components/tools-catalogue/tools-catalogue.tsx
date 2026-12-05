@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { type CSSProperties, useDeferredValue, useState } from "react";
+import { type CSSProperties, useDeferredValue, useMemo, useState } from "react";
+import { searchEntries } from "@/lib/tools/search";
 import { cn } from "@/lib/cn";
 import { Keycap } from "@/components/layout/brand/brand-mark";
 import type { Tint } from "@/components/home/landing-data";
@@ -10,6 +11,7 @@ import type { ToolCategory } from "@/lib/tools/types";
 import type { CatalogueRow, CatalogueSection, FeaturedCard } from "./catalogue-data";
 import { TASKS, type Task } from "./catalogue-types";
 import { categoryIcon, KeyIcon, toolIcon } from "@/components/shared/key-icon";
+import { ModKey } from "@/components/shared/mod-key";
 
 const TEXT: Record<Tint, string> = {
   clay: "text-cat-clay",
@@ -52,7 +54,13 @@ export function CatalogueView({ json, sections, featured, roadmap, total, live, 
   const [task, setTask] = useState<Task | "all">("all");
   const q = useDeferredValue(query).toLowerCase().trim();
 
-  const match = (r: CatalogueRow) => (task === "all" || r.task === task) && (!q || r.haystack.includes(q));
+  // The ⌘K palette's search (lib/tools/search), so both find the same tools.
+  const found = useMemo(() => {
+    if (!q) return null;
+    const all = [...json.rows, ...sections.flatMap((s) => [...s.rows, ...(s.converts ?? [])])];
+    return new Set(searchEntries(all, q).map((r) => r.slug));
+  }, [q, json.rows, sections]);
+  const match = (r: CatalogueRow) => (task === "all" || r.task === task) && (!found || found.has(r.slug));
   const jsonRows = json.rows.filter(match);
   const shownSections = sections
     .map((s) => ({ ...s, rows: s.rows.filter(match), converts: s.converts?.filter(match) }))
@@ -91,7 +99,7 @@ export function CatalogueView({ json, sections, featured, roadmap, total, live, 
             className="min-h-[30px] min-w-0 grow border-0 bg-transparent text-[17px] text-text outline-none placeholder:text-placeholder [&::-webkit-search-cancel-button]:hidden"
           />
           <span aria-hidden="true" className="hidden gap-1 sm:flex">
-            <Keycap className="text-[11px]">⌘</Keycap>
+            <Keycap className="text-[11px]"><ModKey /></Keycap>
             <Keycap className="text-[11px]">K</Keycap>
           </span>
         </div>
@@ -232,9 +240,9 @@ export function CatalogueView({ json, sections, featured, roadmap, total, live, 
       ) : (
         <div className="surface-panel mt-12 flex flex-col items-center gap-2.5 rounded-[18px] px-6 py-10 text-center">
           <span aria-hidden="true" className="font-mono text-[26px] text-clay-light">{"{ }"}</span>
-          <span className="text-[17px] font-bold">Nothing matches that yet.</span>
+          <span className="text-[17px] font-bold">No tool for that yet</span>
           <Link href="/request" className="btn-action inline-flex min-h-10 items-center rounded-[10px] px-3.5 text-sm font-semibold">
-            Request this tool
+            Request a tool
           </Link>
         </div>
       )}
