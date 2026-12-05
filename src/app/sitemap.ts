@@ -34,6 +34,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
     })),
     { url: `${SITE_URL}/changelog`, priority: 0.5, changeFrequency: "weekly" },
+    { url: `${SITE_URL}/benchmarks`, priority: 0.4, changeFrequency: "weekly" },
     { url: `${SITE_URL}/faq`, priority: 0.5, changeFrequency: "monthly" },
     { url: `${SITE_URL}/request`, priority: 0.4, changeFrequency: "monthly" },
     // Category landings (only categories that have catalogue tools).
