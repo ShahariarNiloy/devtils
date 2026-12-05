@@ -8,6 +8,7 @@ import { OUTPUT_FORMAT_LABEL } from "../image-compressor.constants";
 import { QUALITY_MODE_DEFS } from "../image-compressor.modes";
 import { useCompressorStore } from "../image-compressor.store";
 import type { CompressionSettings } from "../image-compressor.types";
+import { KeyCombo } from "@/components/shared/mod-key";
 
 function formatPhrase(s: CompressionSettings): string {
   if (s.outputFormat === "original") return "Keeps each image's format";
@@ -63,7 +64,7 @@ export const EmptyStart = memo(function EmptyStart({
         <div className="flex flex-col gap-1.5">
           <p className="m-0 text-[19px] font-semibold text-text">Drop images to compress</p>
           <p className="m-0 text-sm text-text-tertiary">
-            or paste with <kbd className="rounded-[5px] border border-white/12 px-1.5 py-px font-mono text-xs text-text-muted">⌘V</kbd> · as
+            or paste with <kbd className="rounded-[5px] border border-white/12 px-1.5 py-px font-mono text-xs text-text-muted"><KeyCombo keys="⌘V" /></kbd> · as
             many as you like · JPEG, PNG, WebP, AVIF, HEIC
           </p>
         </div>

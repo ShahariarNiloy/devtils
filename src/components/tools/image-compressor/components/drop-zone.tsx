@@ -3,7 +3,7 @@
 import { memo, useCallback, useEffect, useState, useSyncExternalStore, type RefObject } from "react";
 import { cn } from "@/lib/cn";
 import { isMac } from "@/lib/keyboard";
-import { FILE_INPUT_ACCEPT } from "../image-compressor.constants";
+import { FILE_INPUT_ACCEPT, MAX_FILES_IN_BATCH } from "../image-compressor.constants";
 
 // FileSystem Access shim — `webkitGetAsEntry` is well-supported but
 // untyped in some lib.dom versions. These minimal interfaces describe
@@ -180,7 +180,7 @@ export const QueueDropZone = memo(function QueueDropZone({ hover, dragCount, onC
       <div className="flex min-w-0 grow flex-col">
         <span className="text-[13px] font-bold">{hover && dragCount > 0 ? `Drop ${dragCount} file${dragCount === 1 ? "" : "s"}` : "Drop images"}</span>
         <span className="text-[11.5px] text-text-faint">
-          or paste <span className="font-mono">{mac ? "⌘V" : "Ctrl+V"}</span> · any number
+          or paste <span className="font-mono">{mac ? "⌘V" : "Ctrl+V"}</span> · up to {MAX_FILES_IN_BATCH} at once
         </span>
       </div>
       <button

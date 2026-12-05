@@ -37,6 +37,7 @@ import {
   type TargetId,
 } from "./image-converter.lib";
 import { useImageConverter, type Item, type Refused } from "./use-image-converter";
+import { KeyCombo } from "@/components/shared/mod-key";
 
 /** What each target means for the user's files. */
 const TARGET_NOTE: Record<TargetId, string> = {
@@ -252,7 +253,7 @@ export function ImageConverter({ tool }: { tool: Tool }) {
               >
                 {action}
               </button>
-              <span className="text-center text-[11.5px] text-text-faint">No upload · no limit · no watermark</span>
+              <span className="text-center text-[11.5px] text-text-faint">No upload · no daily cap · no watermark</span>
             </div>
           </div>
         </div>
@@ -310,7 +311,7 @@ function EmptyState({ from, to, hover, onChoose }: { from: string | null; to: st
           {from ? `Drop ${from} images, get ${to}s` : `Drop images, get ${to}s`}
         </p>
         <p className="m-0 text-sm text-text-tertiary">
-          or paste with <kbd className="rounded-[5px] border border-white/12 px-1.5 py-px font-mono text-xs text-text-muted">⌘V</kbd> · as many
+          or paste with <kbd className="rounded-[5px] border border-white/12 px-1.5 py-px font-mono text-xs text-text-muted"><KeyCombo keys="⌘V" /></kbd> · as many
           as you like · converted on your device, never uploaded
         </p>
       </div>
@@ -443,7 +444,8 @@ const Tile = memo(function Tile({
   onTarget: (id: string, to: TargetId | null) => void;
 }) {
   const to = item.override ?? mainTarget;
-  const thumb = item.out?.url ?? item.preview;
+  // Small thumbnails only: a full-size <img> per tile kept a decoded 12 MP bitmap each.
+  const thumb = item.out?.thumb ?? item.preview;
   const iccNote = item.out ? ICC_NOTE[item.out.icc] : undefined;
   return (
     <li className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-white/8 bg-[#0d0d0c]">

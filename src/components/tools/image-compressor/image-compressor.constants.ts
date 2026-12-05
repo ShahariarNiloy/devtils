@@ -1,5 +1,10 @@
 export const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024;        // 50 MB
-export const MAX_FILES_IN_BATCH = 20;
+/**
+ * Largest batch, from measurement: 100 × 12 MP JPEGs finish without a crash
+ * (renderer peak ~2.5 GB, perf/results/memtrace-image-compressor-jpeg12mp-100-after.csv).
+ * Larger batches are untested, so they're refused with a message saying so.
+ */
+export const MAX_FILES_IN_BATCH = 100;
 
 /** Number of Web Workers in the compression pool. Scales with the
  *  machine but stays bounded: we leave 2 cores for the main thread /

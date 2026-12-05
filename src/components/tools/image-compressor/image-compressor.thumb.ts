@@ -29,16 +29,16 @@ async function slot<T>(run: () => Promise<T>): Promise<T> {
 }
 
 /**
- * Object URL of a ~160px-wide thumbnail, or `null` when the browser can't
+ * Object URL of a ~160px-wide (or `width`) thumbnail, or `null` when the browser can't
  * decode the file (e.g. HEIC in Chrome) — callers fall back to the preview.
  * The caller owns the URL and must revoke it.
  */
-export function makeThumbnail(source: Blob): Promise<string | null> {
+export function makeThumbnail(source: Blob, width = THUMB_WIDTH): Promise<string | null> {
   return slot(async () => {
     let bitmap: ImageBitmap | null = null;
     try {
       bitmap = await createImageBitmap(source, {
-        resizeWidth: THUMB_WIDTH,
+        resizeWidth: width,
         resizeQuality: "medium",
         imageOrientation: "from-image",
       });

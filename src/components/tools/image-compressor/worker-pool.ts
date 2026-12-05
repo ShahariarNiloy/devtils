@@ -76,6 +76,8 @@ interface Job {
   request: WorkerRequest;
   transfer: Transferable[];
   priority: JobPriority;
+  /** Large input: limited to MAX_HEAVY_JOBS at once, and its worker is replaced afterwards. */
+  heavy: boolean;
   resolve: (payload: Payload) => void;
   reject: (err: Error) => void;
 }
@@ -84,6 +86,8 @@ interface PooledWorker {
   worker: Worker;
   busy: boolean;
   currentJobId: string | null;
+  /** The running job is heavy. */
+  heavy: boolean;
 }
 
 function newJobId(): string {
@@ -101,6 +105,21 @@ function spawnWorker(): Worker {
 
 const RANK: Record<JobPriority, number> = { high: 0, normal: 1, low: 2 };
 
+/**
+ * Memory limits. Each worker's codecs keep their WebAssembly memory at the
+ * size of the largest image they have seen (it never shrinks): ~600–750 MB
+ * per worker for 12 MP photos, ~3 GB for a pool of four, which crashed the
+ * tab. So a large input counts as "heavy": at most MAX_HEAVY_JOBS of those
+ * run at once, and the worker that ran one is replaced afterwards so its
+ * memory is released.
+ */
+/** Inputs at least this many bytes are heavy (a 12 MP JPEG is ~3–5 MB). */
+export const HEAVY_INPUT_BYTES = 1024 * 1024;
+/** At most this many heavy jobs in flight. */
+export const MAX_HEAVY_JOBS = 2;
+/** Replace a worker after it decoded an image of at least this many pixels. */
+export const RECYCLE_PIXELS = 4_000_000;
+
 export function createWorkerPool(size: number): WorkerPool {
   const workers: PooledWorker[] = [];
   const pendingJobs = new Map<string, Job>();
@@ -111,20 +130,34 @@ export function createWorkerPool(size: number): WorkerPool {
     let p = workers[slot];
     if (p && !terminated) return p;
     const worker = spawnWorker();
-    p = { worker, busy: false, currentJobId: null };
+    p = { worker, busy: false, currentJobId: null, heavy: false };
     workers[slot] = p;
 
     worker.onmessage = (e: MessageEvent<WorkerResponse>) => {
       const data = e.data;
       const job = pendingJobs.get(data.id);
       pendingJobs.delete(data.id);
+      const wasHeavy = p.heavy;
       p.busy = false;
       p.currentJobId = null;
+      p.heavy = false;
       if (job) {
         if (!data.ok) job.reject(new CompressionFailure(data.error));
         else if (data.kind === "diff") job.resolve({ kind: "diff", diff: data.diff });
         else if (data.kind === "estimate") job.resolve({ kind: "estimate", estimates: data.estimates });
         else job.resolve({ kind: "compress", results: data.results });
+      }
+      // Release the codecs' memory after a large image: terminating the
+      // worker is the only way to give WebAssembly memory back.
+      const big =
+        data.ok && data.kind === "compress" && data.results.some((r) => r.sourceDimensions.width * r.sourceDimensions.height >= RECYCLE_PIXELS);
+      if ((wasHeavy || big) && workers[slot] === p) {
+        try {
+          worker.terminate();
+        } catch {
+          // ignore
+        }
+        delete workers[slot];
       }
       dispatch();
     };
@@ -159,6 +192,13 @@ export function createWorkerPool(size: number): WorkerPool {
     return p;
   }
 
+  /** Next job that may start now: the first in priority order, skipping heavy jobs while MAX_HEAVY_JOBS run. */
+  function takeNext(): Job | undefined {
+    const heavyRunning = workers.filter((w) => w?.busy && w.heavy).length;
+    const at = queue.findIndex((j) => !j.heavy || heavyRunning < MAX_HEAVY_JOBS);
+    return at < 0 ? undefined : queue.splice(at, 1)[0];
+  }
+
   function dispatch() {
     if (terminated) return;
     if (queue.length === 0) return;
@@ -166,11 +206,12 @@ export function createWorkerPool(size: number): WorkerPool {
     for (let i = 0; i < size; i++) {
       const slot = workers[i];
       if (slot && slot.busy) continue;
-      const job = queue.shift();
+      const job = takeNext();
       if (!job) return;
       const p = ensureWorker(i);
       p.busy = true;
       p.currentJobId = job.id;
+      p.heavy = job.heavy;
       pendingJobs.set(job.id, job);
       // Transfer the input buffer(s) into the worker (no copy).
       p.worker.postMessage(job.request, job.transfer);
@@ -183,7 +224,8 @@ export function createWorkerPool(size: number): WorkerPool {
       return Promise.reject(new CompressionFailure({ kind: "unknown", message: "Pool terminated" }));
     }
     return new Promise<Payload>((resolve, reject) => {
-      const job: Job = { id: request.id, request, transfer, priority, resolve, reject };
+      const bytes = request.kind === "estimate" ? 0 : request.buffer.byteLength;
+      const job: Job = { id: request.id, request, transfer, priority, heavy: bytes >= HEAVY_INPUT_BYTES, resolve, reject };
       // Stable priority insert: after every job of equal or higher rank.
       let at = queue.length;
       while (at > 0 && RANK[queue[at - 1].priority] > RANK[priority]) at--;

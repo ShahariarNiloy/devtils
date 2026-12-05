@@ -6,6 +6,10 @@ import { MAX_FILE_SIZE_BYTES, WORKER_POOL_SIZE } from "../image-compressor/image
 import { describeCompressionError, toCompressionError } from "../image-compressor/image-compressor.errors";
 import type { IccStatus } from "../image-compressor/image-compressor.types";
 import { createWorkerPool, type WorkerPool } from "../image-compressor/worker-pool";
+import { makeThumbnail } from "../image-compressor/image-compressor.thumb";
+
+/** Tile thumbnails: ~240 px tiles on 2× screens. */
+const TILE_THUMB_WIDTH = 480;
 import {
   canPreview,
   convertSettings,
@@ -27,13 +31,19 @@ export interface Converted {
   width: number;
   height: number;
   icc: IccStatus;
+  /** Object URL of a small thumbnail of the output (for the tile), or null. */
+  thumb: string | null;
 }
 
 export interface Item {
   id: string;
   file: File;
   mime: string;
-  /** Object URL of the source when the browser can show it, else null (HEIC). */
+  /**
+   * Object URL of a small thumbnail of the source, once made; null before
+   * that and when the browser can't decode it (HEIC). Never the full-size
+   * file: 100 tiles of 12 MP images kept gigabytes of decoded bitmaps.
+   */
   preview: string | null;
   /** This image's own format, overriding the main "Convert to"; null follows it. */
   override: TargetId | null;
@@ -43,6 +53,11 @@ export interface Item {
 }
 
 export type DownloadAs = "zip" | "files";
+
+function revokeOut(out: Converted) {
+  URL.revokeObjectURL(out.url);
+  if (out.thumb) URL.revokeObjectURL(out.thumb);
+}
 
 const newId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -99,6 +114,19 @@ export function useImageConverter(
     setItems(itemsRef.current);
   }, []);
 
+  // At most WORKER_POOL_SIZE images are read and handed to the pool at a
+  // time: reading every added file up front kept all their bytes in memory.
+  const running = useRef(0);
+  const waiting = useRef<(() => void)[]>([]);
+  const acquire = useCallback(async () => {
+    if (running.current >= WORKER_POOL_SIZE) await new Promise<void>((r) => waiting.current.push(r));
+    running.current++;
+  }, []);
+  const releaseSlot = useCallback(() => {
+    running.current--;
+    waiting.current.shift()?.();
+  }, []);
+
   const pool = useCallback(() => {
     poolRef.current ??= createWorkerPool(WORKER_POOL_SIZE);
     return poolRef.current;
@@ -116,10 +144,14 @@ export function useImageConverter(
       const key = `${target}:${q}`;
       const prev = jobs.current.get(item.id);
       if (prev) poolRef.current?.cancel(prev.jobId);
-      const buffer = await item.file.arrayBuffer();
-      const job = pool().compress(buffer, item.mime, convertSettings(target, q));
-      jobs.current.set(item.id, { jobId: job.id, key });
+      // Claim this run before waiting for a slot, so a newer run supersedes it.
+      jobs.current.set(item.id, { jobId: "", key });
+      await acquire();
       try {
+        if (jobs.current.get(item.id)?.key !== key || !itemsRef.current.some((it) => it.id === item.id)) return;
+        const buffer = await item.file.arrayBuffer();
+        const job = pool().compress(buffer, item.mime, convertSettings(target, q));
+        jobs.current.set(item.id, { jobId: job.id, key });
         const [res] = await job.promise;
         if (jobs.current.get(item.id)?.key !== key) return;
         jobs.current.delete(item.id);
@@ -133,19 +165,31 @@ export function useImageConverter(
           width: res.dimensions.width,
           height: res.dimensions.height,
           icc: res.iccStatus,
+          thumb: null,
         };
         patch(item.id, (it) => {
-          if (it.out) URL.revokeObjectURL(it.out.url);
+          if (it.out) revokeOut(it.out);
           return { ...it, status: "done", out, error: undefined };
+        });
+        void makeThumbnail(blob, TILE_THUMB_WIDTH).then((thumb) => {
+          if (!thumb) return;
+          const live = itemsRef.current.find((it) => it.id === item.id);
+          if (live?.out !== out) {
+            URL.revokeObjectURL(thumb);
+            return;
+          }
+          patch(item.id, (it) => ({ ...it, out: it.out ? { ...it.out, thumb } : it.out }));
         });
       } catch (err) {
         const e = toCompressionError(err);
         if (e.kind === "cancelled" || jobs.current.get(item.id)?.key !== key) return;
         jobs.current.delete(item.id);
         patch(item.id, (it) => ({ ...it, status: "error", error: describeCompressionError(e).hint }));
+      } finally {
+        releaseSlot();
       }
     },
-    [pool, patch],
+    [pool, patch, acquire, releaseSlot],
   );
 
   /** Convert the images `which` selects again with the current settings. */
@@ -181,7 +225,7 @@ export function useImageConverter(
           id: newId(),
           file,
           mime,
-          preview: canPreview(mime) ? URL.createObjectURL(file) : null,
+          preview: null,
           override: null,
           status: "working",
         });
@@ -191,9 +235,21 @@ export function useImageConverter(
       if (tooBig) toast.error(`${tooBig} file${tooBig === 1 ? " is" : "s are"} over ${formatBytes(MAX_FILE_SIZE_BYTES)}`);
       if (!added.length) return;
       update((list) => [...list, ...added]);
-      for (const it of added) void start(it);
+      for (const it of added) {
+        void start(it);
+        if (canPreview(it.mime)) {
+          void makeThumbnail(it.file, TILE_THUMB_WIDTH).then((url) => {
+            if (!url) return;
+            if (!itemsRef.current.some((x) => x.id === it.id)) {
+              URL.revokeObjectURL(url);
+              return;
+            }
+            patch(it.id, (x) => ({ ...x, preview: url }));
+          });
+        }
+      }
     },
-    [accepted, onRefused, start, update],
+    [accepted, onRefused, start, update, patch],
   );
 
   const changeTarget = useCallback(
@@ -236,7 +292,7 @@ export function useImageConverter(
     if (job) poolRef.current?.cancel(job.jobId);
     jobs.current.delete(it.id);
     if (it.preview) URL.revokeObjectURL(it.preview);
-    if (it.out) URL.revokeObjectURL(it.out.url);
+    if (it.out) revokeOut(it.out);
   }, []);
 
   const remove = useCallback(
@@ -297,7 +353,7 @@ export function useImageConverter(
       poolRef.current?.terminate();
       for (const it of live.current) {
         if (it.preview) URL.revokeObjectURL(it.preview);
-        if (it.out) URL.revokeObjectURL(it.out.url);
+        if (it.out) revokeOut(it.out);
       }
     };
   }, []);
