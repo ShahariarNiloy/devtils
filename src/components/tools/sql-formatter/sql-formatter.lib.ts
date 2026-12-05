@@ -117,12 +117,153 @@ function getFormatter(): Promise<SqlFormatter> {
  * The underlying package's error has a `message` like
  * `"Parse error at line 3 column 7"` which we destructure for the UI.
  */
+/**
+ * Longest single statement formatted. sql-formatter's memory grows faster
+ * than the statement: ~180 MB at 100 KB, ~720 MB at 200 KB, and a 1 MB
+ * INSERT ran the tab out of memory (a worker doesn't help: its out-of-memory
+ * crash takes the page down too). Past this size we say so instead.
+ */
+export const MAX_STATEMENT_CHARS = 150_000;
+
+/**
+ * Length of the longest statement (text between top-level semicolons),
+ * skipping semicolons inside quotes and comments. Linear, no allocation.
+ */
+export function longestStatement(sql: string): number {
+  let longest = 0;
+  let start = 0;
+  let i = 0;
+  const n = sql.length;
+  while (i < n) {
+    const c = sql[i];
+    if (c === "'" || c === '"' || c === "`") {
+      i++;
+      while (i < n && !(sql[i] === c && sql[i + 1] !== c)) i += sql[i] === c ? 2 : 1;
+      i++;
+    } else if (c === "-" && sql[i + 1] === "-") {
+      while (i < n && sql[i] !== "\n") i++;
+    } else if (c === "/" && sql[i + 1] === "*") {
+      const end = sql.indexOf("*/", i + 2);
+      i = end === -1 ? n : end + 2;
+    } else {
+      if (c === ";") {
+        longest = Math.max(longest, i - start);
+        start = i + 1;
+      }
+      i++;
+    }
+  }
+  return Math.max(longest, n - start);
+}
+
+/**
+ * Constructs whose bodies contain semicolons that don't end a statement
+ * (dollar-quoted bodies, BEGIN … END blocks, procedures, T-SQL `GO`,
+ * MySQL `DELIMITER`). With any of these present we don't split.
+ */
+const UNSAFE_TO_SPLIT = /\$[A-Za-z_]*\$|\bBEGIN\b|\bDECLARE\b|\bDELIMITER\b|\bCREATE\s+(?:OR\s+REPLACE\s+)?(?:FUNCTION|PROCEDURE|TRIGGER|PACKAGE)\b|^\s*GO\s*$/im;
+
+/**
+ * The script's statements, each with its trailing `;` (text after the last
+ * `;` is the final piece), or null when splitting isn't safe. Semicolons
+ * inside quotes and comments don't split.
+ */
+export function splitStatements(sql: string): string[] | null {
+  if (UNSAFE_TO_SPLIT.test(sql)) return null;
+  const out: string[] = [];
+  let start = 0;
+  let i = 0;
+  const n = sql.length;
+  while (i < n) {
+    const c = sql[i];
+    if (c === "'" || c === '"' || c === "`") {
+      i++;
+      while (i < n && !(sql[i] === c && sql[i + 1] !== c)) i += sql[i] === c ? 2 : 1;
+      i++;
+    } else if (c === "-" && sql[i + 1] === "-") {
+      while (i < n && sql[i] !== "\n") i++;
+    } else if (c === "/" && sql[i + 1] === "*") {
+      const end = sql.indexOf("*/", i + 2);
+      i = end === -1 ? n : end + 2;
+    } else {
+      if (c === ";") {
+        out.push(sql.slice(start, i + 1));
+        start = i + 1;
+      }
+      i++;
+    }
+  }
+  if (sql.slice(start).trim()) out.push(sql.slice(start));
+  return out;
+}
+
+/**
+ * Group statements into batches of about `maxChars` characters (a statement
+ * is never split). The first batch can be smaller (`firstMaxChars`): it is
+ * the one shown early, and a smaller one is ready and painted sooner.
+ */
+export function batchStatements(statements: readonly string[], maxChars = 64_000, firstMaxChars = maxChars): string[] {
+  const batches: string[] = [];
+  let cur = "";
+  for (const st of statements) {
+    if (cur && cur.length + st.length > (batches.length === 0 ? firstMaxChars : maxChars)) {
+      batches.push(cur);
+      cur = "";
+    }
+    cur += st;
+  }
+  if (cur.trim()) batches.push(cur);
+  return batches;
+}
+
+/**
+ * `format`, done a batch of statements at a time, calling `onChunk` with
+ * each batch's output (and the separator before it) as soon as it is
+ * ready, so a large script's first screen appears early. The result is
+ * byte-identical to formatting the whole input at once: sql-formatter
+ * joins statements with `linesBetweenQueries + 1` newlines, so the batch
+ * outputs are joined the same way. Falls back to one `format` call when the
+ * script can't be split safely or is a single batch.
+ */
+export async function formatBatched(
+  sql: string,
+  dialectId: DialectId,
+  options: SqlFormatOptions = {},
+  onChunk?: (chunk: string) => void,
+  maxChars = 64_000,
+  firstMaxChars = maxChars,
+): Promise<FormatResult> {
+  const statements = splitStatements(sql);
+  const batches = statements ? batchStatements(statements, maxChars, firstMaxChars) : null;
+  if (!batches || batches.length < 2) return format(sql, dialectId, options);
+  const sep = "\n".repeat((options.linesBetweenQueries ?? 1) + 1);
+  const parts: string[] = [];
+  let lineOffset = 0;
+  for (const batch of batches) {
+    const r = await format(batch, dialectId, options);
+    if (!r.ok) return r.line !== undefined ? { ...r, line: r.line + lineOffset } : r;
+    lineOffset += batch.split("\n").length - 1;
+    if (!r.output) continue;
+    const chunk = parts.length ? sep + r.output : r.output;
+    parts.push(r.output);
+    onChunk?.(chunk);
+  }
+  return { ok: true, output: parts.join(sep) };
+}
+
 export async function format(
   sql: string,
   dialectId: DialectId,
   options: SqlFormatOptions = {},
 ): Promise<FormatResult> {
   if (sql === "" || sql.trim() === "") return { ok: true, output: "" };
+  const longest = longestStatement(sql);
+  if (longest > MAX_STATEMENT_CHARS) {
+    return {
+      ok: false,
+      error: `One statement is ${Math.round(longest / 1024).toLocaleString("en-US")} KB. Statements over ${MAX_STATEMENT_CHARS / 1000} KB need more memory than a browser tab can safely give the formatter, so it isn't formatted. Minify still works, or split the statement.`,
+    };
+  }
 
   try {
     const lib = await getFormatter();

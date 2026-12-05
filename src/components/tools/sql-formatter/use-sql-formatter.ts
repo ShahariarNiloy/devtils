@@ -21,8 +21,12 @@ import {
   shareHashFor,
 } from "./sql-share";
 import { useLiveText } from "@/components/tools/code-formatter/use-live-text";
+import { createTaskRunner, type TaskRunner } from "@/components/layout/tool-perf/task-runner";
+import { useToolTimingMark } from "@/components/layout/tool-perf/use-tool-timing";
+import { debounceFor, shouldUseWorker } from "@/lib/perf/thresholds";
 
-const DEBOUNCE_MS = 250;
+type SqlTask = { sql: string; dialect: DialectId; options: SqlFormatOptions };
+const createWorker = () => new Worker(new URL("./sql-formatter.worker.ts", import.meta.url));
 const STORAGE_KEY = "sql-formatter:dialect";
 const DEFAULT_DIALECT: DialectId = "sql";
 
@@ -126,6 +130,10 @@ export function useSqlFormatter(): SqlFormatterState {
 
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const requestId = useRef<number>(0);
+  // Large inputs format in a worker (shared runner): sql-formatter took 2.9 s on
+  // the main thread for 1 MB, and a 1 MB statement used gigabytes of memory.
+  const runner = useRef<TaskRunner<SqlTask, FormatResult, string> | null>(null);
+  useEffect(() => () => runner.current?.dispose(), []);
 
   // ── Hydration: URL hash → state, else localStorage dialect ─────────
   useEffect(() => {
@@ -176,12 +184,14 @@ export function useSqlFormatter(): SqlFormatterState {
     }
   }, [dialect, hydrated]);
 
-  // ── Debounced format / minify ──────────────────────────────────────
+  // ── Format / minify ────────────────────────────────────────────────
+  // Small inputs format immediately (no debounce); only large ones wait
+  // for typing to pause (shared size thresholds).
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPending(true);
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
+    const run = () => {
       const id = ++requestId.current;
       const started = performance.now();
       // Minify mode short-circuits sql-formatter entirely — it's a
@@ -197,8 +207,20 @@ export function useSqlFormatter(): SqlFormatterState {
         setPending(false);
         return;
       }
-      void format(input, dialect, options).then((result: FormatResult) => {
+      // Large scripts show their first batch of statements as soon as it is
+      // formatted (the worker sends only that one); the status stays
+      // "Formatting…" until the complete result replaces it.
+      const onBatch = (first: string) => {
         if (id !== requestId.current) return;
+        setOutput(first);
+      };
+      const job: Promise<FormatResult | null> = shouldUseWorker(input.length)
+        ? (runner.current ??= createTaskRunner<SqlTask, FormatResult, string>(createWorker))
+            .run({ sql: input, dialect, options }, onBatch)
+            .then((o) => (o.status === "done" ? o.output : o.status === "error" ? { ok: false, error: o.error } : null))
+        : format(input, dialect, options);
+      void job.then((result) => {
+        if (!result || id !== requestId.current) return;
         const ms = Math.round(performance.now() - started);
         setElapsed(ms);
         if (result.ok) {
@@ -211,11 +233,15 @@ export function useSqlFormatter(): SqlFormatterState {
         }
         setPending(false);
       });
-    }, DEBOUNCE_MS);
+    };
+    const delay = debounceFor(input.length);
+    if (delay === 0) run();
+    else timer.current = setTimeout(run, delay);
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
   }, [input, dialect, options, mode]);
+  useToolTimingMark(input, !pending, input.length, shouldUseWorker(input.length) ? "worker" : "sync");
 
   // ── Derived ────────────────────────────────────────────────────────
   const stats = useMemo(() => statsFor(input, output, dialect), [input, output, dialect]);
