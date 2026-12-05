@@ -3,6 +3,7 @@
 import { Braces, Download, MoreHorizontal, ScanSearch } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { useHandoffInput } from "@/components/shared/use-handoff-input";
 import { ToolShell } from "@/components/layout/tool-shell";
 import {
   DropdownMenu,
@@ -57,6 +58,13 @@ export function UuidGenerator({ tool }: { tool: Tool }) {
   const [ids, setIds] = useState<string[]>([]);
   const [copied, setCopied] = useState<string | null>(null);
   const [inspectOpen, setInspectOpen] = useState(false);
+  // An ID handed over from the home page's "Paste anything" box opens in
+  // the Inspect dialog, the part of this tool that reads an existing ID.
+  const [handed, setHanded] = useState<{ id: number; text: string } | null>(null);
+  useHandoffInput(tool.slug, (text) => {
+    setHanded((h) => ({ id: (h?.id ?? 0) + 1, text: text.trim() }));
+    setInspectOpen(true);
+  });
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const regenerate = useCallback((k: IdKind, n: number) => {
@@ -242,7 +250,7 @@ export function UuidGenerator({ tool }: { tool: Tool }) {
         />
       </div>
 
-      <InspectDialog open={inspectOpen} onOpenChange={setInspectOpen} />
+      <InspectDialog key={handed?.id ?? 0} open={inspectOpen} onOpenChange={setInspectOpen} initialValue={handed?.text} />
 
       <UuidGeneratorContent />
     </ToolShell>

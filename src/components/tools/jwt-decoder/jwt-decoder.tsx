@@ -16,9 +16,11 @@ import { EmptyState } from "./workspace/empty-state";
 import { SignaturePanel } from "./workspace/signature-panel";
 import { TokenInput } from "./workspace/token-input";
 import { Toolbar } from "./workspace/toolbar";
+import { useHandoffInput } from "@/components/shared/use-handoff-input";
 
 export function JwtDecoder({ tool }: { tool: Tool }) {
   const state = useJwtDecoder();
+  useHandoffInput(tool.slug, state.setToken);
   const { decoded } = state;
 
   const copy = (text: string, what: string) => {

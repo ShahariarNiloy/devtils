@@ -27,6 +27,7 @@ import { CompareMode } from "./modes/compare-mode";
 import { ArithmeticMode } from "./modes/arithmetic-mode";
 import { BatchMode } from "./modes/batch-mode";
 import type { ToolMode } from "./timestamp-converter.types";
+import { useHandoffInput } from "@/components/shared/use-handoff-input";
 
 const MODE_TITLE: Record<Exclude<ToolMode, "single">, string> = {
   compare: "Compare time zones",
@@ -38,6 +39,7 @@ const MODES: ToolMode[] = ["single", "compare", "arithmetic", "batch"];
 
 export function TimestampConverter({ tool }: { tool: Tool }) {
   const s = useTimestampConverter();
+  useHandoffInput(tool.slug, s.setRawInput);
   const inputRef = useRef<HTMLInputElement>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const [extras, setExtras] = useState<ReadonlySet<TimeExtra>>(() => new Set());

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { takeHandoff } from "@/lib/handoff";
 import {
   decode,
   encode,
@@ -15,6 +16,7 @@ import type {
   OutputTab,
   ValidationResult,
 } from "../base64.types";
+import { SYNC_MAX_CHARS } from "@/lib/perf/thresholds";
 import { BASE64_SAMPLE, loadHistory, saveHistory, HISTORY_MAX_EXPORT as HISTORY_MAX, readUrlParams } from "./base64-state.utils";
 
 export const DEBOUNCE_MS = 300;
@@ -64,6 +66,14 @@ export function useBase64State() {
     }
     setDirection(params.direction);
     setVariant(params.variant);
+    // Text handed over by the home page's "Paste anything" box: it was
+    // detected as Base64, so it opens decoded.
+    const handed = takeHandoff("base64");
+    if (handed !== null) {
+      setInput(handed);
+      setDebouncedInput(handed);
+      setDirection("decode");
+    }
     /* eslint-enable react-hooks/set-state-in-effect */
     if (window.location.search.length > 0) {
       window.history.replaceState({}, "", window.location.pathname + window.location.hash);
@@ -90,6 +100,11 @@ export function useBase64State() {
     }
   }, [input, debouncedInput, isProcessing]);
 
+  // What the output is computed from: small inputs straight away (no
+  // debounce — shared size thresholds), large ones once typing pauses.
+  const liveInput = input.length <= SYNC_MAX_CHARS ? input : debouncedInput;
+  const processing = isProcessing && input.length > SYNC_MAX_CHARS;
+
   // Push input to history when debounced value settles
   useEffect(() => {
     if (!debouncedInput || debouncedInput.length < 2) return;
@@ -103,8 +118,8 @@ export function useBase64State() {
 
   // Auto-switch to decode + image tab when a data URI is detected
   useEffect(() => {
-    if (!debouncedInput) return;
-    const dataUri = fromDataUri(debouncedInput.trim());
+    if (!liveInput) return;
+    const dataUri = fromDataUri(liveInput.trim());
     if (!dataUri) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setDirection("decode");
@@ -112,26 +127,26 @@ export function useBase64State() {
        
       setActiveTab("image");
     }
-  }, [debouncedInput]);
+  }, [liveInput]);
 
   // Compute encode/decode result
   const result = useMemo<Base64ComputedResult>(() => {
     if (direction === "encode") {
-      const r = encode(debouncedInput, { variant, charset });
+      const r = encode(liveInput, { variant, charset });
       return {
         output: r.output,
-        outputBytes: new TextEncoder().encode(debouncedInput),
+        outputBytes: r.bytes,
         imageMime: undefined,
         sizeDelta: r.sizeDelta,
         outputChars: r.outputChars,
         inputBytes: r.inputBytes,
-        inputChars: debouncedInput.length,
+        inputChars: liveInput.length,
         roundTripOk: r.roundTripOk,
         error: null,
       };
     }
     try {
-      const r = decode(debouncedInput, { variant, charset, stripWhitespace: true, autoPad: true });
+      const r = decode(liveInput, { variant, charset, stripWhitespace: true, autoPad: true });
       return {
         output: r.output,
         outputBytes: r.outputBytes,
@@ -151,19 +166,19 @@ export function useBase64State() {
         sizeDelta: 0,
         outputChars: 0,
         inputBytes: 0,
-        inputChars: debouncedInput.length,
+        inputChars: liveInput.length,
         roundTripOk: false,
         error: err instanceof Error ? err.message : "Decode failed",
       };
     }
-  }, [debouncedInput, direction, variant, charset]);
+  }, [liveInput, direction, variant, charset]);
 
   const validation = useMemo<ValidationResult | null>(() => {
     if (manualValidation) return manualValidation;
     if (direction !== "decode") return null;
-    if (fromDataUri(debouncedInput.trim())) return null;
-    return validateBase64(debouncedInput, variant);
-  }, [debouncedInput, direction, variant, manualValidation]);
+    if (fromDataUri(liveInput.trim())) return null;
+    return validateBase64(liveInput, variant);
+  }, [liveInput, direction, variant, manualValidation]);
 
   // Reset to Text tab when image is no longer available
   useEffect(() => {
@@ -182,8 +197,8 @@ export function useBase64State() {
     fileInfo, setFileInfo,
     history,
     manualValidation, setManualValidation,
-    debouncedInput,
-    isProcessing,
+    debouncedInput: liveInput,
+    isProcessing: processing,
     result,
     validation,
   };

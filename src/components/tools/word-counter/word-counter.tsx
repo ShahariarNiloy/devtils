@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import type { Tool } from "@/lib/tools-registry";
 import { seoData, WordCounterContent } from "./content";
 import { analyzeText, formatDuration, SAMPLE_TEXT, type LimitCheck } from "./word-counter.lib";
+import { useHandoffInput } from "@/components/shared/use-handoff-input";
 
 const TONE_TEXT: Record<LimitCheck["tone"], string> = {
   ok: "text-success",
@@ -22,6 +23,7 @@ const fmt = (n: number) => n.toLocaleString("en");
 
 export function WordCounter({ tool }: { tool: Tool }) {
   const [input, setInput] = useState(SAMPLE_TEXT);
+  useHandoffInput(tool.slug, setInput);
   // Counting follows typing at low priority so long documents stay smooth.
   const text = useDeferredValue(input);
   const stats = useMemo(() => analyzeText(text), [text]);

@@ -37,6 +37,8 @@ import {
   readShareToken,
 } from "./share-link";
 import { useJsonFormatter } from "./use-json-formatter";
+import { hasHandoff } from "@/lib/handoff";
+import { useHandoffInput } from "@/components/shared/use-handoff-input";
 
 // Find (fuzzy + JSONPath) and the Schema editor load the first time they open.
 const FindDialog = lazy(() => import("./panels/find-dialog").then((m) => ({ default: m.FindDialog })));
@@ -72,8 +74,12 @@ export function JsonFormatter({ tool }: { tool: Tool }) {
 
   // Persist & restore the live draft on-device. Skip restore when a share
   // token is present so we never override an explicit `#d=` link.
-  const [skipDraftRestore] = useState(() => typeof window !== "undefined" && Boolean(readShareToken()));
+  // A share link or text handed over from the home page wins over the saved draft.
+  const [skipDraftRestore] = useState(
+    () => typeof window !== "undefined" && (Boolean(readShareToken()) || hasHandoff(tool.slug)),
+  );
   useDraftAutosave(state.input, state.setInput, skipDraftRestore);
+  useHandoffInput(tool.slug, state.setInput);
 
   // ── Share link: auto-load on mount if URL has `#d=…` ─────────────────────
   const hydratedFromShareRef = useRef(false);

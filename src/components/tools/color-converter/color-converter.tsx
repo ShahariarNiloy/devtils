@@ -17,9 +17,11 @@ import { WcagPanel } from "./panels/wcag-panel";
 import { PreviewBackgrounds } from "./panels/preview-backgrounds";
 import { HistoryStrip } from "./panels/history-strip";
 import { FormatsColumn, MoreMenu, SwatchColumn, type ColorExtra } from "./panels/color-workspace";
+import { useHandoffInput } from "@/components/shared/use-handoff-input";
 
 export function ColorConverter({ tool }: { tool: Tool }) {
   const s = useColorConverter();
+  useHandoffInput(tool.slug, s.setInputText);
   const inputRef = useRef<HTMLInputElement>(null);
   const [extras, setExtras] = useState<ReadonlySet<ColorExtra>>(() => new Set());
 

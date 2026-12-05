@@ -1,7 +1,10 @@
 "use client";
 
-import Link from "next/link";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useDeferredValue, useMemo, useState } from "react";
+import { toast } from "sonner";
+import { stashHandoff } from "@/lib/handoff";
+import { KeyCombo, ModKey } from "@/components/shared/mod-key";
 import { cn } from "@/lib/cn";
 import { KeyIcon, toolIcon } from "@/components/shared/key-icon";
 import { DOCK_BTN, DOCK_LABEL, DOCK_ROW } from "./hero-dock";
@@ -65,6 +68,18 @@ export function PasteDemo() {
   const deferred = useDeferredValue(value);
   const det = useMemo(() => detect(deferred), [deferred]);
 
+  const router = useRouter();
+  // Open the detected tool with this text in it (not the tool's own sample).
+  // Detection runs on the deferred value, so detect the live text again.
+  const open = useCallback(() => {
+    const d = detect(value);
+    if (!d) return;
+    if (!stashHandoff(d.slug, value)) {
+      toast("Too large to carry over", { description: `Paste it again in the ${d.tool}.` });
+    }
+    router.push(`/tools/${d.slug}`);
+  }, [value, router]);
+
   const cur = SAMPLES.find((s) => s.key === sampleKey);
   const dockLabel = cur
     ? `Example · ${cur.label}`
@@ -99,6 +114,14 @@ export function PasteDemo() {
               setValue(e.target.value);
               setSampleKey(null);
             }}
+            onKeyDown={(e) => {
+              // ⌘/Ctrl+Enter opens the tool; plain Enter stays a new line (JSON is multi-line).
+              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+                e.preventDefault();
+                open();
+              }
+            }}
+            aria-keyshortcuts="Control+Enter Meta+Enter"
             spellCheck={false}
             autoComplete="off"
             autoCapitalize="off"
@@ -106,12 +129,12 @@ export function PasteDemo() {
             className="h-24 min-w-0 grow resize-none border-0 bg-transparent p-0 font-mono text-sm leading-[1.6] break-all text-text outline-none placeholder:text-placeholder sm:h-[72px]"
           />
           <span aria-hidden="true" className="mt-px hidden shrink-0 gap-1 sm:inline-flex">
-            {["⌘", "V"].map((k) => (
+            {["mod", "V"].map((k) => (
               <kbd
                 key={k}
-                className="surface-key inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-md font-mono text-[11px] text-text-tertiary"
+                className="surface-key inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-md px-1 font-mono text-[11px] text-text-tertiary"
               >
-                {k}
+                {k === "mod" ? <ModKey /> : k}
               </kbd>
             ))}
           </span>
@@ -144,15 +167,16 @@ export function PasteDemo() {
                 </span>
               </div>
               <span className="grow" />
-              <Link
-                href={`/tools/${det.slug}`}
+              <button
+                type="button"
+                onClick={open}
                 className="btn-action inline-flex min-h-[42px] items-center gap-2.5 rounded-[10px] px-4 text-sm font-bold"
               >
                 Open {det.tool}
                 <kbd className="rounded-[5px] bg-[rgba(26,26,24,.1)] px-1.5 py-px font-mono text-[11px]">
-                  ↵
+                  <KeyCombo keys="⌘↵" />
                 </kbd>
-              </Link>
+              </button>
             </div>
 
             <div className="grid min-h-0 flex-[1_1_0] grid-cols-1 grid-rows-[auto_minmax(0,1fr)] overflow-hidden sm:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] sm:grid-rows-[minmax(0,1fr)]">

@@ -15,6 +15,7 @@ import { cn } from "@/lib/cn";
 import type { Tool } from "@/lib/tools-registry";
 import { CronParserContent, seoData } from "./content";
 import { describeCron, formatRun, nextRuns, parseCron, PRESETS, relativeTime, summarizeFields } from "./cron-parser.lib";
+import { useHandoffInput } from "@/components/shared/use-handoff-input";
 
 const DEFAULT_EXPR = "30 9 * * 1-5";
 const URL_KEY = "cron";
@@ -42,6 +43,7 @@ async function copyText(text: string, what: string) {
 
 export function CronParser({ tool }: { tool: Tool }) {
   const [expr, setExpr] = useState(DEFAULT_EXPR);
+  useHandoffInput(tool.slug, setExpr);
   // Next runs depend on the clock, so they're computed only after mount (no SSR mismatch).
   const tick = useSyncExternalStore(subscribeClock, clockSnapshot, () => null);
   const now = useMemo(() => (tick === null ? null : new Date(tick * TICK_MS)), [tick]);

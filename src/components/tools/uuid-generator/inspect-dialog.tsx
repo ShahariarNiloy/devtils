@@ -47,8 +47,17 @@ export function AnatomyView({ anatomy }: { anatomy: Anatomy }) {
 }
 
 /** Paste any UUID / ULID to see its version and, for v7 / ULID, when it was made. */
-export function InspectDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
-  const [value, setValue] = useState("");
+export function InspectDialog({
+  open,
+  onOpenChange,
+  initialValue = "",
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  /** Read when the dialog mounts (re-key it to load a new value). */
+  initialValue?: string;
+}) {
+  const [value, setValue] = useState(initialValue);
   const result = value.trim() ? inspectId(value) : null;
 
   return (

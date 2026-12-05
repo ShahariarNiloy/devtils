@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 import type { Tool } from "@/lib/tools-registry";
 import { seoData, UrlParserContent } from "./content";
 import { parseUrl, removeParam, SAMPLE_URL, stripTracking, type PartKind } from "./url-parser.lib";
+import { useHandoffInput } from "@/components/shared/use-handoff-input";
 
 /** Same colour per part in the coloured URL, the swatches and the rows. */
 const KIND_TEXT: Record<PartKind, string> = {
@@ -31,14 +32,24 @@ const KIND_BG: Record<PartKind, string> = {
   meta: "bg-text-faint",
 };
 
+/** Parameter cards rendered before "Show all". */
+const PARAMS_SHOWN = 200;
+/** Above this many URL segments the URL is shown uncoloured. */
+const MAX_COLOURED_SEGMENTS = 1_000;
+
 export function UrlParser({ tool }: { tool: Tool }) {
   const [input, setInput] = useState(SAMPLE_URL);
+  useHandoffInput(tool.slug, setInput);
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const result = useMemo(() => parseUrl(input), [input]);
 
   const invalid = !result.ok && result.reason === "invalid";
   const params = result.ok ? result.params : [];
+  // Rendering 10,000 parameter cards (and 20,000 coloured URL spans) froze
+  // the page for ~0.5 s; show the first PARAMS_SHOWN until asked for more.
+  const [showAllParams, setShowAllParams] = useState(false);
+  const shownParams = showAllParams ? params : params.slice(0, PARAMS_SHOWN);
   const trackingCount = params.filter((p) => p.tracking).length;
 
   const copyUrl = async () => {
@@ -100,14 +111,14 @@ export function UrlParser({ tool }: { tool: Tool }) {
           </div>
           {input.trim() && (
             <div className="mt-2.5 font-mono text-base leading-[1.8] break-all">
-              {result.ok ? (
+              {result.ok && result.segments.length <= MAX_COLOURED_SEGMENTS ? (
                 result.segments.map((s, i) => (
                   <span key={i} className={KIND_TEXT[s.kind]}>
                     {s.text}
                   </span>
                 ))
               ) : (
-                <span className="text-text-faint">{input}</span>
+                <span className={result.ok ? "text-text" : "text-text-faint"}>{input}</span>
               )}
             </div>
           )}
@@ -149,7 +160,7 @@ export function UrlParser({ tool }: { tool: Tool }) {
                 {params.length} {params.length === 1 ? "parameter" : "parameters"}
               </span>
             </div>
-            {params.map((q, i) => (
+            {shownParams.map((q, i) => (
               <div key={`${i}-${q.key}`} className="surface-panel flex items-center gap-2.5 rounded-[11px] py-2.5 pr-2 pl-3">
                 <span className="flex min-w-0 grow flex-col">
                   <span className="font-mono text-[13px] break-all text-syntax-key">{q.key}</span>
@@ -170,6 +181,15 @@ export function UrlParser({ tool }: { tool: Tool }) {
                 </button>
               </div>
             ))}
+            {params.length > shownParams.length && (
+              <button
+                type="button"
+                onClick={() => setShowAllParams(true)}
+                className="min-h-11 rounded-[10px] border border-border text-[13px] font-semibold text-text-tertiary transition-colors hover:bg-white/6 hover:text-text"
+              >
+                Show all {params.length.toLocaleString("en-US")} parameters
+              </button>
+            )}
             {result.ok && params.length === 0 && <p className="mx-0.5 my-1 text-[13px] text-text-faint">No query string.</p>}
             {trackingCount > 0 && (
               <button
