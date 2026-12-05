@@ -55,6 +55,9 @@ function download(text: string, name: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
+/** Above this many blocks, off-screen blocks skip layout (`.md-render[data-long]` in globals.css). */
+const LONG_PREVIEW_BLOCKS = 200;
+
 export function MarkdownPreview({ tool }: { tool: Tool }) {
   const [input, setInputState] = useState(SAMPLE_MARKDOWN);
   // Latest text, updated synchronously: big documents reach React debounced,
@@ -204,7 +207,9 @@ export function MarkdownPreview({ tool }: { tool: Tool }) {
               {view === "preview" ? "Preview" : "HTML"}
             </div>
             {view === "preview" ? (
-              <article className="md-render flex flex-col gap-3 px-[22px] py-5 md:min-h-0 md:flex-1 md:overflow-y-auto text-[15px] leading-[1.65] break-words text-text-key">
+              <article
+                data-long={blocks.length > LONG_PREVIEW_BLOCKS || undefined}
+                className="md-render flex flex-col gap-3 px-[22px] py-5 md:min-h-0 md:flex-1 md:overflow-y-auto text-[15px] leading-[1.65] break-words text-text-key">
                 {blocks.length > 0 ? <Blocks blocks={blocks} /> : <p className="m-0 text-text-faint">Nothing to preview yet.</p>}
               </article>
             ) : (
