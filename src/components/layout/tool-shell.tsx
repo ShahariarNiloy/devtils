@@ -7,6 +7,9 @@ import { cn } from "@/lib/cn";
 import type { Tool } from "@/lib/tools-registry";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ToolGuide } from "@/components/layout/tool-guides";
+import { ToolPerfProvider } from "@/components/layout/tool-perf/context";
+import { useFocusFirstInput } from "@/components/layout/use-focus-first-input";
+import { RUM_ENABLED } from "@/lib/perf/rum-config";
 
 interface Props {
   tool: Tool;
@@ -69,6 +72,20 @@ export function ToolShell({ tool, actions, children, titleStyle, wide = true, re
     pushRecent(tool.slug);
   }, [tool.slug]);
 
+  // Real-user timings (off by default): loaded only when switched on.
+  useEffect(() => {
+    if (!RUM_ENABLED) return;
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+    void import("@/lib/perf/rum").then((m) => {
+      if (!cancelled) stop = m.startRum(tool.slug);
+    });
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, [tool.slug]);
+
   const [guideOpen, setGuideOpen] = useState(false);
   const [fullWindow, setFullWindow] = useState(false);
   // Stable so the memo'd header skips the tool's own re-renders.
@@ -83,6 +100,7 @@ export function ToolShell({ tool, actions, children, titleStyle, wide = true, re
   // screens measure where the workspace really starts.
   const rootRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  useFocusFirstInput(bodyRef);
   useLayoutEffect(() => {
     const root = rootRef.current;
     const body = bodyRef.current;
@@ -164,7 +182,7 @@ export function ToolShell({ tool, actions, children, titleStyle, wide = true, re
           />
         </div>
         <div ref={bodyRef} id="tool-body" className="flex scroll-mt-4 flex-col gap-4">
-          {children}
+          <ToolPerfProvider slug={tool.slug}>{children}</ToolPerfProvider>
         </div>
         <InlineScript html={TOOL_SCROLL} />
         {!fullWindow && <RelatedToolsFooter tool={tool} slugs={relatedSlugs} />}

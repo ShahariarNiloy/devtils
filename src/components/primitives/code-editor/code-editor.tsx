@@ -227,6 +227,7 @@ export default function CodeEditor({
   wrap = false,
   lineNumbers = true,
   lineHeight = DEFAULT_LINE_HEIGHT,
+  highlightMax = HIGHLIGHT_MAX,
   padding = DEFAULT_PADDING,
   ariaLabel,
   emptyText = "",
@@ -313,7 +314,7 @@ export default function CodeEditor({
     });
   // What the language compartment should hold: the language, and whether the
   // document is small enough to colour.
-  const langState = useRef<{ lang: CodeLanguage; highlighted: boolean }>({ lang: language, highlighted: value.length <= HIGHLIGHT_MAX });
+  const langState = useRef<{ lang: CodeLanguage; highlighted: boolean }>({ lang: language, highlighted: value.length <= highlightMax });
 
   /** Language compartment content now (async languages arrive via a later reconfigure). */
   const langContent = (view: EditorView | null): Extension => {
@@ -353,9 +354,17 @@ export default function CodeEditor({
       wrapC.current.of(wrap ? EditorView.lineWrapping : []),
       indentC.current.of(indentUnitFacet.of(indentUnit)),
       attrsC.current.of(contentAttrs(ariaLabel)),
+      // Switch colouring off in the same transaction that makes the document
+      // too big, so the parser never starts on it. Switching after the update
+      // let a 1 MB paste spend ~80 ms of the paste's own task in the parser.
+      EditorState.transactionExtender.of((tr) =>
+        tr.docChanged && langState.current.highlighted && tr.newDoc.length > highlightMax
+          ? { effects: langC.current.reconfigure([]) }
+          : null,
+      ),
       EditorView.updateListener.of((u) => {
         if (u.docChanged) {
-          const want = u.state.doc.length <= HIGHLIGHT_MAX;
+          const want = u.state.doc.length <= highlightMax;
           if (want !== langState.current.highlighted) {
             langState.current = { ...langState.current, highlighted: want };
             // Reconfigure after this update finishes (can't dispatch inside a listener).

@@ -57,6 +57,8 @@ export interface CodeEditorProps {
   wrap?: boolean;
   /** Line-number gutter. Default true. */
   lineNumbers?: boolean;
+  /** Above this many characters, syntax colouring is off. Default 1,000,000. */
+  highlightMax?: number;
   /** Unitless line height. Default 1.75. */
   lineHeight?: number;
   /** CSS padding of the text area. Default `14px 16px 14px 0` (the gutter supplies the left edge). */
