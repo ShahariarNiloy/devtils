@@ -188,7 +188,7 @@ export function DefaultCard(): ReactElement {
           <div style={{ display: "flex", color: MUTED }}>None you don&apos;t.</div>
         </div>
         <div style={{ display: "flex", fontSize: 30, color: MUTED }}>
-          PDFs, images, JSON, SEO — nothing leaves your browser.
+          PDFs, images, JSON, SEO — your files stay in your browser.
         </div>
       </div>
     </Frame>

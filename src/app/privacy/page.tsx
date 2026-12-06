@@ -9,7 +9,7 @@ import { SITE_NAME } from "@/lib/site";
 import { RUM_ENABLED } from "@/lib/perf/rum-config";
 import { RUM_SECTION } from "./rum-section";
 
-const DESCRIPTION = `How ${SITE_NAME} handles your data. Short version: every tool runs in your browser; nothing leaves your device.`;
+const DESCRIPTION = `How ${SITE_NAME} handles your data. Short version: files and pasted text are processed in your browser and never reach our servers.`;
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -33,7 +33,7 @@ const TLDR: readonly LegalTldr[] = [
     glyphClass: "text-clay-light",
     title: "Tools run locally",
     description:
-      "Inputs and outputs never reach our servers or leave your device.",
+      "Files and pasted text never reach our servers. Exception: the SEO checker and Load from URL send the address you enter.",
   },
   {
     glyph: "0",
@@ -60,7 +60,7 @@ const SECTIONS: readonly LegalSection[] = [
         <li>
           <strong>Tool inputs.</strong> JSON you paste into the formatter, regex
           patterns you test, images you compress — none of it transmits
-          anywhere. Nothing leaves your browser.
+          anywhere. Files and pasted text stay in your browser.
         </li>
         <li>
           <strong>Tool outputs.</strong> The same applies to
@@ -87,15 +87,19 @@ const SECTIONS: readonly LegalSection[] = [
   },
   {
     id: "seo-checker",
-    title: "The SEO checker",
+    title: "The SEO checker and Load from URL",
     body: (
       <p>
-        The one exception: when you check a live URL with the SEO checker, the
-        URL you enter is sent to our server, which fetches that public page,
-        its robots.txt, and the headers of the share image and favicon it
-        points to — the way a search engine would — and returns them to you. Only the URL is sent; nothing is stored or logged, and it only
-        reaches public sites. Its Paste source mode runs entirely in your
-        browser.
+        The exception: when you check a live URL with the SEO checker, or use
+        Load from URL in an SEO tool, the URL you enter is sent to our server,
+        which fetches that public page and its robots.txt (and, for the SEO
+        checker, the headers of the share image and favicon it points to) —
+        the way a search engine would — and returns them to you. Only the URL
+        is sent; nothing is stored or logged, and it only reaches public
+        sites. In the SEO checker&apos;s Paste source mode, your HTML stays in
+        your browser. Link and image previews (in the SEO checker and the Open
+        Graph generator) load images directly from other sites, which reveals
+        your IP address to those sites.
       </p>
     ),
   },
@@ -156,8 +160,9 @@ export default function PrivacyPage() {
       lede={
         <>
           <strong className="font-semibold text-text">Short version:</strong>{" "}
-          every tool runs in your browser. Inputs and outputs never reach our
-          servers, never appear in logs, never leave your device.
+          files and pasted text are processed in your browser and never reach
+          our servers. Exception: the SEO checker and Load from URL send the
+          address you enter (see below).
         </>
       }
       tldr={TLDR}

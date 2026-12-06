@@ -14,21 +14,22 @@ import {
   SeoWorkspace,
   countChecks,
   downloadText,
+  copyButton,
 } from "../seo-shared";
 import { HreflangSitemapContent, seoData } from "./content";
-import { SAMPLE_CSV, buildHreflangSitemap, type SitemapOptions, type SitemapResult } from "./hreflang-sitemap.lib";
+import { DEFAULT_LASTMOD, SAMPLE_CSV, buildHreflangSitemap, type SitemapOptions, type SitemapResult } from "./hreflang-sitemap.lib";
 
 type OptionId = "lastmod" | "xdef";
 
 const noopSubscribe = () => () => {};
-const EMPTY: SitemapResult = { xml: "", checks: [], urlCount: 0 };
+const EMPTY: SitemapResult = { xml: "", checks: [], urlCount: 0, omitted: [], empty: false };
 const compute = ({ csv, opts }: { csv: string; opts: SitemapOptions }) => buildHreflangSitemap(csv, opts);
 const createWorker = () => new Worker(new URL("./hreflang-sitemap.worker.ts", import.meta.url));
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
 export function HreflangSitemap({ tool }: { tool: Tool }) {
   const [csv, setCsv] = useState(SAMPLE_CSV);
-  const [lastmod, setLastmod] = useState(true);
+  const [lastmod, setLastmod] = useState(DEFAULT_LASTMOD);
   const [firstIsXDefault, setFirstIsXDefault] = useState(false);
   // Today's date only exists on the client; the static HTML renders without lastmod.
   const today = useSyncExternalStore(noopSubscribe, todayIso, () => "");
@@ -44,6 +45,7 @@ export function HreflangSitemap({ tool }: { tool: Tool }) {
       <SeoWorkspace
         counts={countChecks(result.checks)}
         detail={tool.name}
+        empty={result.empty}
         form={
           <>
             <SeoField
@@ -65,11 +67,13 @@ export function HreflangSitemap({ tool }: { tool: Tool }) {
         }
         results={
           <>
-            <SeoChecks checks={result.checks} />
+            <SeoChecks checks={result.checks} empty={result.empty ? "Paste a table: a header row of locale codes, then one row of URLs per page." : undefined} />
             <SeoCodePanel
               text={result.xml}
               lang="markup"
               label="sitemap.xml"
+              omitted={result.omitted}
+              hasErrors={copyButton(result.checks).warn}
               emptyText="Paste a header row of locale codes to build the sitemap."
               menu={[
                 {

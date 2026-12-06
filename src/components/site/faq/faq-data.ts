@@ -22,7 +22,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
     items: [
       {
         q: "Does my data leave my browser?",
-        a: "No — nothing leaves your browser. Every tool works inside the page, so nothing you paste or drop in (JSON, tokens, PDFs, photos) is uploaded, logged or stored on a server. The only request a tool makes is one you ask for, like loading JSON from a URL in the JSON formatter, which your browser fetches directly. The one exception is the SEO checker: to check a live page, it sends the URL (and only the URL) to our server, which fetches that public page for you.",
+        a: "Not your files or pastes. Every tool works inside the page, so nothing you paste or drop in (JSON, tokens, PDFs, photos) is uploaded, logged or stored on a server. The SEO checker and the SEO tools' Load from URL send the address you type to our server, which fetches that public page for you. Loading JSON from a URL in the JSON formatter is fetched by your browser directly.",
       },
       {
         q: "Can I paste tokens, keys or customer data?",
@@ -44,7 +44,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         q: "Is there a size limit?",
-        a: "There's no server-side limit because nothing goes to a server. Your browser's memory is the practical ceiling, so very large inputs may feel slower.",
+        a: "No server limit for local tools: your files never go to a server. Your browser's memory is the practical ceiling, so very large inputs may feel slower.",
       },
       {
         q: "How do I find a tool fast?",

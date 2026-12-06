@@ -35,7 +35,7 @@ export const SITE_DOMAIN = "utilyx.dev";
  * The brand promise, word for word. Use this phrase — not "client-side",
  * "100% local" or other variants — wherever the site states it.
  */
-export const PRIVACY_PROMISE = "Nothing leaves your browser";
+export const PRIVACY_PROMISE = "Your files and pastes stay in your browser";
 
 /** Default meta description — long form. */
 export const SITE_DESCRIPTION =
@@ -43,7 +43,7 @@ export const SITE_DESCRIPTION =
 
 /** Short description for OG / Twitter / per-page fallbacks. */
 export const SITE_DESCRIPTION_SHORT =
-  "Tools for JSON, PDFs, images, SEO and text that never upload your files. Nothing leaves your browser.";
+  "Tools for JSON, PDFs, images, SEO and text that never upload your files.";
 
 /** Tagline pairing with the brand name in titles. */
 export const SITE_TAGLINE = "tools that don't upload your files";

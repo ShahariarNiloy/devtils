@@ -6,21 +6,53 @@
 
 /* ── Checks ─────────────────────────────────────────────────────────── */
 
-export type CheckLevel = "err" | "warn" | "info" | "ok";
+/**
+ * `skip`: a check that did not run (rule A3). It reads "Not checked: … ",
+ * names the reason, and stops the summary from saying "All checks pass".
+ */
+export type CheckLevel = "err" | "warn" | "skip" | "info" | "ok";
 
 export interface Check {
   level: CheckLevel;
   text: string;
+  /** Optional link shown after the text (e.g. to another tool). */
+  link?: { href: string; label: string };
 }
 
 export interface CheckCounts {
   err: number;
   warn: number;
+  skip: number;
   ok: number;
   info: number;
 }
 
-const LEVEL_ORDER: Record<CheckLevel, number> = { err: 0, warn: 1, info: 2, ok: 3 };
+const LEVEL_ORDER: Record<CheckLevel, number> = { err: 0, warn: 1, skip: 2, info: 3, ok: 4 };
+
+/**
+ * The output panel's Copy button (rule A2): a warning "Copy anyway" while
+ * any error is present; warnings alone keep it normal.
+ */
+export function copyButton(checks: readonly Check[]): { warn: boolean; label: "Copy" | "Copy anyway" } {
+  const warn = checks.some((c) => c.level === "err");
+  return { warn, label: warn ? "Copy anyway" : "Copy" };
+}
+
+/** A check that did not run: "Not checked: <what> — <why>." */
+export function notChecked(what: string, why: string): Check {
+  return { level: "skip", text: `Not checked: ${what} — ${why}` };
+}
+
+/**
+ * A field left out of the output because its value is invalid (rule A1).
+ * The output panel lists these instead of writing the bad value.
+ */
+export interface Omitted {
+  /** What was left out: "hreflang “en-UK” (row 2)". */
+  what: string;
+  /** Why: "not a valid language code". */
+  why: string;
+}
 
 /** Errors first, then warnings, notes, passes. Stable within a level. */
 export function sortChecks(checks: readonly Check[]): Check[] {
@@ -31,7 +63,7 @@ export function sortChecks(checks: readonly Check[]): Check[] {
 }
 
 export function countChecks(checks: readonly Check[]): CheckCounts {
-  const n: CheckCounts = { err: 0, warn: 0, ok: 0, info: 0 };
+  const n: CheckCounts = { err: 0, warn: 0, skip: 0, ok: 0, info: 0 };
   for (const c of checks) n[c.level]++;
   return n;
 }
@@ -43,23 +75,32 @@ export function hasProblems(checks: readonly Check[]): boolean {
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export interface SummaryChip {
-  level: "err" | "warn" | "ok";
+  level: "err" | "warn" | "skip" | "ok";
   label: string;
 }
 
-/** "2 errors" · "1 warning", or a single "All checks pass". */
+/**
+ * "2 errors" · "1 warning" · "1 not checked", or "All checks pass" — only
+ * when something was checked and nothing failed or was skipped.
+ */
 export function summaryChips(counts: CheckCounts): SummaryChip[] {
   const out: SummaryChip[] = [];
   if (counts.err) out.push({ level: "err", label: plural(counts.err, "error", "errors") });
   if (counts.warn) out.push({ level: "warn", label: plural(counts.warn, "warning", "warnings") });
-  if (!counts.err && !counts.warn) out.push({ level: "ok", label: "All checks pass" });
+  if (counts.skip) out.push({ level: "skip", label: `${counts.skip} not checked` });
+  if (!counts.err && !counts.warn && !counts.skip && counts.ok) out.push({ level: "ok", label: "All checks pass" });
   return out;
 }
 
-/** Status-bar line: "2 errors" / "1 warning" / "All good". */
-export function statusOf(counts: CheckCounts): { level: "err" | "warn" | "ok"; text: string } {
+export type StatusLevel = "err" | "warn" | "skip" | "ok" | "idle";
+
+/** Status-bar line: "2 errors" / "1 warning" / "1 not checked" / "All good" / "Waiting for input". */
+export function statusOf(counts: CheckCounts, empty = false): { level: StatusLevel; text: string } {
+  if (empty) return { level: "idle", text: "Waiting for input" };
   if (counts.err) return { level: "err", text: plural(counts.err, "error", "errors") };
   if (counts.warn) return { level: "warn", text: plural(counts.warn, "warning", "warnings") };
+  if (counts.skip) return { level: "skip", text: `${counts.skip} not checked` };
+  if (!counts.ok) return { level: "idle", text: "Nothing to check yet" };
   return { level: "ok", text: "All good" };
 }
 
@@ -106,6 +147,13 @@ const LANG_RE = /^([a-zA-Z]{2,3})(?:-([a-zA-Z]{4}))?(?:-([a-zA-Z]{2}|\d{3}))?$/;
 export function checkLangCode(code: string): CodeCheck {
   if (code.toLowerCase() === "x-default") return { ok: true, fixed: "x-default" };
   const m = LANG_RE.exec(code);
+  // "en_GB" (a locale ID, as in Java or POSIX): hreflang uses hyphens.
+  if (!m && code.includes("_")) {
+    const hyphen = checkLangCode(code.replace(/_/g, "-"));
+    if (hyphen.ok && hyphen.fixed) {
+      return { ok: false, msg: `“${code}” uses an underscore. Did you mean ${hyphen.fixed}?`, fixed: hyphen.fixed };
+    }
+  }
   if (!m) {
     return {
       ok: false,
@@ -170,6 +218,24 @@ export function isAbsUrl(u: string | null | undefined): boolean {
   if (url.hostname.startsWith("[")) return true; // IPv6 literal
   const labels = url.hostname.replace(/\.$/, "").split(".");
   return labels.length >= 2 && labels.every(Boolean);
+}
+
+/** Characters that can't appear raw in a URL (RFC 3986): they must be percent-encoded. */
+const URL_FORBIDDEN = /[<>"{}|\\^`]/;
+
+/**
+ * Why `u` isn't a usable absolute http(s) URL, named precisely ("URL contains
+ * a space", "“<” isn't allowed in a URL"), or null when it is fine.
+ */
+export function urlProblem(u: string): string | null {
+  const s = u.trim();
+  if (!s) return "the URL is empty";
+  if (/\s/.test(s)) return "URL contains a space (write it as %20)";
+  const bad = URL_FORBIDDEN.exec(s);
+  if (bad) return `“${bad[0]}” isn't allowed in a URL (percent-encode it)`;
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) return "isn't an absolute URL (start it with https://)";
+  if (!/^https?:\/\//i.test(s)) return "only http and https URLs work here";
+  return isAbsUrl(s) ? null : "isn't a valid URL (check the host name)";
 }
 
 /** Normalised form for comparing two URLs (host case, default port…). */
@@ -388,4 +454,32 @@ export function findTags(html: string, name: string): HtmlTag[] {
     out.push({ name: name.toLowerCase(), attrs, raw: m[0] });
   }
   return out;
+}
+
+/** The parts of a valid-looking language code; null when it doesn't parse. */
+export function langParts(code: string): { lang: string; script?: string; region?: string } | null {
+  const m = LANG_RE.exec(code.trim());
+  if (!m) return null;
+  return { lang: m[1].toLowerCase(), script: m[2], region: m[3] };
+}
+
+/**
+ * Second-level labels under a country TLD that act as public suffixes
+ * (co.uk, com.au, org.nz …). A heuristic, not the full Public Suffix List.
+ */
+const SECOND_LEVEL = new Set(["co", "com", "net", "org", "ac", "gov", "edu", "or", "ne", "go", "gv", "nic", "ltd", "plc", "sch", "nhs", "police", "mil", "gob", "nom"]);
+
+/**
+ * The registrable domain's name ("sub.example.co.uk" → "example",
+ * "www.utilyx.dev" → "utilyx"); null for IPs and single labels.
+ */
+export function registrableName(hostname: string): string | null {
+  const host = hostname.toLowerCase().replace(/\.$/, "");
+  if (/^[\d.]+$/.test(host) || host.includes(":")) return null;
+  const labels = host.split(".").filter(Boolean);
+  if (labels.length < 2) return null;
+  const tld = labels[labels.length - 1];
+  const sld = labels[labels.length - 2];
+  const suffixLen = tld.length === 2 && SECOND_LEVEL.has(sld) && labels.length >= 3 ? 2 : 1;
+  return labels[labels.length - 1 - suffixLen] ?? null;
 }

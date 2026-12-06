@@ -201,8 +201,12 @@ export function SeoToggles<T extends string>({ items, onToggle }: TogglesProps<T
 
 export interface SeoRowColumn<K extends string> {
   key: K;
-  /** Accessible label and placeholder. */
+  /** Accessible name, read as "<label>, row N" ("Language code, row 1"). */
   label: string;
+  /** Example shown in an empty cell ("en-GB"); never used as the label. */
+  placeholder?: string;
+  /** A fixed set of values: the cell is a dropdown instead of free text. */
+  options?: readonly { value: string; label: string }[];
   /** CSS flex shorthand, e.g. "0 1 110px". */
   flex: string;
 }
@@ -228,6 +232,27 @@ export function SeoRows<K extends string>({ columns, rows, onChange, newRow, add
         <div key={ri} className="flex flex-wrap items-center gap-1.5">
           {columns.map((c) => {
             const bad = isBad?.(row, c.key, ri) ?? false;
+            if (c.options) {
+              return (
+                <div
+                  key={c.key}
+                  style={{ flex: c.flex }}
+                  className={cn(
+                    "flex min-h-[42px] min-w-0 items-center rounded-[9px] border bg-[#0d0d0c] px-2.5 transition-colors focus-within:border-clay-light/50",
+                    bad ? "border-error-border" : "border-white/10",
+                  )}
+                >
+                  <Dropdown
+                    bare
+                    aria-label={`${c.label}, row ${ri + 1}`}
+                    value={row[c.key]}
+                    onChange={(v) => edit(ri, c.key, v)}
+                    options={c.options}
+                    className="min-h-10 grow font-mono text-[13px] text-text"
+                  />
+                </div>
+              );
+            }
             return (
               <label
                 key={c.key}
@@ -244,7 +269,7 @@ export function SeoRows<K extends string>({ columns, rows, onChange, newRow, add
                   type="text"
                   value={row[c.key]}
                   onChange={(e) => edit(ri, c.key, e.target.value)}
-                  placeholder={c.label}
+                  placeholder={c.placeholder}
                   spellCheck={false}
                   autoComplete="off"
                   aria-invalid={bad || undefined}

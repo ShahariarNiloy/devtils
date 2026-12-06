@@ -2,7 +2,7 @@ import type { ToolContentProps } from "@/components/shared/tool-content";
 
 export const seoData = {
   intro:
-    "Check any public page the way a search engine sees it. Enter a URL and the SEO checker fetches the page and its robots.txt, then tells you whether it can be indexed — and if not, exactly why: a noindex tag, an X-Robots-Tag header, a robots.txt rule, an error status. You see the page as a Google result and as a share card with its real image, plus checks for the title and description, canonical URL, redirects, Open Graph and X cards, hreflang, JSON-LD structured data, headings, language and image alt text. Each problem links to the utilyx tool that fixes it. For staging or private pages, paste the source instead and nothing leaves your browser.",
+    "Check any public page the way a search engine sees it. Enter a URL and the SEO checker fetches the page and its robots.txt, then tells you whether it can be indexed — and if not, exactly why: a noindex tag, an X-Robots-Tag header, a robots.txt rule, an error status. You see the page as a Google result and as a share card with its real image, plus checks for the title and description, canonical URL, redirects, Open Graph and X cards, hreflang, JSON-LD structured data, headings, language and image alt text. Each problem links to the utilyx tool that fixes it. For staging or private pages, paste the source instead: your HTML stays in your browser; the previews load the page's images from their hosts.",
   usesTitle: "What it catches",
   usesNote: "The mistakes that quietly cost traffic.",
   useCases: [
@@ -15,7 +15,7 @@ export const seoData = {
     {
       question: "Is the page I check sent to your server?",
       answer:
-        "The URL is. A browser can't read another site's HTML (CORS blocks it), so our server fetches the public page for you, like a search engine would — plus its robots.txt and the headers of its share image and favicon — and sends back what it got. Only the URL is sent; nothing is stored or logged. To check a page without that, use Paste source — it runs entirely in your browser.",
+        "The URL is. A browser can't read another site's HTML (CORS blocks it), so our server fetches the public page for you, like a search engine would — plus its robots.txt and the headers of its share image and favicon — and sends back what it got. Only the URL is sent; nothing is stored or logged. To check a page without that, use Paste source: your HTML stays in your browser; the previews load the page's images from their hosts.",
     },
     {
       question: "Can it check pages behind a login or on my local network?",

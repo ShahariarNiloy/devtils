@@ -12,12 +12,14 @@ import {
   SeoPanel,
   SeoPresets,
   SeoRows,
+  SeoSelect,
   SeoTextInput,
   SeoWorkspace,
   countChecks,
   downloadText,
   isAbsUrl,
   type SeoRowColumn,
+  copyButton,
 } from "../seo-shared";
 import { RobotsTxtGeneratorContent, seoData } from "./content";
 import {
@@ -25,8 +27,13 @@ import {
   SAMPLE_RULES,
   SAMPLE_SITEMAP,
   TEST_AGENTS,
-  buildRobots,
+  ALL_GROUPS,
+  RULE_TYPES,
+  buildRobotsFile,
   checkRobots,
+  delayTargets,
+  isEmptyRobots,
+  testNote,
   describeTest,
   isBadCell,
   presetRules,
@@ -38,9 +45,9 @@ import { Dropdown } from "@/components/primitives/select";
 import { SeoLoadUrl, type LoadedPage } from "../seo-shared";
 
 const COLUMNS: readonly SeoRowColumn<keyof RobotsRule>[] = [
-  { key: "ua", label: "User-agent", flex: "1 1 110px" },
-  { key: "type", label: "allow / disallow", flex: "0 1 100px" },
-  { key: "path", label: "/path", flex: "1 1 120px" },
+  { key: "ua", label: "User-agent", placeholder: "*", flex: "1 1 110px" },
+  { key: "type", label: "Rule type", options: RULE_TYPES, flex: "0 1 120px" },
+  { key: "path", label: "Path", placeholder: "/path", flex: "1 1 120px" },
 ];
 
 const TESTER_BOX =
@@ -50,11 +57,14 @@ export function RobotsTxtGenerator({ tool }: { tool: Tool }) {
   const [rules, setRules] = useState<RobotsRule[]>(SAMPLE_RULES);
   const [sitemap, setSitemap] = useState(SAMPLE_SITEMAP);
   const [delay, setDelay] = useState("");
+  const [delayFor, setDelayFor] = useState(ALL_GROUPS);
   const [testUrl, setTestUrl] = useState("/admin/settings");
   const [testUa, setTestUa] = useState("Googlebot");
 
-  const txt = useMemo(() => buildRobots({ rules, sitemap, delay }), [rules, sitemap, delay]);
-  const checks = useMemo(() => checkRobots({ rules, sitemap, delay }), [rules, sitemap, delay]);
+  const file = useMemo(() => buildRobotsFile({ rules, sitemap, delay, delayFor }), [rules, sitemap, delay, delayFor]);
+  const txt = file.text;
+  const checks = useMemo(() => checkRobots({ rules, sitemap, delay, delayFor }), [rules, sitemap, delay, delayFor]);
+  const empty = isEmptyRobots({ rules, sitemap, delay });
   const test = useMemo(() => testPath(rules, testUa, testUrl), [rules, testUa, testUrl]);
 
   return (
@@ -62,9 +72,20 @@ export function RobotsTxtGenerator({ tool }: { tool: Tool }) {
       <SeoWorkspace
         counts={countChecks(checks)}
         detail={tool.name}
+        empty={empty}
+        network="Local, except Load a site's robots.txt: sends that address to our server"
         top={
           <>
-            <SeoPresets presets={PRESETS} onPick={(id) => setRules(presetRules(id))} />
+            <SeoPresets
+              presets={PRESETS}
+              onPick={(id) => {
+                // A preset is a fresh start: sitemap and crawl-delay reset too (F3).
+                setRules(presetRules(id));
+                setSitemap("");
+                setDelay("");
+                setDelayFor(ALL_GROUPS);
+              }}
+            />
             <SeoLoadUrl
               label="Load a site's robots.txt"
               placeholder="example.com"
@@ -103,7 +124,10 @@ export function RobotsTxtGenerator({ tool }: { tool: Tool }) {
               />
             </SeoField>
             <SeoField label="Crawl-delay (seconds, optional)" hint="Google ignores this. Bing and some others respect it.">
-              <SeoTextInput label="Crawl-delay in seconds" value={delay} onChange={setDelay} mono />
+              <SeoTextInput label="Crawl-delay in seconds" value={delay} onChange={setDelay} mono invalid={delay.trim() !== "" && !/^\d+(\.\d+)?$/.test(delay.trim())} />
+            </SeoField>
+            <SeoField label="Crawl-delay applies to">
+              <SeoSelect label="Crawl-delay applies to" value={delayFor} onChange={setDelayFor} options={delayTargets(rules)} />
             </SeoField>
 
             <SeoPanel title="Test a URL path">
@@ -139,16 +163,19 @@ export function RobotsTxtGenerator({ tool }: { tool: Tool }) {
               >
                 {describeTest(test)}
               </span>
+              {testNote(test, testUa) && <span className="text-xs text-text-muted">{testNote(test, testUa)}</span>}
             </SeoPanel>
           </>
         }
         results={
           <>
-            <SeoChecks checks={checks} />
+            <SeoChecks checks={checks} empty={empty ? "Add a rule, or start from a preset." : undefined} />
             <SeoCodePanel
               text={txt}
               lang="robots"
               label="robots.txt"
+              omitted={file.omitted}
+              hasErrors={copyButton(checks).warn}
               emptyText="Add a rule or a sitemap to build robots.txt."
               menu={[
                 {
@@ -164,6 +191,7 @@ export function RobotsTxtGenerator({ tool }: { tool: Tool }) {
                     setRules(SAMPLE_RULES);
                     setSitemap(SAMPLE_SITEMAP);
                     setDelay("");
+                    setDelayFor(ALL_GROUPS);
                   },
                 },
                 {

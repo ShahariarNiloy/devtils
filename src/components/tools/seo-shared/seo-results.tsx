@@ -13,6 +13,7 @@ import { cn } from "@/lib/cn";
 import { HIGHLIGHT_MAX_CHARS, VIRTUALIZE_MIN_LINES } from "@/lib/perf/thresholds";
 import { VirtualLines } from "@/components/layout/tool-perf/virtual-lines";
 import {
+  copyButton,
   countChecks,
   highlight,
   highlightLine,
@@ -21,16 +22,28 @@ import {
   type Check,
   type CheckLevel,
   type HighlightLang,
+  type Omitted,
   type TokenKind,
 } from "./seo.lib";
 import { CHECK_TONE, LEVEL_DOT } from "./seo-tones";
 
 /* ── Checks ─────────────────────────────────────────────────────────── */
 
-/** Summary chips + sorted check rows (top of the results column). */
-export function SeoChecks({ checks }: { checks: readonly Check[] }) {
+/**
+ * Summary chips + sorted check rows (top of the results column). With
+ * `empty` set (the tool has no input yet) it shows that neutral prompt
+ * instead of counts (rule A5).
+ */
+export function SeoChecks({ checks, empty }: { checks: readonly Check[]; empty?: string }) {
   const sorted = useMemo(() => sortChecks(checks), [checks]);
   const chips = useMemo(() => summaryChips(countChecks(checks)), [checks]);
+  if (empty) {
+    return (
+      <div className="px-3.5 pt-3.5 pb-1">
+        <p className="m-0 rounded-[10px] bg-white/[.04] px-3 py-2.5 text-[13px] text-text-muted">{empty}</p>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-1.5 px-3.5 pt-3.5 pb-1">
       <div className="mb-1 flex flex-wrap gap-1.5">
@@ -54,7 +67,17 @@ export function SeoChecks({ checks }: { checks: readonly Check[] }) {
               {CHECK_TONE[c.level].icon}
             </span>
             <span className="sr-only">{LEVEL_NAME[c.level]}: </span>
-            <span className="min-w-0 text-[13px] leading-normal break-words text-text-key">{c.text}</span>
+            <span className="min-w-0 text-[13px] leading-normal break-words text-text-key">
+              {c.text}
+              {c.link && (
+                <>
+                  {" "}
+                  <a href={c.link.href} className="font-semibold text-clay-light underline-offset-2 hover:underline">
+                    {c.link.label} →
+                  </a>
+                </>
+              )}
+            </span>
           </li>
         ))}
       </ul>
@@ -62,7 +85,7 @@ export function SeoChecks({ checks }: { checks: readonly Check[] }) {
   );
 }
 
-const LEVEL_NAME: Record<CheckLevel, string> = { err: "Error", warn: "Warning", info: "Note", ok: "Pass" };
+const LEVEL_NAME: Record<CheckLevel, string> = { err: "Error", warn: "Warning", skip: "Not checked", info: "Note", ok: "Pass" };
 
 /* ── Table ──────────────────────────────────────────────────────────── */
 
@@ -143,10 +166,14 @@ interface CodePanelProps<T extends string> {
   menu?: readonly SeoMenuItem[];
   /** Shown when `text` is empty. */
   emptyText?: string;
+  /** Invalid fields left out of `text` (rule A1), listed above the code. */
+  omitted?: readonly Omitted[];
+  /** Any error present: Copy turns to a warning "Copy anyway" (rule A2). */
+  hasErrors?: boolean;
 }
 
 /** Highlighted, line-numbered output with format tabs, Copy and a ⋯ menu. */
-export function SeoCodePanel<T extends string>({ text, lang, label = "Output", tabs, tab, onTab, menu, emptyText }: CodePanelProps<T>) {
+export function SeoCodePanel<T extends string>({ text, lang, label = "Output", tabs, tab, onTab, menu, emptyText, omitted, hasErrors }: CodePanelProps<T>) {
   // Long output is windowed (only the lines in view are in the DOM) and,
   // past the size threshold, left uncoloured: a 10,000-line sitemap
   // rendered whole froze the page for 1.5 s.
@@ -222,11 +249,27 @@ export function SeoCodePanel<T extends string>({ text, lang, label = "Output", t
           type="button"
           onClick={() => copy(text)}
           disabled={!text}
-          className="btn-action min-h-[34px] cursor-pointer rounded-[7px] px-3 text-xs font-bold disabled:cursor-default disabled:opacity-50"
+          title={hasErrors ? "The checks found errors; this output may not work as is." : undefined}
+          className={cn(
+            "min-h-[34px] cursor-pointer rounded-[7px] px-3 text-xs font-bold disabled:cursor-default disabled:opacity-50",
+            hasErrors ? "border border-clay-light/60 bg-clay-light/15 text-[#f0c9a0] hover:bg-clay-light/25" : "btn-action",
+          )}
         >
-          {copied ? "Copied" : "Copy"}
+          {copied ? "Copied" : copyButton(hasErrors ? [{ level: "err", text: "" }] : []).label}
         </button>
       </div>
+      {omitted && omitted.length > 0 && (
+        <div role="note" className="border-b border-border-subtle bg-clay-light/[.07] px-3 py-2 text-xs text-[#f0c9a0]">
+          <span className="font-bold">Left out of the output:</span>
+          <ul className="m-0 mt-1 list-none p-0">
+            {omitted.map((o) => (
+              <li key={o.what}>
+                {o.what} — {o.why}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {windowed ? (
         <VirtualLines count={rawLines.length} renderLine={renderLine} ariaLabel={label} className="py-2.5" />
       ) : (

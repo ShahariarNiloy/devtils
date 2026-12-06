@@ -13,6 +13,7 @@ import {
   SeoToggles,
   SeoWorkspace,
   countChecks,
+  copyButton,
 } from "../seo-shared";
 import {
   DEFAULT_OPTIONS,
@@ -55,6 +56,7 @@ export function CanonicalGenerator({ tool }: { tool: Tool }) {
       <SeoWorkspace
         counts={countChecks(result.checks)}
         detail={tool.name}
+        empty={!url.trim()}
         form={
           <>
             <SeoField label="Page URL">
@@ -83,7 +85,7 @@ export function CanonicalGenerator({ tool }: { tool: Tool }) {
         }
         results={
           <>
-            <SeoChecks checks={result.checks} />
+            <SeoChecks checks={result.checks} empty={!url.trim() ? "Paste a page URL to build its canonical." : undefined} />
             <SeoCodePanel
               text={output}
               lang={format === "html" ? "markup" : "plain"}
@@ -92,6 +94,7 @@ export function CanonicalGenerator({ tool }: { tool: Tool }) {
               tab={format}
               onTab={setFormat}
               emptyText="Enter a full URL to build the canonical."
+              hasErrors={copyButton(result.checks).warn}
               menu={[
                 {
                   label: "Load sample",

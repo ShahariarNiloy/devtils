@@ -107,7 +107,8 @@ check("temporary redirect, duplicate canonical, relative canonical, nofollow, mi
 check("relative og:image resolved for the preview", bad.social.image === "https://shop.example/img.png");
 
 const pasted = auditPage({ url: "", html: good });
-check("pasted without a URL: no verdict, no robots or status checks", pasted.indexable === null && pasted.sections[0].checks[0].level === "info");
+// K2: the Response section says "Not checked" (it used to be an info note).
+check("pasted without a URL: no verdict, no robots or status checks", pasted.indexable === null && pasted.sections[0].checks.every((c) => c.level === "skip"));
 check("pasted noindex is still not indexable", auditPage({ url: "", html: '<meta name="robots" content="noindex">' }).indexable === false);
 
 console.log("favicons");

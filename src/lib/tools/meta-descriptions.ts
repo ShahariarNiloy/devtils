@@ -34,11 +34,11 @@ export const META_DESCRIPTIONS: Record<string, string> = {
   "canonical-generator":
     "Clean any URL into a consistent canonical (protocol, host, trailing slash, tracking parameters) and copy the rel=canonical tag. Free, in your browser.",
   "robots-txt-generator":
-    "Build robots.txt rules for any crawler, then test a path against them to see whether it is allowed or blocked, and why. Free, runs in your browser.",
+    "Build robots.txt rules for any crawler, then test a path against them to see whether it is allowed or blocked, and why. Free, no sign-up.",
   "sitemap-validator":
-    "Paste an XML sitemap to catch format, URL, date and limit errors, with line numbers and counts. Handles large sitemaps. Free, runs in your browser.",
+    "Paste an XML sitemap to catch format, URL, date and limit errors, with line numbers and counts. Handles large sitemaps. Free, no sign-up.",
   "open-graph-generator":
-    "Write Open Graph and Twitter card tags and preview how your link will look when shared on social sites and chat apps. Free, runs in your browser.",
+    "Write Open Graph and Twitter card tags and preview how your link will look when shared on social sites and chat apps. Free, no sign-up.",
   "curl-to-code":
     "Paste a curl command and get fetch, axios, Python requests, Go or PHP code. Secrets become env variables; browser headers are dropped. In your browser.",
   "curl-generator":

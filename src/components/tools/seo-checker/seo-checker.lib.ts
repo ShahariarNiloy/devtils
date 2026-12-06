@@ -9,7 +9,7 @@ import { buildMeta, estimateWidth, type Measure } from "../meta-preview/meta-pre
 import { parseRobotsTxt, testPath } from "../robots-txt-generator/robots-txt-generator.lib";
 import type { AssetInfo } from "@/lib/seo-fetch/asset-types";
 import { allTitles, metaContent, readIcons, type IconCandidate } from "../seo-shared/page-meta.lib";
-import { findTags, isAbsUrl, sameUrl, stripInertHtml, type Check, type CheckLevel } from "../seo-shared/seo.lib";
+import { findTags, isAbsUrl, notChecked, sameUrl, stripInertHtml, type Check, type CheckLevel } from "../seo-shared/seo.lib";
 
 export interface Hop {
   url: string;
@@ -80,7 +80,7 @@ const short = (href: string) => (href.startsWith("data:") ? "an inline data: ico
  * is the one browsers and Google show. Empty while any are still loading.
  */
 export function iconChecks(icons: readonly IconCandidate[], probes: Readonly<Record<string, IconProbe>>, hasUrl: boolean): Check[] {
-  if (!hasUrl) return [{ level: "info", text: "Add the page URL to check its favicon." }];
+  if (!hasUrl) return [notChecked("the favicon", "it needs the page URL to find the icon files.")];
   if (icons.some((c) => (probes[c.href]?.state ?? "loading") === "loading")) return [];
   const out: Check[] = [];
   for (const c of icons) {
@@ -208,7 +208,8 @@ export function auditPage(p: PageInput, measure: Measure = estimateWidth): Repor
     if (page?.protocol === "http:") response.chk("err", "The page is served over plain http. Use https.");
     if (p.truncated) response.chk("info", "The page is over 2 MB; only the first 2 MB was checked.");
   } else {
-    response.chk("info", "Pasted source: status, redirects, response headers and robots.txt weren't checked.");
+    response.s.checks.push(notChecked("status, redirects and response headers", "pasted source has none. Use Live URL to check them."));
+    response.s.checks.push(notChecked("robots.txt", "it's fetched from the site. Use Live URL to check it."));
   }
 
   /* Indexing */
@@ -244,10 +245,12 @@ export function auditPage(p: PageInput, measure: Measure = estimateWidth): Repor
   if (canonicals.length > 1) indexing.chk("err", `The page declares ${canonicals.length} canonical URLs. Search engines may ignore all of them — keep one.`);
   if (!canonical) indexing.chk("warn", "No canonical URL. Add <link rel=\"canonical\"> so duplicates (tracking params, http/https, www) count as this page.");
   else if (!isAbsUrl(canonical)) indexing.chk("warn", `The canonical URL is relative (${canonical}). Use the full https:// address.`);
-  else if (page && !sameUrl(canonical, page.href)) {
+  else if (!page) indexing.s.checks.push(notChecked("whether the canonical points to this page", "add the page URL."));
+  else if (!sameUrl(canonical, page.href)) {
     indexing.chk("warn", `The canonical points elsewhere: ${canonical}. Search engines will likely index that page instead of this one.`);
   } else indexing.chk("ok", "The canonical URL points to this page.");
   if (!blockers.length && (fetched || page)) indexing.chk("ok", "Nothing stops search engines from indexing this page.");
+  else if (!blockers.length) indexing.s.checks.push(notChecked("whether search engines can index the page", "that needs the page URL (and Live URL for robots.txt and headers)."));
 
   /* Search result */
   const titles = allTitles(html);
@@ -282,11 +285,12 @@ export function auditPage(p: PageInput, measure: Measure = estimateWidth): Repor
   const hreflangSec = sec("hreflang", "Languages (hreflang)");
   const hasHreflang = parseHead(html).tags.length > 0;
   let hreflang: Audit | null = null;
-  if (hasHreflang && page) {
-    hreflang = auditHreflang(page.href, html);
+  if (hasHreflang) {
+    // Without a URL the codes and URLs are still checked; the parts that
+    // need it (self-reference, canonical) say "Not checked" (K1).
+    hreflang = auditHreflang(page?.href ?? "", html);
     hreflangSec.s.checks.push(...hreflang.checks);
-  } else if (hasHreflang) hreflangSec.chk("info", "Add the page URL to check its hreflang tags.");
-  else hreflangSec.chk("info", "No hreflang tags — that's fine for a site in one language.");
+  } else hreflangSec.chk("info", "No hreflang tags — that's fine for a site in one language.");
 
   /* Structured data */
   const data = sec("data", "Structured data");

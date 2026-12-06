@@ -28,9 +28,11 @@ interface SerpCardProps {
   titleSize?: number;
   /** The site's real favicon, when known; else the initial letter. */
   icon?: string;
+  /** No URL was given: the address line is a muted stand-in, labelled as such (K6). */
+  noUrl?: boolean;
 }
 
-export function SeoSerpCard({ site, crumb, initial, title, desc, width, titleSize = 20, icon }: SerpCardProps) {
+export function SeoSerpCard({ site, crumb, initial, title, desc, width, titleSize = 20, icon, noUrl }: SerpCardProps) {
   return (
     <div
       className="mx-3.5 mt-3 box-border rounded-[14px] bg-[#f6f2ea] p-[18px] text-[#1a1a18]"
@@ -50,7 +52,13 @@ export function SeoSerpCard({ site, crumb, initial, title, desc, width, titleSiz
         </span>
         <span className="flex min-w-0 flex-col">
           <span className="text-sm [overflow-wrap:anywhere] text-[#1a1a18]">{site}</span>
-          <span className="text-xs break-all text-[#5a615a]">{crumb}</span>
+          {noUrl ? (
+            <span className="text-xs break-all text-[#8a8f86] italic">
+              your-site.com <span className="rounded bg-[#e3ded2] px-1 not-italic">no URL given</span>
+            </span>
+          ) : (
+            <span className="text-xs break-all text-[#5a615a]">{crumb}</span>
+          )}
         </span>
       </div>
       <div className="leading-[1.3] [overflow-wrap:anywhere] text-[#2a4fa8]" style={{ fontSize: titleSize }}>

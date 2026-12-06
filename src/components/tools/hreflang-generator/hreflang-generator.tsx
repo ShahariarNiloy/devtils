@@ -16,6 +16,7 @@ import {
   downloadText,
   isAbsUrl,
   type SeoRowColumn,
+  copyButton,
 } from "../seo-shared";
 import { HreflangGeneratorContent, seoData } from "./content";
 import { parseHead } from "../hreflang-validator/hreflang-validator.lib";
@@ -29,15 +30,19 @@ import {
   checkHreflang,
   hreflangSitemapFile,
   isBadCell,
+  outputRows,
   presetRows,
   type HreflangFormat,
   type HreflangRow,
 } from "./hreflang-generator.lib";
 
 const COLUMNS: readonly SeoRowColumn<keyof HreflangRow>[] = [
-  { key: "lang", label: "en-GB", flex: "0 1 110px" },
-  { key: "url", label: "https://example.com/uk/", flex: "1 1 200px" },
+  { key: "lang", label: "Language code", placeholder: "en-GB", flex: "0 1 110px" },
+  { key: "url", label: "URL", placeholder: "https://example.com/uk/", flex: "1 1 200px" },
 ];
+
+/** Rule A6: everything runs here, except "Load from a page". */
+const NETWORK_NOTE = "Local, except Load from a page: sends that URL to our server";
 
 const FILE: Record<HreflangFormat, [string, string]> = {
   html: ["hreflang.html", "text/html"],
@@ -52,12 +57,16 @@ export function HreflangGenerator({ tool }: { tool: Tool }) {
 
   const checks = useMemo(() => checkHreflang(rows, xdef), [rows, xdef]);
   const output = useMemo(() => buildHreflang(rows, xdef, format), [rows, xdef, format]);
+  const { omitted } = useMemo(() => outputRows(rows, xdef), [rows, xdef]);
+  const empty = !xdef.trim() && rows.every((r) => !r.lang.trim() && !r.url.trim());
 
   return (
     <ToolShell tool={tool} relatedSlugs={seoData.relatedSlugs}>
       <SeoWorkspace
         counts={countChecks(checks)}
         detail={tool.name}
+        empty={empty}
+        network={NETWORK_NOTE}
         top={
           <>
             <SeoPresets
@@ -107,9 +116,11 @@ export function HreflangGenerator({ tool }: { tool: Tool }) {
         }
         results={
           <>
-            <SeoChecks checks={checks} />
+            <SeoChecks checks={checks} empty={empty ? "Add a language version, or start from a preset." : undefined} />
             <SeoCodePanel
               text={output}
+              omitted={omitted}
+              hasErrors={copyButton(checks).warn}
               lang={format === "http" ? "plain" : "markup"}
               label="Hreflang tags"
               tabs={FORMATS}

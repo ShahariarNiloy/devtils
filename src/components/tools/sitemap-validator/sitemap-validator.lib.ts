@@ -66,7 +66,10 @@ export interface SitemapEntry {
 }
 
 export interface SitemapReport {
-  kind: "urlset" | "sitemapindex";
+  /** "text": a plain-text sitemap, one absolute URL per line (G2). */
+  kind: "urlset" | "sitemapindex" | "text";
+  /** Nothing pasted yet (rule A5). */
+  empty: boolean;
   entries: SitemapEntry[];
   checks: Check[];
   /** Per-URL rows for the table (first TABLE_LIMIT entries). */
@@ -182,6 +185,10 @@ export function wellFormedError(xml: string): string | null {
 
 function checkLastmod(lm: string, now: Date): Issue | null {
   const m = W3C_DATE.exec(lm);
+  // A time without a zone is the usual mistake (G1): name it, not the date format.
+  if (!m && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(lm)) {
+    return { level: "err", kind: "lastmod-zone", text: `lastmod “${lm}” has a time but no timezone: add one, e.g. +00:00 (${lm}+00:00).` };
+  }
   if (!m) {
     return { level: "err", kind: "lastmod-format", text: `lastmod “${lm}” isn't W3C datetime (YYYY-MM-DD).` };
   }
@@ -199,6 +206,52 @@ function checkLastmod(lm: string, now: Date): Issue | null {
     return { level: "warn", kind: "lastmod-future", text: `lastmod “${lm}” is in the future.` };
   }
   return null;
+}
+
+/** URL checks shared by XML entries and text-sitemap lines. */
+function locIssues(loc: string, seen: Set<string>, hostRef: { host: string | null }): Issue[] {
+  const issues: Issue[] = [];
+  if (!isAbsUrl(loc)) {
+    issues.push(
+      /^https?:\/\//i.test(loc)
+        ? { level: "err", kind: "bad-url", text: /\s/.test(loc) ? "URL contains whitespace — encode spaces as %20." : "Not a valid URL." }
+        : { level: "err", kind: "relative", text: "Not an absolute URL." },
+    );
+  } else {
+    let host: string | null = null;
+    try {
+      host = new URL(loc).host;
+    } catch {
+      issues.push({ level: "err", kind: "bad-url", text: "Not a valid URL." });
+    }
+    if (host !== null) {
+      if (hostRef.host === null) hostRef.host = host;
+      else if (host !== hostRef.host) {
+        issues.push({
+          level: "err",
+          kind: "host",
+          text: `Different host (${host}). A sitemap may only list URLs from its own host (${hostRef.host}).`,
+        });
+      }
+    }
+    if (/^http:/i.test(loc)) issues.push({ level: "warn", kind: "http", text: "Uses http." });
+  }
+  if (loc.length > MAX_LOC) {
+    issues.push({ level: "err", kind: "long", text: `URL is ${loc.length} characters; the limit is ${MAX_LOC}.` });
+  }
+  if (seen.has(loc)) issues.push({ level: "err", kind: "dup", text: "Duplicate URL." });
+  seen.add(loc);
+  return issues;
+}
+
+/**
+ * Looks like a text sitemap: no markup, and at least half the lines are
+ * http(s) URLs (the rest are then reported, not mistaken for broken XML).
+ */
+export function isTextSitemap(text: string): boolean {
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (!lines.length || /<[a-z?!/]/i.test(text)) return false;
+  return lines.filter((l) => /^https?:\/\//i.test(l)).length * 2 >= lines.length;
 }
 
 function entryIssues(
@@ -221,36 +274,7 @@ function entryIssues(
       issues.push({ level: "err", kind: "amp", text: "Unescaped & — write &amp;." });
     }
     loc = rawLoc.value;
-    if (!isAbsUrl(loc)) {
-      issues.push(
-        /^https?:\/\//i.test(loc)
-          ? { level: "err", kind: "bad-url", text: /\s/.test(loc) ? "URL contains whitespace — encode spaces as %20." : "Not a valid URL." }
-          : { level: "err", kind: "relative", text: "Not an absolute URL." },
-      );
-    } else {
-      let host: string | null = null;
-      try {
-        host = new URL(loc).host;
-      } catch {
-        issues.push({ level: "err", kind: "bad-url", text: "Not a valid URL." });
-      }
-      if (host !== null) {
-        if (hostRef.host === null) hostRef.host = host;
-        else if (host !== hostRef.host) {
-          issues.push({
-            level: "err",
-            kind: "host",
-            text: `Different host (${host}). A sitemap may only list URLs from its own host.`,
-          });
-        }
-      }
-      if (/^http:/i.test(loc)) issues.push({ level: "warn", kind: "http", text: "Uses http." });
-    }
-    if (loc.length > MAX_LOC) {
-      issues.push({ level: "err", kind: "long", text: `URL is ${loc.length} characters; the limit is ${MAX_LOC}.` });
-    }
-    if (seen.has(loc)) issues.push({ level: "err", kind: "dup", text: "Duplicate URL." });
-    seen.add(loc);
+    issues.push(...locIssues(loc, seen, hostRef));
   }
 
   if (lastmod !== null) {
@@ -273,24 +297,61 @@ export function formatBytes(n: number): string {
   return `${(n / 1024 / 1024).toFixed(1)} MB`;
 }
 
-export function validateSitemap(xml: string, now: Date = new Date()): SitemapReport {
+/** The host a sitemap's URLs must share: from the sitemap's own URL (G3), or null. */
+export function hostOfSitemapUrl(sitemapUrl: string): string | null {
+  const s = sitemapUrl.trim();
+  if (!s) return null;
+  try {
+    return new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`).host || null;
+  } catch {
+    return null;
+  }
+}
+
+export function validateSitemap(xml: string, now: Date = new Date(), sitemapUrl = ""): SitemapReport {
   const checks: Check[] = [];
   const chk = (level: CheckLevel, text: string) => checks.push({ level, text });
   const bytes = new TextEncoder().encode(xml).length;
 
   if (!xml.trim()) {
-    chk("warn", "Nothing to check yet. Paste your sitemap.xml.");
-    return {
-      kind: "urlset",
-      entries: [],
-      checks,
-      table: [],
-      host: null,
-      bytes: 0,
-      errors: 0,
-      warnings: 1,
-      summary: "",
-    };
+    return { kind: "urlset", empty: true, entries: [], checks, table: [], host: null, bytes: 0, errors: 0, warnings: 0, summary: "" };
+  }
+  const givenHost = hostOfSitemapUrl(sitemapUrl);
+  if (sitemapUrl.trim() && !givenHost) chk("err", `“${sitemapUrl.trim()}” isn't a URL, so it can't set the host.`);
+  const hostNote = (host: string | null) => {
+    if (givenHost) chk("info", `Same-host check against ${givenHost}, from the sitemap URL you gave.`);
+    else if (host) chk("info", `Host assumed from the first URL (${host}). Add the sitemap's own URL above to check against the real host.`);
+  };
+
+  // A plain-text sitemap: one absolute URL per line (G2).
+  if (isTextSitemap(xml)) {
+    const seen = new Set<string>();
+    const hostRef: { host: string | null } = { host: givenHost };
+    const lines = xml.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const entries: SitemapEntry[] = lines.map((loc, i) => ({ index: i + 1, loc, lastmod: null, issues: locIssues(loc, seen, hostRef) }));
+    let errors = 0;
+    let warnings = 0;
+    for (const e of entries) for (const i of e.issues) {
+      if (i.level === "err") errors++;
+      else warnings++;
+      if (errors + warnings <= PER_URL_CHECK_LIMIT) chk(i.level, `Line ${e.index}: ${i.text}`);
+    }
+    if (errors + warnings > PER_URL_CHECK_LIMIT) chk("warn", `${errors + warnings - PER_URL_CHECK_LIMIT} more issues in the list below.`);
+    if (entries.length > MAX_URLS) {
+      chk("err", `More than ${MAX_URLS.toLocaleString("en-US")} URLs. Split it into several files.`);
+      errors++;
+    }
+    chk("info", `Read as a text sitemap (one URL per line) · ${entries.length.toLocaleString("en-US")} URLs · ${formatBytes(bytes)}. Text sitemaps can't carry lastmod.`);
+    hostNote(hostRef.host);
+    if (!errors && !warnings) chk("ok", "Valid text sitemap.");
+    const table: SitemapRow[] = entries.slice(0, TABLE_LIMIT).map((e) => ({
+      level: e.issues.some((i) => i.level === "err") ? "err" : e.issues.length ? "warn" : "ok",
+      a: String(e.index),
+      b: e.loc ?? "",
+      note: e.issues.map((i) => i.text).join(" ") || "OK",
+    }));
+    const summary = [`format: text`, `urls: ${entries.length}`, `host: ${hostRef.host ?? "—"}`, `errors: ${errors}`, `warnings: ${warnings}`].join("\n");
+    return { kind: "text", empty: false, entries, checks, table, host: hostRef.host, bytes, errors, warnings, summary };
   }
 
   // Scan with comments and PIs blanked (same offsets), so commented-out
@@ -335,7 +396,7 @@ export function validateSitemap(xml: string, now: Date = new Date()): SitemapRep
 
   const entries: SitemapEntry[] = [];
   const seen = new Set<string>();
-  const hostRef: { host: string | null } = { host: null };
+  const hostRef: { host: string | null } = { host: givenHost };
   // An empty self-closing <url/> is an entry too (one with no <loc>).
   const reE = new RegExp(`<${tag}(?:\\s[^>]*?)?(?:/>|>([\\s\\S]*?)</${tag}\\s*>)`, "g");
   let mE: RegExpExecArray | null;
@@ -382,6 +443,7 @@ export function validateSitemap(xml: string, now: Date = new Date()): SitemapRep
   if (entries.length > TABLE_LIMIT) {
     chk("info", `The list below shows the first ${TABLE_LIMIT} entries. Checks above cover all ${entries.length.toLocaleString("en-US")}.`);
   }
+  hostNote(hostRef.host);
   if (!errors && !warnings) chk("ok", isIndex ? "Valid sitemap index." : "Valid sitemap.");
 
   const table: SitemapRow[] = entries.slice(0, TABLE_LIMIT).map((e) => {
@@ -403,7 +465,7 @@ export function validateSitemap(xml: string, now: Date = new Date()): SitemapRep
     `warnings: ${warnings}`,
   ].join("\n");
 
-  return { kind, entries, checks, table, host: hostRef.host, bytes, errors, warnings, summary };
+  return { kind, empty: false, entries, checks, table, host: hostRef.host, bytes, errors, warnings, summary };
 }
 
 /** Strip entry-specific values from a grouped message ("lastmod “x” isn't…" → "lastmod isn't…"). */

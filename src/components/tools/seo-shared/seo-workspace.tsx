@@ -16,14 +16,21 @@ interface SeoWorkspaceProps {
   counts: CheckCounts;
   /** Status-bar detail (the mockup shows the tool name). */
   detail: string;
+  /** No input yet: the status bar says "Waiting for input", not a count (rule A5). */
+  empty?: boolean;
+  /**
+   * What leaves the device, when anything does (rule A6), e.g. "Load from
+   * URL sends the URL to our server". Omitted: "Local-only".
+   */
+  network?: string;
 }
 
 /**
  * v2 SEO window: optional top bar, form ‖ results (wrapping to a stack on
  * narrow screens), then the mono status bar.
  */
-export function SeoWorkspace({ top, form, results, counts, detail }: SeoWorkspaceProps) {
-  const status = statusOf(counts);
+export function SeoWorkspace({ top, form, results, counts, detail, empty, network }: SeoWorkspaceProps) {
+  const status = statusOf(counts, empty);
   return (
     <div className="overflow-hidden rounded-[14px] bg-canvas shadow-window-tool sm:rounded-[18px] md:flex md:h-[max(var(--ws-min,580px),calc(100dvh-var(--chrome-top,165px)-24px))] md:flex-col">
       {top && (
@@ -37,7 +44,7 @@ export function SeoWorkspace({ top, form, results, counts, detail }: SeoWorkspac
         <span className={LEVEL_DOT[status.level]}>● {status.text}</span>
         <span>{detail}</span>
         <span className="grow" />
-        <span className="text-success-text">Local-only</span>
+        {network ? <span className="text-[#f0c9a0]">{network}</span> : <span className="text-success-text">Local-only</span>}
       </div>
     </div>
   );

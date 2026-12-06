@@ -1,4 +1,4 @@
-import { checkLangCode, escapeXml, hasProblems, isAbsUrl, type Check } from "../seo-shared/seo.lib";
+import { checkLangCode, escapeXml, hasProblems, isAbsUrl, langParts, type Check, type Omitted } from "../seo-shared/seo.lib";
 
 export interface HreflangRow {
   lang: string;
@@ -25,7 +25,7 @@ export const SAMPLE_ROWS: HreflangRow[] = [
   { lang: "en", url: "https://example.com/" },
   { lang: "en-GB", url: "https://example.com/uk/" },
   { lang: "de", url: "https://example.com/de/" },
-  { lang: "fr-ca", url: "https://example.com/fr-ca/" },
+  { lang: "fr-CA", url: "https://example.com/fr-ca/" },
 ];
 export const SAMPLE_XDEFAULT = "https://example.com/";
 
@@ -87,15 +87,22 @@ export function checkHreflang(rows: readonly HreflangRow[], xdef: string): Check
   else if (x && !isAbsUrl(x)) push("err", "x-default must be an absolute URL.");
 
   const langs = rows.filter((r) => !isXDefault(r.lang)).map((r) => r.lang.trim().toLowerCase());
+  // Only a region subtag makes a version regional: zh-Hant is a script, not a region.
   const regional = new Set<string>();
   for (const l of langs) {
-    const [base, ...rest] = l.split("-");
-    if (rest.length && base) regional.add(base);
+    const p = langParts(l);
+    if (p?.region) regional.add(p.lang);
   }
   for (const l of regional) {
     if (!langs.includes(l)) {
       push("info", `You have regional “${l}-…” versions but no plain “${l}”. Consider adding one for ${l} speakers elsewhere.`);
     }
+  }
+  const schemes = new Set(
+    [...rows.map((r) => r.url.trim()), x].filter(isAbsUrl).map((u) => u.slice(0, u.indexOf(":")).toLowerCase()),
+  );
+  if (schemes.size > 1) {
+    push("warn", "Some URLs use http and others https. Use the scheme your pages actually serve (normally https) on every row, or the alternates point at redirects.");
   }
   push("info", "Put this same set on every page listed, including a link to itself. Hreflang only works when pages link back to each other.");
   if (!hasProblems(checks)) {
@@ -105,14 +112,32 @@ export function checkHreflang(rows: readonly HreflangRow[], xdef: string): Check
   return checks;
 }
 
-/** Trimmed, non-empty rows plus the x-default field; x-default spelled in lowercase. */
-function allRows(rows: readonly HreflangRow[], xdef: string): HreflangRow[] {
-  const all = rows
-    .map((r) => ({ lang: isXDefault(r.lang) ? "x-default" : r.lang.trim(), url: r.url.trim() }))
-    .filter((r) => r.lang || r.url);
-  if (xdef.trim()) all.push({ lang: "x-default", url: xdef.trim() });
-  return all;
+/**
+ * The rows that go into the output: trimmed, non-empty, x-default in
+ * lowercase, and only valid ones (rule A1). A row with an invalid code or
+ * URL is left out and listed in `omitted` instead.
+ */
+export function outputRows(rows: readonly HreflangRow[], xdef: string): { rows: HreflangRow[]; omitted: Omitted[] } {
+  const out: HreflangRow[] = [];
+  const omitted: Omitted[] = [];
+  rows.forEach((r, i) => {
+    const lang = isXDefault(r.lang) ? "x-default" : r.lang.trim();
+    const url = r.url.trim();
+    if (!lang && !url) return;
+    const code = checkLangCode(lang);
+    if (!lang || !code.ok) omitted.push({ what: `Row ${i + 1} (${lang || "no language code"})`, why: lang ? "not a valid language code" : "the language code is empty" });
+    else if (!isAbsUrl(url)) omitted.push({ what: `Row ${i + 1} (${lang})`, why: url ? "the URL isn't an absolute http(s) URL" : "the URL is empty" });
+    else out.push({ lang, url });
+  });
+  const x = xdef.trim();
+  if (x) {
+    if (isAbsUrl(x)) out.push({ lang: "x-default", url: x });
+    else omitted.push({ what: "x-default", why: "the URL isn't an absolute http(s) URL" });
+  }
+  return { rows: out, omitted };
 }
+
+const allRows = (rows: readonly HreflangRow[], xdef: string) => outputRows(rows, xdef).rows;
 
 const linkTag = (r: HreflangRow, el: "link" | "xhtml:link", indent = "") =>
   `${indent}<${el} rel="alternate" hreflang="${escapeXml(r.lang)}" href="${escapeXml(r.url)}" />`;

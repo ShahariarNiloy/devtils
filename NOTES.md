@@ -448,6 +448,74 @@ The final write-up is `REPORT.md`.
     setter. The harness ladder for this tool now tops out at 50 MB, plus
     20/30/40 MB probe cases (parked).
 
+71. **SEO tools: shared rules A1–A6 live in seo-shared.** A1: each tool's
+    builder returns `omitted` (what was left out and why); the code panel
+    lists it above the output. A2: `copyButton(checks)` → "Copy anyway" in a
+    warning style while any *error* is present. A3: a new check level
+    `skip` ("Not checked: … — reason"); "All checks pass" needs at least one
+    pass and no error, warning or skip. A5: `empty` on the workspace and the
+    checks list (neutral prompt, status "Waiting for input"). A6: the badge
+    is "Local-only" only for the canonical generator, hreflang sitemap and
+    JSON-LD generator; the other seven say what they send (Load from URL →
+    our server; Open Graph and SEO checker previews load images from their
+    hosts).
+72. **Duplicate hreflang rows stay in the generator's output.** A1 covers
+    an invalid *value*; a duplicate language is a set-level error with two
+    valid rows, and either could be the right one. The check flags it; the
+    validator's corrected tags (C4) leave both out with a naming comment.
+73. **Valid codes are written as typed** (generator and sitemap); only
+    invalid ones are left out. "en-gb" stays "en-gb" with a casing warning.
+74. **"Time" and robots presets.** F3: a preset clears the sitemap and
+    crawl-delay rather than filling example.com values. F4: the crawl-delay
+    target is a dropdown of "All groups" plus the current user-agents.
+75. **Text sitemaps (G2)** are detected when there is no markup and at least
+    half the lines are http(s) URLs, so a stray bad line is reported as a
+    URL error instead of making the file read as broken XML.
+76. **Meta preview sample (H7).** The JSON formatter page's real meta
+    description ("Format, validate, and beautify JSON with syntax
+    highlighting and stats.") measures 438 px in the tool, under 920 px, so
+    it was not shortened. The sample used a made-up 1,054 px description for
+    that page; it now uses the page's real title and description.
+77. **Site name heuristic (H5).** `registrableName()` treats a two-letter
+    TLD with a common second-level label (co, com, org, ac, gov…) as a
+    public suffix. Not the full Public Suffix List (that would ship a large
+    list to the client); it covers co.uk, com.au, co.jp style domains.
+78. **JSON-LD (J1–J6).** Currency: the full active ISO 4217 list, empty by
+    default; a price without a currency is an error and no priceCurrency is
+    written. Availability: four values, empty by default. The type picker
+    has ten options and wraps. The FAQ sample no longer answers "Does my
+    data leave my browser?" with "No. Every tool runs locally".
+79. **SEO checker paste mode (K3)** re-audits on a deferred copy of the
+    source, so typing in a large paste stays responsive; Live URL keeps its
+    button. With no URL, an absolute canonical used to be reported as
+    "points to this page" — now "Not checked".
+80. **Fetch safety (L).** Kept the existing design (socket-level DNS check,
+    re-check on every hop). Added: trailing-dot names ("localhost.") are
+    normalised before the name check; IPv4-compatible IPv6 (::/96, e.g.
+    [::127.0.0.1]) is judged by its IPv4 part; `resolvedProblem()` and
+    `nextHop()` are exported so the rules are testable without network;
+    callers can tighten but not raise FETCH_LIMITS (10 s, 2 MB, 5 hops).
+
+81. **SEO component tests run in a real browser.** The test runner is plain
+    tsx scripts with no DOM library, and installing one needs approval, so
+    `seo-shared/__tests__/ui.test.ts` drives the real tool pages with
+    Playwright (already a dependency) at desktop width and at 390 px with
+    touch. Off-origin requests are blocked or mocked, including
+    `/api/seo/fetch`. It needs a running app, so it is `pnpm test:ui` and not
+    part of `pnpm test`. It replaces the source-reading checks for A4, A6, F1,
+    F3, I4 and K3–K5.
+82. **Restored drift in the OG images.** After changing the share-image line,
+    `og:build` changed 16 other PNGs and added 3 that the committed images
+    didn't match. Only `default.png` (my change) and `json-ld-generator.png`
+    (the tagline) were kept; the rest were put back.
+83. **Home FAQ (`landing-data.ts`) not changed.** The follow-up named the FAQ
+    data, the home card and the other surfaces, but not the home FAQ; its
+    answer is about files, which is still true.
+84. **Privacy page names both senders.** The SEO checker section is now "The
+    SEO checker and Load from URL", because Load from URL uses the same
+    server fetch. "nothing is stored or logged" is kept word for word,
+    pending the owner's decision.
+
 ## Open
 
 1. **Peak memory is understated for text tools.** The harness's heap

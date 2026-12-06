@@ -14,18 +14,24 @@ export interface CanonicalOptions {
   allParams: boolean;
   sort: boolean;
   hash: boolean;
+  /** Opt-in: also strip `ref` and the other OPT_IN_PARAMS (they sometimes change the page). */
+  optIn: boolean;
+  /** Collapse "//" in the path to "/". */
+  slashes: boolean;
 }
 
-export type ToggleId = "https" | "lower" | "index" | "track" | "allParams" | "sort" | "hash";
+export type ToggleId = "https" | "lower" | "index" | "track" | "optIn" | "allParams" | "sort" | "hash" | "slashes";
 
 export const TOGGLES: readonly { id: ToggleId; label: string }[] = [
   { id: "https", label: "Force https" },
   { id: "lower", label: "Lowercase the path" },
   { id: "index", label: "Drop index.html" },
   { id: "track", label: "Strip tracking params" },
+  { id: "optIn", label: "Also strip ref" },
   { id: "allParams", label: "Strip all params" },
   { id: "sort", label: "Sort remaining params" },
   { id: "hash", label: "Remove #fragment" },
+  { id: "slashes", label: "Collapse double slashes" },
 ];
 
 /*
@@ -43,6 +49,8 @@ export const DEFAULT_OPTIONS: CanonicalOptions = {
   allParams: false,
   sort: true,
   hash: true,
+  optIn: false,
+  slashes: false,
 };
 
 export const SAMPLE_URL =
@@ -55,7 +63,18 @@ export const FORMATS: readonly { id: CanonicalFormat; label: string }[] = [
 ];
 
 /** Query params that only track a visit, never change the content. */
-export const TRACKING_PARAM = /^(utm_\w+|gclid|gbraid|wbraid|fbclid|msclkid|dclid|yclid|twclid|mc_cid|mc_eid|_hsenc|_hsmi|ref|sessionid|sid)$/i;
+export const TRACKING_PARAMS: readonly string[] = [
+  "gclid", "gbraid", "wbraid", "dclid", "fbclid", "msclkid", "yclid", "twclid", "ttclid", "igshid",
+  "li_fat_id", "_ga", "_gl", "srsltid", "mc_cid", "mc_eid", "_hsenc", "_hsmi", "sessionid", "sid",
+];
+export const TRACKING_PARAM = new RegExp(`^(utm_\\w+|${TRACKING_PARAMS.join("|")})$`, "i");
+
+/**
+ * Usually tracking, but some sites use them to pick content (a referral
+ * landing page, an affiliate's view): stripped only when the user opts in.
+ */
+export const OPT_IN_PARAMS: readonly string[] = ["ref"];
+export const OPT_IN_PARAM = new RegExp(`^(${OPT_IN_PARAMS.join("|")})$`, "i");
 
 export interface CanonicalResult {
   /** null when the input isn't a parseable absolute URL. */
@@ -84,6 +103,7 @@ export function canonicalize(input: string, o: CanonicalOptions): CanonicalResul
   const checks: Check[] = [];
   const push = (level: Check["level"], text: string) => checks.push({ level, text });
   const raw = input.trim();
+  if (!raw) return { canonical: null, checks };
   let u: URL;
   try {
     u = new URL(raw);
@@ -143,12 +163,17 @@ export function canonicalize(input: string, o: CanonicalOptions): CanonicalResul
   if (o.allParams) {
     if (params.length) notes.push(`Removed all ${params.length} ${params.length === 1 ? "param" : "params"}`);
     params = [];
-  } else if (o.track) {
-    const dropped = params.filter((seg) => TRACKING_PARAM.test(paramKey(seg)));
+  } else if (o.track || o.optIn) {
+    const strip = (seg: string) => (o.track && TRACKING_PARAM.test(paramKey(seg))) || (o.optIn && OPT_IN_PARAM.test(paramKey(seg)));
+    const dropped = params.filter(strip);
     if (dropped.length) {
       notes.push(`Removed ${dropped.map(paramKey).join(", ")}`);
-      params = params.filter((seg) => !TRACKING_PARAM.test(paramKey(seg)));
+      params = params.filter((seg) => !strip(seg));
     }
+  }
+  const keptOptIn = params.filter((seg) => OPT_IN_PARAM.test(paramKey(seg))).map(paramKey);
+  if (keptOptIn.length) {
+    push("info", `Kept ${keptOptIn.join(", ")}: often tracking, but some sites use it to pick content. Turn on "Also strip ref" if it doesn't change the page.`);
   }
   if (o.sort && params.length > 1) {
     const sorted = params
@@ -163,6 +188,14 @@ export function canonicalize(input: string, o: CanonicalOptions): CanonicalResul
   }
   u.search = params.length ? `?${params.join("&")}` : "";
 
+  if (/\/\/+/.test(u.pathname)) {
+    if (o.slashes) {
+      u.pathname = u.pathname.replace(/\/{2,}/g, "/");
+      notes.push("Collapsed double slashes in the path");
+    } else {
+      push("warn", `The path has a doubled slash (${u.pathname}). Most servers treat /a//b as a different URL from /a/b: turn on "Collapse double slashes" if /a/b is the real page.`);
+    }
+  }
   const path = u.pathname;
   const isFile = /\.[a-z0-9]{2,5}$/i.test(path);
   if (o.slash === "add" && !path.endsWith("/") && !isFile) {

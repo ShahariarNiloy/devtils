@@ -87,6 +87,8 @@ function isPublicV6(ip: string): boolean {
   // IPv4-mapped (::ffff:a.b.c.d) and NAT64 (64:ff9b::a.b.c.d) carry an IPv4 address.
   const embedded = `${g[6] >> 8}.${g[6] & 255}.${g[7] >> 8}.${g[7] & 255}`;
   if (g.slice(0, 5).every((x) => x === 0) && g[5] === 0xffff) return isPublicV4(embedded);
+  // IPv4-compatible (::a.b.c.d, deprecated ::/96): judge the IPv4 part.
+  if (g.slice(0, 6).every((x) => x === 0)) return isPublicV4(embedded);
   if (g[0] === 0x64 && g[1] === 0xff9b && g.slice(2, 6).every((x) => x === 0)) return isPublicV4(embedded);
   if ((g[0] & 0xfe00) === 0xfc00) return false; // unique local fc00::/7
   if ((g[0] & 0xffc0) === 0xfe80) return false; // link-local fe80::/10
@@ -115,7 +117,8 @@ export function checkTarget(raw: string): URL {
   if (url.protocol !== "https:" && url.protocol !== "http:") throw new FetchError("Only http and https pages can be checked.", 400);
   if (url.username || url.password) throw new FetchError("URLs with a username or password can't be checked.", 400);
   if (url.port && url.port !== "80" && url.port !== "443") throw new FetchError("Only the standard ports (80 and 443) can be checked.", 400);
-  const host = url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  // A trailing dot ("localhost.") is the same name; drop it before the checks.
+  const host = url.hostname.replace(/^\[|\]$/g, "").toLowerCase().replace(/\.$/, "");
   if (net.isIP(host)) {
     if (!isPublicAddress(host)) throw new FetchError("That address isn't on the public internet.", 400);
   } else if (!host.includes(".") || /\.(local|localhost|internal|lan|home|corp|intranet)$/.test(host) || host === "localhost") {
@@ -126,13 +129,38 @@ export function checkTarget(raw: string): URL {
 
 type LookupCallback = (err: NodeJS.ErrnoException | null, address: string | dns.LookupAddress[], family?: number) => void;
 
+/**
+ * What a hostname resolved to, judged before the socket connects: null when
+ * every address is public, else why not. One private address is enough to
+ * refuse (a name may mix public and private records).
+ */
+export function resolvedProblem(addresses: readonly { address: string }[]): "ENOTFOUND" | "EPRIVATE" | null {
+  if (!addresses.length) return "ENOTFOUND";
+  return addresses.some((a) => !isPublicAddress(a.address)) ? "EPRIVATE" : null;
+}
+
+/** The next hop of a redirect: resolved against the current URL and checked like a typed URL. */
+export function nextHop(location: string, current: URL): URL {
+  let next: URL;
+  try {
+    next = new URL(location, current);
+  } catch {
+    throw new FetchError("The page redirects to an invalid URL.", 422);
+  }
+  return checkTarget(next.href);
+}
+
+/** Defaults for a page fetch (L3). Callers may only tighten them. */
+export const FETCH_LIMITS = { timeoutMs: 10_000, maxBytes: 2 * 1024 * 1024, maxRedirects: 5 } as const;
+
 /** DNS lookup for sockets: every resolved address must be public. */
 function safeLookup(hostname: string, options: dns.LookupOptions, callback: LookupCallback): void {
   dns.lookup(hostname, { ...options, all: true }, (err, addresses) => {
     if (err) return callback(err, "");
     const list = Array.isArray(addresses) ? addresses : [];
-    if (!list.length) return callback(Object.assign(new Error("No address"), { code: "ENOTFOUND" }), "");
-    if (list.some((a) => !isPublicAddress(a.address))) {
+    const problem = resolvedProblem(list);
+    if (problem === "ENOTFOUND") return callback(Object.assign(new Error("No address"), { code: "ENOTFOUND" }), "");
+    if (problem === "EPRIVATE") {
       return callback(Object.assign(new Error("Private address"), { code: "EPRIVATE" }), "");
     }
     if (options.all) return callback(null, list);
@@ -268,23 +296,19 @@ export interface FetchOptions {
 /** Fetch a public URL, following redirects, with every hop checked. */
 export async function fetchPublicPage(start: URL, o: FetchOptions = {}): Promise<FetchedPage> {
   const t0 = Date.now();
-  const deadline = t0 + (o.timeoutMs ?? 10_000);
-  const maxRedirects = o.maxRedirects ?? 5;
+  const deadline = t0 + Math.min(o.timeoutMs ?? FETCH_LIMITS.timeoutMs, FETCH_LIMITS.timeoutMs);
+  const maxRedirects = Math.min(o.maxRedirects ?? FETCH_LIMITS.maxRedirects, FETCH_LIMITS.maxRedirects);
+  const maxBytes = Math.min(o.maxBytes ?? FETCH_LIMITS.maxBytes, FETCH_LIMITS.maxBytes);
   const hops: Hop[] = [];
   let url = start;
   for (;;) {
-    const r = await once(url, deadline, o.maxBytes ?? 2 * 1024 * 1024, o.method ?? "GET", o.range ?? false);
+    const r = await once(url, deadline, maxBytes, o.method ?? "GET", o.range ?? false);
     hops.push({ url: url.href, status: r.status });
     const location = r.headers.location;
     if (r.status >= 300 && r.status < 400 && location) {
       if (hops.length > maxRedirects) throw new FetchError(`More than ${maxRedirects} redirects — likely a redirect loop.`, 422);
-      let next: URL;
-      try {
-        next = new URL(location, url);
-      } catch {
-        throw new FetchError("The page redirects to an invalid URL.", 422);
-      }
-      url = checkTarget(next.href);
+      // Every hop is checked again (scheme, port, host); its socket lookup checks the addresses.
+      url = nextHop(location, url);
       continue;
     }
     const headers: Record<string, string> = {};

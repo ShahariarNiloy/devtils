@@ -14,6 +14,7 @@ import {
   SeoTextInput,
   SeoWorkspace,
   countChecks,
+  copyButton,
 } from "../seo-shared";
 import {
   DEVICES,
@@ -42,6 +43,8 @@ export function MetaPreview({ tool }: { tool: Tool }) {
       <SeoWorkspace
         counts={countChecks(result.checks)}
         detail={tool.name}
+        empty={result.empty}
+        network="Local, except Load from URL: sends that URL to our server"
         top={
           <>
             <SeoSegmented label="Device" options={DEVICES} value={device} onChange={setDevice} />
@@ -50,7 +53,7 @@ export function MetaPreview({ tool }: { tool: Tool }) {
                 const html = p.page.body;
                 const title = allTitles(html)[0] ?? "";
                 const desc = metaContent(html, "description") ?? "";
-                setF({ title, desc, url: p.page.finalUrl });
+                setF({ title, desc, url: p.page.finalUrl, site: "" });
                 if (!title && !desc) throw new Error("That page has no title or meta description.");
                 return `Loaded from ${new URL(p.page.finalUrl).hostname}${!desc ? " — it has no meta description" : ""}.`;
               }}
@@ -86,18 +89,25 @@ export function MetaPreview({ tool }: { tool: Tool }) {
                 onChange={set("url")}
                 placeholder="https://example.com/blog/post"
                 mono
+                invalid={result.omitted.length > 0}
               />
+            </SeoField>
+            <SeoField label="Site name (optional)" hint="Shown above the result. Empty: taken from the domain.">
+              <SeoTextInput label="Site name" value={f.site ?? ""} onChange={set("site")} placeholder={result.serp.site} />
             </SeoField>
           </>
         }
         results={
           <>
-            <SeoChecks checks={result.checks} />
+            <SeoChecks checks={result.checks} empty={result.empty ? "Type a title and description, or load a page, to preview the search result." : undefined} />
             <SeoSerpCard {...result.serp} />
             <SeoCodePanel
               text={result.html}
               lang="markup"
               label="Paste into <head>"
+              omitted={result.omitted}
+              hasErrors={copyButton(result.checks).warn}
+              emptyText="Fill in a field to get the tags."
               menu={[
                 { label: "Load sample", icon: <RotateCcw size={14} />, onSelect: () => setF(SAMPLE_META) },
                 { label: "Clear all fields", icon: <Eraser size={14} />, onSelect: () => setF(EMPTY_META) },

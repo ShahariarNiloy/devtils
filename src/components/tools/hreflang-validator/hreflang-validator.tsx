@@ -15,6 +15,7 @@ import {
   SeoWorkspace,
   countChecks,
   isAbsUrl,
+  copyButton,
 } from "../seo-shared";
 import { HreflangValidatorContent, seoData } from "./content";
 import { headOf } from "../seo-shared/page-meta.lib";
@@ -44,6 +45,8 @@ export function HreflangValidator({ tool }: { tool: Tool }) {
         }
         counts={countChecks(audit.checks)}
         detail={tool.name}
+        empty={audit.empty}
+        network="Local, except Load a live page: sends that URL to our server"
         form={
           <>
             <SeoField label="This page's URL">
@@ -70,12 +73,15 @@ export function HreflangValidator({ tool }: { tool: Tool }) {
         }
         results={
           <>
-            <SeoChecks checks={audit.checks} />
+            <SeoChecks checks={audit.checks} empty={audit.empty ? "Paste a page's <head>, or load a live page, to check its hreflang tags." : undefined} />
             <SeoTable label="Hreflang tags found" rows={audit.rows} />
             <SeoCodePanel
               text={audit.corrected}
               lang="markup"
               label="Corrected tags"
+              omitted={audit.omitted}
+              hasErrors={copyButton(audit.checks).warn}
+              emptyText="Corrected tags appear here."
               menu={[
                 {
                   label: "Load sample",

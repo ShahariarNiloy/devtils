@@ -14,6 +14,7 @@ import {
   SeoTextInput,
   SeoWorkspace,
   countChecks,
+  copyButton,
 } from "../seo-shared";
 import {
   DESC_IDEAL,
@@ -93,6 +94,8 @@ export function OpenGraphGenerator({ tool }: { tool: Tool }) {
         }
         counts={countChecks(result.checks)}
         detail={tool.name}
+        empty={result.empty && !local}
+        network="The preview loads the image from its host; Load a page's tags sends that URL to our server"
         form={
           <>
             <SeoField label="Title" counter={`${tLen} / ${TITLE_MAX}`} counterTone={counterTone(tLen, TITLE_MAX, TITLE_IDEAL)}>
@@ -160,7 +163,7 @@ export function OpenGraphGenerator({ tool }: { tool: Tool }) {
             <SeoField label="Large or small card">
               <SeoSelect label="Large or small card" value={f.card} onChange={set("card")} options={OG_CARDS} />
             </SeoField>
-            <SeoField label="X / Twitter handle (optional)">
+            <SeoField label="X / Twitter handle (optional)" hint="@name, or paste the profile URL.">
               <SeoTextInput
                 label="X / Twitter handle (optional)"
                 value={f.handle}
@@ -172,7 +175,7 @@ export function OpenGraphGenerator({ tool }: { tool: Tool }) {
         }
         results={
           <>
-            <SeoChecks checks={result.checks} />
+            <SeoChecks checks={result.checks} empty={result.empty && !local ? "Fill in the form, or load a page's tags, to build a share card." : undefined} />
             <SeoSocialCards
               {...result.preview}
               imgLabel={local ? `${local.name} · ${current?.state === "ok" ? `${current.w}×${current.h}` : ""}` : result.preview.imgLabel}
@@ -189,6 +192,8 @@ export function OpenGraphGenerator({ tool }: { tool: Tool }) {
               lang="markup"
               label="Paste into <head>"
               emptyText="Fill in the form to build the tags."
+              omitted={result.omitted}
+              hasErrors={copyButton(result.checks).warn}
               menu={[
                 { label: "Load sample", icon: <RotateCcw size={14} />, onSelect: () => setF(SAMPLE_OG) },
                 { label: "Clear all fields", icon: <Eraser size={14} />, onSelect: () => setF(EMPTY_OG) },

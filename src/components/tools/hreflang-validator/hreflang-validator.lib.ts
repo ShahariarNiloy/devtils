@@ -4,8 +4,11 @@ import {
   findTags,
   hasProblems,
   isAbsUrl,
+  notChecked,
   sameUrl,
+  stripInertHtml,
   type Check,
+  type Omitted,
 } from "../seo-shared/seo.lib";
 
 export const SAMPLE_PAGE = "https://example.com/de/";
@@ -21,25 +24,52 @@ export const SAMPLE_HTML = `<head>
 export interface AltTag {
   lang: string;
   url: string;
+  /** Found after <body>, where browsers and search engines ignore it. */
+  inBody?: boolean;
 }
 
 export interface ParsedHead {
   tags: AltTag[];
   canonical: string | null;
+  /** A robots meta tag (name="robots" or "googlebot") says noindex. */
+  noindex: boolean;
 }
 
-/** Read `<link rel="alternate" hreflang>` and `<link rel="canonical">` from pasted HTML. */
+/** Read `<link rel="alternate" hreflang>`, `<link rel="canonical">` and robots noindex from pasted HTML. */
 export function parseHead(html: string): ParsedHead {
   const tags: AltTag[] = [];
   let canonical: string | null = null;
-  for (const t of findTags(html, "link")) {
-    const rel = (t.attrs.rel ?? "").toLowerCase().split(/\s+/);
-    if (rel.includes("alternate") && "hreflang" in t.attrs) {
-      tags.push({ lang: t.attrs.hreflang.trim(), url: (t.attrs.href ?? "").trim() });
+  // Split at <body so link tags after it can be flagged (inert HTML removed first).
+  const src = stripInertHtml(html);
+  const bodyAt = src.search(/<body\b/i);
+  const parts: [string, boolean][] = bodyAt < 0 ? [[src, false]] : [[src.slice(0, bodyAt), false], [src.slice(bodyAt), true]];
+  for (const [part, inBody] of parts) {
+    for (const t of findTags(part, "link")) {
+      const rel = (t.attrs.rel ?? "").toLowerCase().split(/\s+/);
+      if (rel.includes("alternate") && "hreflang" in t.attrs) {
+        tags.push({ lang: t.attrs.hreflang.trim(), url: (t.attrs.href ?? "").trim(), ...(inBody ? { inBody } : {}) });
+      }
+      if (rel.includes("canonical") && canonical === null) canonical = (t.attrs.href ?? "").trim();
     }
-    if (rel.includes("canonical") && canonical === null) canonical = (t.attrs.href ?? "").trim();
   }
-  return { tags, canonical };
+  const noindex = findTags(src, "meta").some(
+    (t) => /^(robots|googlebot)$/i.test(t.attrs.name ?? "") && /\bnoindex\b/i.test(t.attrs.content ?? ""),
+  );
+  return { tags, canonical, noindex };
+}
+
+/** Same URL apart from one trailing slash on the path (/de vs /de/). */
+export function differsBySlash(a: string, b: string): boolean {
+  try {
+    const x = new URL(a);
+    const y = new URL(b);
+    if (x.origin !== y.origin || x.search !== y.search) return false;
+    const p = x.pathname;
+    const q = y.pathname;
+    return p !== q && (p === `${q}/` || q === `${p}/`);
+  } catch {
+    return false;
+  }
 }
 
 export interface AuditRow {
@@ -53,12 +83,17 @@ export interface Audit {
   checks: Check[];
   rows: AuditRow[];
   corrected: string;
+  /** Tags left out of the corrected set (rule A1). */
+  omitted: Omitted[];
   tagCount: number;
+  /** Nothing to audit yet (rule A5). */
+  empty: boolean;
 }
 
 export function auditHreflang(page: string, html: string): Audit {
   const pageUrl = page.trim();
-  const { tags, canonical } = parseHead(html);
+  const { tags, canonical, noindex } = parseHead(html);
+  if (!pageUrl && !html.trim()) return { checks: [], rows: [], corrected: "", omitted: [], tagCount: 0, empty: true };
   const checks: Check[] = [];
   const push = (level: Check["level"], text: string) => checks.push({ level, text });
   const rows: AuditRow[] = [];
@@ -90,6 +125,7 @@ export function auditHreflang(page: string, html: string): Audit {
       warns.push(`Same URL as “${owner}”, a different language. Each language needs its own page.`);
     }
     if (!owner) urlOwner.set(t.url, t.lang);
+    if (t.inBody) errs.push("Found inside <body>. Hreflang links only count in the <head>; move it there.");
 
     const level: AuditRow["level"] = errs.length ? "err" : warns.length ? "warn" : "ok";
     rows.push({ level, a: t.lang || "(empty)", b: t.url || "(empty)", note: [...errs, ...warns].join(" ") || "OK" });
@@ -97,23 +133,35 @@ export function auditHreflang(page: string, html: string): Audit {
     warns.forEach((x) => push("warn", `${t.lang}: ${x}`));
   }
 
+  if (noindex && tags.length) {
+    push("err", "This page has <meta name=\"robots\" content=\"noindex\">. Search engines ignore hreflang on pages they don't index: remove noindex or the hreflang tags.");
+  }
   if (!tags.length) {
-    push("err", 'No <link rel="alternate" hreflang> tags found.');
+    if (html.trim()) push("err", 'No <link rel="alternate" hreflang> tags found.');
+    else push("info", "Paste the page's <head> to check its hreflang tags.");
   } else {
     if (!seenLang.has("x-default")) push("warn", "No x-default tag.");
-    const selfRef = pageUrl ? tags.some((t) => sameUrl(t.url, pageUrl)) : true;
-    if (pageUrl && !selfRef) {
-      push("err", `Missing self-reference: none of the tags point to this page (${pageUrl}). Each page must list itself.`);
+    if (pageUrl) {
+      if (!tags.some((t) => sameUrl(t.url, pageUrl))) {
+        const near = tags.find((t) => differsBySlash(t.url, pageUrl));
+        if (near) {
+          push("err", `The “${near.lang}” tag points to ${near.url}, but this page is ${pageUrl}: they differ only by a trailing slash, so they're different URLs. Use the page's exact URL.`);
+        } else {
+          push("err", `Missing self-reference: none of the tags point to this page (${pageUrl}). Each page must list itself.`);
+        }
+      }
+      if (canonical && !sameUrl(resolveUrl(canonical, pageUrl), pageUrl)) {
+        push("err", `The canonical tag points to ${canonical}. Search engines ignore hreflang on non-canonical pages.`);
+      }
+    } else {
+      checks.push(notChecked("self-reference and canonical", "add this page's URL above."));
     }
-    if (canonical && pageUrl && !sameUrl(resolveUrl(canonical, pageUrl), pageUrl)) {
-      push("err", `The canonical tag points to ${canonical}. Search engines ignore hreflang on non-canonical pages.`);
-    }
-    if (!pageUrl) push("info", "Add this page's URL to check the self-reference and canonical.");
-    push("info", "Return links can't be checked from one page. Paste each listed page's head to confirm they all link back.");
+    checks.push(notChecked("return links", "they need every listed page's <head>; paste each one here in turn."));
     if (!hasProblems(checks)) push("ok", `${tags.length} hreflang tags, all valid.`);
   }
 
-  return { checks, rows, corrected: correctedTags(tags, pageUrl), tagCount: tags.length };
+  const fixed = correctedTags(tags, pageUrl);
+  return { checks, rows, corrected: fixed.text, omitted: fixed.omitted, tagCount: tags.length, empty: false };
 }
 
 /** Resolve a possibly relative href against the page URL (as browsers do). */
@@ -125,48 +173,54 @@ function resolveUrl(href: string, base: string): string {
   }
 }
 
-/** Guess the page's own language from its first path segment (/de/ → de). */
-function guessLang(page: string): string | null {
-  try {
-    const seg = new URL(page).pathname.split("/").filter(Boolean)[0];
-    if (!seg) return null;
-    const c = checkLangCode(seg);
-    return c.ok && c.fixed ? c.fixed : null;
-  } catch {
-    return null;
-  }
-}
-
-/** A deduplicated, fixed set: normalised codes, https, absolute URLs, self-reference. */
-export function correctedTags(tags: readonly AltTag[], page: string): string {
-  const seen = new Set<string>();
+/**
+ * A fixed set: normalised codes, https, absolute URLs. Invalid tags are left
+ * out (rule A1). Duplicates are not resolved silently: every tag for that
+ * code is left out and a comment names them. A missing self-reference gets
+ * a comment asking for it — the page's language is never guessed.
+ */
+export function correctedTags(tags: readonly AltTag[], page: string): { text: string; omitted: Omitted[] } {
   const out: string[] = [];
+  const omitted: Omitted[] = [];
   const fixedUrls: string[] = [];
+  const byLang = new Map<string, AltTag[]>();
   for (const t of tags) {
     const c = checkLangCode(t.lang);
-    const lang = c.fixed ?? t.lang;
-    if (seen.has(lang.toLowerCase())) continue;
-    seen.add(lang.toLowerCase());
+    const key = (c.ok && c.fixed ? c.fixed : t.lang).toLowerCase();
+    byLang.set(key, [...(byLang.get(key) ?? []), t]);
+  }
+  for (const t of tags) {
+    const c = checkLangCode(t.lang);
+    if (!c.ok || !c.fixed) {
+      omitted.push({ what: `hreflang “${t.lang || "(empty)"}”`, why: c.fixed ? `not a valid code (did you mean ${c.fixed}?)` : "not a valid language code" });
+      continue;
+    }
+    const lang = c.fixed;
+    const group = byLang.get(lang.toLowerCase()) ?? [];
+    if (group.length > 1) {
+      if (group[0] === t) {
+        out.push(`<!-- duplicate hreflang “${lang}”: ${group.map((g) => g.url || "(empty)").join(" and ")} — keep the right one and add it back -->`);
+        omitted.push({ what: `hreflang “${lang}” (${group.length} tags)`, why: "listed more than once; pick the right URL" });
+      }
+      continue;
+    }
     let url = t.url.replace(/^http:/i, "https:");
-    if (!isAbsUrl(url) && page) {
+    if (!isAbsUrl(url) && page && isAbsUrl(page)) {
       try {
         url = new URL(url, page).href.replace(/^http:/i, "https:");
       } catch {
-        /* keep as typed */
+        /* checked below */
       }
     }
+    if (!isAbsUrl(url)) {
+      omitted.push({ what: `hreflang “${lang}”`, why: page ? "the URL isn't valid" : "relative URL; add this page's URL to resolve it" });
+      continue;
+    }
     fixedUrls.push(url);
-    if (!c.fixed) out.push(`<!-- “${t.lang}” isn't a valid code: replace it -->`);
     out.push(`<link rel="alternate" hreflang="${escapeXml(lang)}" href="${escapeXml(url)}" />`);
   }
-  if (page && out.length && !fixedUrls.some((u) => sameUrl(u, page))) {
-    const g = guessLang(page);
-    out.push(
-      g && !seen.has(g.toLowerCase())
-        ? `<!-- self-reference: check this is the page's language -->`
-        : `<!-- self-reference: set this page's own language code -->`,
-      `<link rel="alternate" hreflang="${escapeXml(g && !seen.has(g.toLowerCase()) ? g : "LANG")}" href="${escapeXml(page)}" />`,
-    );
+  if (page && isAbsUrl(page) && tags.length && !fixedUrls.some((u) => sameUrl(u, page))) {
+    out.push(`<!-- add this page's own tag: <link rel="alternate" hreflang="(its language code)" href="${escapeXml(page)}" /> -->`);
   }
-  return out.length ? out.join("\n") : "<!-- nothing to fix yet -->";
+  return { text: out.length ? out.join("\n") : "", omitted };
 }

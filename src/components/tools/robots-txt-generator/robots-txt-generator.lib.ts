@@ -1,4 +1,4 @@
-import { hasProblems, isAbsUrl, type Check } from "../seo-shared/seo.lib";
+import { hasProblems, isAbsUrl, type Check, type Omitted } from "../seo-shared/seo.lib";
 
 export interface RobotsRule {
   ua: string;
@@ -14,6 +14,35 @@ export const SAMPLE_RULES: RobotsRule[] = [
   { ua: "GPTBot", type: "disallow", path: "/" },
 ];
 export const SAMPLE_SITEMAP = "https://example.com/sitemap.xml";
+
+/** The two rule types (F1: a dropdown, never free text). */
+export const RULE_TYPES: readonly { value: string; label: string }[] = [
+  { value: "allow", label: "Allow" },
+  { value: "disallow", label: "Disallow" },
+];
+
+/**
+ * AI crawlers blocked by the "Block AI crawlers" preset: training and
+ * AI-answer bots that respect robots.txt. Last reviewed: 5 December 2026.
+ */
+export const AI_CRAWLERS: readonly string[] = [
+  "GPTBot",
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "ClaudeBot",
+  "anthropic-ai",
+  "Google-Extended",
+  "Applebot-Extended",
+  "PerplexityBot",
+  "CCBot",
+  "Bytespider",
+  "Amazonbot",
+  "meta-externalagent",
+  "cohere-ai",
+];
+
+/** Crawl-delay target: every group, or one user-agent's group (F4). */
+export const ALL_GROUPS = "*all*";
 
 export type PresetId = "all" | "std" | "ai" | "none";
 
@@ -38,13 +67,7 @@ export function presetRules(id: PresetId): RobotsRule[] {
         { ua: "*", type: "allow", path: "/api/docs" },
       ];
     case "ai":
-      return [
-        { ua: "*", type: "allow", path: "/" },
-        { ua: "GPTBot", type: "disallow", path: "/" },
-        { ua: "Google-Extended", type: "disallow", path: "/" },
-        { ua: "CCBot", type: "disallow", path: "/" },
-        { ua: "ClaudeBot", type: "disallow", path: "/" },
-      ];
+      return [{ ua: "*", type: "allow", path: "/" }, ...AI_CRAWLERS.map((ua) => ({ ua, type: "disallow", path: "/" }))];
   }
 }
 
@@ -74,26 +97,63 @@ export interface RobotsInput {
   rules: readonly RobotsRule[];
   sitemap: string;
   delay: string;
+  /** Which group gets Crawl-delay: ALL_GROUPS (default) or a user-agent. */
+  delayFor?: string;
 }
 
-export function buildRobots({ rules, sitemap, delay }: RobotsInput): string {
+const validDelay = (d: string) => /^\d+(\.\d+)?$/.test(d);
+const validPath = (p: string) => p === "" || /^[/*]/.test(p);
+
+/** robots.txt text. Invalid values are left out and listed in `omitted` (rule A1). */
+export function buildRobotsFile({ rules, sitemap, delay, delayFor = ALL_GROUPS }: RobotsInput): { text: string; omitted: Omitted[] } {
   const out: string[] = [];
-  groupRules(rules).forEach((g, gi) => {
+  const omitted: Omitted[] = [];
+  const d = delay.trim();
+  const delayOk = !d || validDelay(d);
+  if (!delayOk) omitted.push({ what: `Crawl-delay “${d}”`, why: "not a number of seconds" });
+  const groups = groupRules(rules);
+  rules.forEach((r, i) => {
+    const p = r.path.trim();
+    if (!validPath(p)) omitted.push({ what: `Rule ${i + 1} (${r.type} ${p})`, why: "a path must start with /" });
+    else if (!isAllow(r.type) && !isDisallow(r.type)) omitted.push({ what: `Rule ${i + 1}`, why: "the type must be allow or disallow" });
+  });
+  groups.forEach((g, gi) => {
     if (gi) out.push("");
     out.push(`User-agent: ${g.ua}`);
-    for (const r of g.rules) out.push(`${isAllow(r.type) ? "Allow" : "Disallow"}: ${r.path.trim()}`);
-    if (delay.trim() && g.ua === "*") out.push(`Crawl-delay: ${delay.trim()}`);
+    for (const r of g.rules) {
+      const p = r.path.trim();
+      if (!validPath(p) || (!isAllow(r.type) && !isDisallow(r.type))) continue;
+      out.push(`${isAllow(r.type) ? "Allow" : "Disallow"}: ${p}`);
+    }
+    if (d && delayOk && (delayFor === ALL_GROUPS || g.ua.toLowerCase() === delayFor.toLowerCase())) out.push(`Crawl-delay: ${d}`);
   });
-  if (sitemap.trim()) {
+  const sm = sitemap.trim();
+  if (sm && !isAbsUrl(sm)) omitted.push({ what: `Sitemap “${sm}”`, why: "the sitemap must be an absolute URL" });
+  else if (sm) {
     if (out.length) out.push("");
-    out.push(`Sitemap: ${sitemap.trim()}`);
+    out.push(`Sitemap: ${sm}`);
   }
-  return out.join("\n");
+  return { text: out.join("\n"), omitted };
 }
 
-export function checkRobots({ rules, sitemap, delay }: RobotsInput): Check[] {
+export function buildRobots(input: RobotsInput): string {
+  return buildRobotsFile(input).text;
+}
+
+/** Crawl-delay target choices for the current rules. */
+export function delayTargets(rules: readonly RobotsRule[]): { value: string; label: string }[] {
+  return [{ value: ALL_GROUPS, label: "All groups" }, ...groupRules(rules).map((g) => ({ value: g.ua, label: g.ua === "*" ? "* (any other bot)" : g.ua }))];
+}
+
+/** Nothing entered at all (rule A5). */
+export function isEmptyRobots({ rules, sitemap, delay }: RobotsInput): boolean {
+  return !rules.length && !sitemap.trim() && !delay.trim();
+}
+
+export function checkRobots({ rules, sitemap, delay, delayFor = ALL_GROUPS }: RobotsInput): Check[] {
   const checks: Check[] = [];
   const push = (level: Check["level"], text: string) => checks.push({ level, text });
+  if (isEmptyRobots({ rules, sitemap, delay })) return checks;
   const groups = groupRules(rules);
   if (!rules.length) push("warn", "No rules. An empty robots.txt allows everything.");
   const star = groups.find((g) => g.ua === "*");
@@ -122,8 +182,10 @@ export function checkRobots({ rules, sitemap, delay }: RobotsInput): Check[] {
   else if (!isAbsUrl(sm)) push("err", "The sitemap must be an absolute URL.");
   const d = delay.trim();
   if (d) {
-    if (!/^\d+(\.\d+)?$/.test(d)) push("err", "Crawl-delay must be a number of seconds.");
-    else if (!star) push("warn", "Crawl-delay is only added to the * group, and there isn't one. Add a rule for * or it won't appear.");
+    if (!validDelay(d)) push("err", "Crawl-delay must be a number of seconds.");
+    else if (delayFor !== ALL_GROUPS && !groups.some((g) => g.ua.toLowerCase() === delayFor.toLowerCase())) {
+      push("warn", `Crawl-delay is set for ${delayFor}, which has no rules now, so it won't appear.`);
+    }
   }
   push("info", "robots.txt controls crawling, not indexing. Use noindex to keep a page out of search results.");
   if (!hasProblems(checks)) {
@@ -197,6 +259,8 @@ export interface TestResult {
   rule: RobotsRule | null;
   /** Which group answered ("*" when the bot has no group of its own). */
   group: string | null;
+  /** The bot has its own group, so the * rules don't apply to it (F6). */
+  ownGroupSkipsStar?: boolean;
 }
 
 /**
@@ -205,9 +269,9 @@ export interface TestResult {
  */
 export function testPath(rules: readonly RobotsRule[], agent: string, input: string): TestResult {
   const groups = groupRules(rules);
-  const g =
-    (agent !== "*" ? groups.find((x) => x.ua.toLowerCase() === agent.toLowerCase()) : undefined) ??
-    groups.find((x) => x.ua === "*");
+  const own = agent !== "*" ? groups.find((x) => x.ua.toLowerCase() === agent.toLowerCase()) : undefined;
+  const ownGroupSkipsStar = !!own && groups.some((x) => x.ua === "*");
+  const g = own ?? groups.find((x) => x.ua === "*");
   if (!g) return { allowed: true, rule: null, group: null };
   const path = toTestPath(input);
   let best: RobotsRule | null = null;
@@ -220,7 +284,12 @@ export function testPath(rules: readonly RobotsRule[], agent: string, input: str
     const bl = best ? normalizePercent(best.path.trim()).length : -1;
     if (!best || len > bl || (len === bl && isAllow(r.type) && !isAllow(best.type))) best = r;
   }
-  return { allowed: !best || isAllow(best.type), rule: best, group: g.ua };
+  return { allowed: !best || isAllow(best.type), rule: best, group: g.ua, ...(ownGroupSkipsStar ? { ownGroupSkipsStar } : {}) };
+}
+
+/** Extra line under the tester result (F6). */
+export function testNote(t: TestResult, agent: string): string | null {
+  return t.ownGroupSkipsStar ? `${agent} has its own group, so the * rules don't apply to it.` : null;
 }
 
 export function describeTest(t: TestResult): string {

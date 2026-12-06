@@ -19,7 +19,7 @@ const ART = "h-full w-full";
 const PILLARS: Pillar[] = [
   {
     n: "01 · Private",
-    title: "Nothing leaves your browser",
+    title: "Your files never leave your browser",
     body: "Tools work on your files and pastes right here in the page, so contracts, photos, tokens and payloads are never uploaded. You can check it yourself in DevTools.",
     foot: "0 bytes of your data sent",
     art: <LandingPrivateArt className={ART} />,

@@ -63,7 +63,7 @@ export function renderToolMarkdown(slug: string): string | null {
   lines.push(`status:      ${isLive ? "live" : "coming-soon"}`);
   lines.push(`tags:        ${tool.tags.join(", ")}`);
   if (tool.wasm) lines.push(`runtime:     WebAssembly`);
-  lines.push(`processing:  in the browser — nothing leaves your browser`);
+  lines.push(`processing:  in the browser — your files and pastes stay in your browser`);
   lines.push("```");
   lines.push("");
 
@@ -158,7 +158,7 @@ export function renderHomeMarkdown(): string {
   lines.push(`# ${SITE_TITLE_DEFAULT}`);
   lines.push("");
   lines.push(
-    "> Format JSON, convert text cases, encode Base64, test regex, compress images, and more. Every tool runs in your browser; what you paste is processed there, not uploaded.",
+    "> Format JSON, convert text cases, encode Base64, test regex, compress images, and more. What you paste is processed in your browser, not uploaded. Exception: the SEO checker and Load from URL send the address you enter to our server.",
   );
   lines.push("");
   lines.push(`Site: ${SITE_URL}`);
@@ -180,7 +180,7 @@ export function renderHomeMarkdown(): string {
   lines.push("## Privacy");
   lines.push("");
   lines.push(
-    "Nothing leaves your browser. Every tool works inside the page: inputs and outputs never reach our servers and never appear in logs.",
+    "Files and pasted text are processed in your browser and never reach our servers. Exception: the SEO checker and Load from URL send the address you enter to our server, which fetches that public page.",
   );
   lines.push("");
 
@@ -220,7 +220,7 @@ export function renderGenericPageMarkdown(path: string): string | null {
       return [
         "# Privacy",
         "",
-        "> Every tool runs in your browser. Nothing you paste, type, or upload reaches our servers.",
+        "> Files and pasted text are processed in your browser and never reach our servers. Exception: the SEO checker and Load from URL send the address you enter.",
         "",
         "## What we don't collect",
         "",

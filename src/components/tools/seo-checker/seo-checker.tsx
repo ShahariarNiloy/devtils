@@ -2,7 +2,7 @@
 
 import { ArrowRight, Globe, Loader2, ScanSearch, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useDeferredValue, useEffect, useMemo, useState, type FormEvent } from "react";
 import { ToolShell } from "@/components/layout/tool-shell";
 import { ToolContent } from "@/components/shared/tool-content";
 import { cn } from "@/lib/cn";
@@ -46,11 +46,28 @@ export function SeoChecker({ tool }: { tool: Tool }) {
   const [source, setSource] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [input, setInput] = useState<(PageInput & { ms?: number; requested?: string }) | null>(null);
+  const [fetchedInput, setFetchedInput] = useState<(PageInput & { ms?: number; requested?: string }) | null>(null);
   const [probe, setProbe] = useState<{ src: string; probe: ImageProbe } | null>(null);
   const measure = useTextMeasure();
+  // Paste mode updates as the source changes (K3), like the other SEO tools;
+  // Live URL still runs on the button.
+  const deferredSource = useDeferredValue(source);
+  const deferredUrl = useDeferredValue(url);
+  const input: (PageInput & { ms?: number; requested?: string }) | null = useMemo(
+    () => (mode === "url" ? fetchedInput : deferredSource.trim() ? { url: deferredUrl.trim(), html: deferredSource } : null),
+    [mode, fetchedInput, deferredSource, deferredUrl],
+  );
 
   const report: Report | null = useMemo(() => (input ? auditPage(input, measure) : null), [input, measure]);
+
+  // Switching between Live URL and Paste source starts clean (K5).
+  const switchMode = (m: Mode) => {
+    if (m === mode) return;
+    setMode(m);
+    setFetchedInput(null);
+    setError("");
+    setProbe(null);
+  };
 
   // The share image is loaded by the preview; its real size feeds the Sharing checks.
   const image = report?.social.image ?? "";
@@ -105,7 +122,7 @@ export function SeoChecker({ tool }: { tool: Tool }) {
     try {
       const { page, robots } = await loadPage(target);
       if (!page.body && page.status < 400) throw new Error(`That address isn't a web page (${page.contentType || "unknown type"}).`);
-      setInput({
+      setFetchedInput({
         url: page.finalUrl,
         html: page.body,
         status: page.status,
@@ -126,10 +143,6 @@ export function SeoChecker({ tool }: { tool: Tool }) {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (mode === "url") void run(url);
-    else if (source.trim()) {
-      setError("");
-      setInput({ url: url.trim(), html: source });
-    }
   };
 
   const fetched = input?.status !== undefined;
@@ -143,7 +156,7 @@ export function SeoChecker({ tool }: { tool: Tool }) {
             <SeoSegmented
               label="What to check"
               value={mode}
-              onChange={setMode}
+              onChange={switchMode}
               options={[
                 { id: "url", label: "Live URL" },
                 { id: "paste", label: "Paste source" },
@@ -153,7 +166,7 @@ export function SeoChecker({ tool }: { tool: Tool }) {
               <ShieldCheck size={14} aria-hidden className="text-success-text" />
               {mode === "url"
                 ? "Our server fetches the page like a search engine would. Only the URL is sent; nothing is stored."
-                : "Nothing leaves your browser — for staging and private pages."}
+                : "Your HTML stays in this browser. The previews load the page's images and favicon from their own hosts."}
             </span>
           </div>
           <div className="flex flex-wrap gap-2.5">
@@ -170,14 +183,16 @@ export function SeoChecker({ tool }: { tool: Tool }) {
                 className={cn(FIELD, "w-full pl-9 font-mono text-[13.5px]")}
               />
             </label>
+            {mode === "url" && (
             <button
               type="submit"
-              disabled={busy || (mode === "url" ? !url.trim() : !source.trim())}
+              disabled={busy || !url.trim()}
               className="btn-action inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[10px] px-5 text-[14px] font-bold disabled:cursor-default disabled:opacity-40"
             >
               {busy ? <Loader2 size={15} aria-hidden className="animate-spin" /> : <ScanSearch size={15} aria-hidden />}
               {busy ? "Checking…" : "Check page"}
             </button>
+            )}
           </div>
           {mode === "paste" && (
             <textarea
@@ -202,7 +217,9 @@ export function SeoChecker({ tool }: { tool: Tool }) {
             <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 text-center">
               <ScanSearch size={30} aria-hidden className="text-cat-teal" />
               <p className="m-0 max-w-[460px] text-[15px] text-text-tertiary">
-                Enter any public page to see whether search engines can index it, how it looks in Google and when shared, and what to fix.
+                {mode === "url"
+                  ? "Enter any public page to see whether search engines can index it, how it looks in Google and when shared, and what to fix."
+                  : "Paste a page's HTML to check it."}
               </p>
               {mode === "url" && (
                 <div className="flex flex-wrap justify-center gap-2">
@@ -253,6 +270,7 @@ export function SeoChecker({ tool }: { tool: Tool }) {
                 <div className="flex flex-wrap gap-1.5 text-xs font-bold">
                   {counts.err > 0 && <span className="rounded-full bg-[rgba(224,121,95,.15)] px-2.5 py-1 text-[#f0a892]">{counts.err} to fix</span>}
                   {counts.warn > 0 && <span className="rounded-full bg-[rgba(224,160,114,.14)] px-2.5 py-1 text-clay-light">{counts.warn} to improve</span>}
+                  {counts.skip > 0 && <span className="rounded-full bg-white/[.06] px-2.5 py-1 text-text-muted">{counts.skip} not checked</span>}
                   <span className="rounded-full bg-[rgba(169,206,146,.12)] px-2.5 py-1 text-success-text">{counts.ok} passed</span>
                 </div>
               </div>
@@ -263,14 +281,14 @@ export function SeoChecker({ tool }: { tool: Tool }) {
                   <section aria-label="Google result preview" className="flex flex-col gap-2.5 rounded-xl border border-white/8 bg-[#141413] py-3.5">
                     <span className="px-3.5 text-[13px] font-bold">In Google</span>
                     <div className="overflow-x-auto px-3.5">
-                      <SeoSerpCard {...report.serp} icon={favicon} />
+                      <SeoSerpCard {...report.serp} icon={favicon} noUrl={!input?.url} />
                     </div>
                   </section>
                   <section aria-label="Share preview" className="flex flex-col rounded-xl border border-white/8 bg-[#141413] pt-3.5 pb-3.5">
                     <span className="px-3.5 text-[13px] font-bold">When shared</span>
                     <SeoSocialCards
                       imgLabel={current?.state === "ok" ? `og:image · ${current.w}×${current.h}` : "og:image"}
-                      domain={report.social.domain || "example.com"}
+                      domain={report.social.domain || "your-site.com · no URL given"}
                       title={report.social.title || "No title"}
                       titleShort={report.social.title || "No title"}
                       desc={report.social.desc || "No description"}
