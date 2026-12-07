@@ -26,7 +26,7 @@ export function GET(): Response {
   const body = {
     name: SITE_NAME,
     description:
-      "Tools that don't upload your files — JSON, PDF, image, SEO, text, encoding and more. Every tool runs in the browser; nothing leaves your browser.",
+      "Tools that don't upload your files — JSON, PDF, image, SEO, text, encoding and more. Files and pasted text are processed in your browser and never reach our servers. Exception: the SEO checker and Load from URL send the address you enter.",
     url: SITE_URL,
     publisher: { name: SITE_NAME, url: SITE_URL },
 

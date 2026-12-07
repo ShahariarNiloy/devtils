@@ -29,7 +29,7 @@ export function GET(): Response {
     `# ${SITE_NAME}`,
     "",
     "> Tools that don't upload your files — JSON, PDF, image, SEO, text, encoding and more.",
-    "> Every tool runs in the browser. Nothing leaves your browser.",
+    "> Files and pasted text are processed in your browser and never reach our servers. Exception: the SEO checker and Load from URL send the address you enter.",
     "",
     "## About",
     "",
