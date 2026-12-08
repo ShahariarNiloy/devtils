@@ -70,6 +70,12 @@ interface OutputPanelProps {
   onRestoreRecent: (entry: HistoryEntry) => void;
   onRemoveRecent: (id: string) => void;
   onClearRecent: () => void;
+  /** Find / Schema / Share / Minify, at the top of the ⋯ menu. */
+  menuItems?: React.ReactNode;
+  /** Shown before Copy (the Schema button once a schema is set). */
+  extraActions?: React.ReactNode;
+  /** The Convert to… menu, last in the header. */
+  convert?: React.ReactNode;
 }
 
 function OutputPanelImpl({
@@ -83,6 +89,9 @@ function OutputPanelImpl({
   onRestoreRecent,
   onRemoveRecent,
   onClearRecent,
+  menuItems,
+  extraActions,
+  convert,
 }: OutputPanelProps) {
   const [fullscreen, setFullscreen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -210,7 +219,7 @@ function OutputPanelImpl({
           </div>
         )
       ) : (
-        <div className="flex min-h-[46px] shrink-0 items-center gap-1 border-b border-border-subtle px-2">
+        <div className="@container flex min-h-[46px] shrink-0 items-center gap-1 border-b border-border-subtle bg-toolbar px-2">
           <div role="tablist" aria-label="Output view" className="flex gap-0.5">
             {VIEW_LABELS.filter((v) => v.mode !== "graph" || state.viewMode === "graph").map(({ mode, label }) => {
               const isDisabled = false;
@@ -245,23 +254,31 @@ function OutputPanelImpl({
           <IconBtn label="Search output" onClick={handleToggleSearch} pressed={showSearch} disabled={!hasText}>
             <Search size={15} />
           </IconBtn>
-          <IconBtn label="Download" shortcut="⌘⇧D" onClick={() => state.downloadOutput("json")} disabled={!hasText}>
-            <Download size={15} />
-          </IconBtn>
+          <span className="hidden @xl:contents">
+            <IconBtn label="Download" shortcut="⌘⇧D" onClick={() => state.downloadOutput("json")} disabled={!hasText}>
+              <Download size={15} />
+            </IconBtn>
+          </span>
+          {extraActions}
           {/* View extras the mockup doesn't show: graph, tree controls, fullscreen. */}
           <DropdownMenu>
-            <Tooltip content="More views" side="bottom">
+            <Tooltip content="More" side="bottom">
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  aria-label="More views"
+                  aria-label="More actions"
                   className="flex size-[34px] items-center justify-center rounded-lg text-text-faint transition-colors hover:bg-white/6 hover:text-text"
                 >
                   <MoreHorizontal size={15} aria-hidden />
                 </button>
               </DropdownMenuTrigger>
             </Tooltip>
-            <DropdownMenuContent align="end" className="min-w-52">
+            <DropdownMenuContent align="end" className="min-w-60">
+              {menuItems}
+              <DropdownMenuItem disabled={!hasText} onClick={() => state.downloadOutput("json")}>
+                <Download size={14} className="mr-2 text-text-faint" aria-hidden />
+                Download
+              </DropdownMenuItem>
               <DropdownMenuItem onClick={() => switchView("graph")}>Graph view</DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem disabled={state.viewMode !== "tree"} onClick={() => state.setTreeExpandAll((n) => n + 1)}>
@@ -272,9 +289,11 @@ function OutputPanelImpl({
                 <FoldVertical size={14} className="mr-2 text-text-faint" aria-hidden />
                 Collapse all
               </DropdownMenuItem>
-              <DropdownMenuItem disabled={state.viewMode !== "tree"} onClick={() => state.setWrapText(!state.wrapText)}>
+              {/* Both panes follow this (input and output). On by default up
+                  to 256 KB; off above it, where wrapping slows scrolling. */}
+              <DropdownMenuItem disabled={state.viewMode !== "tree" && state.viewMode !== "code"} onClick={() => state.setWrapText(!state.wrapText)}>
                 <WrapText size={14} className="mr-2 text-text-faint" aria-hidden />
-                {state.wrapText ? "Don't wrap long values" : "Wrap long values"}
+                {state.wrapText ? "Don't wrap long lines" : "Wrap long lines"}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => setFullscreen((f) => !f)}>
@@ -294,6 +313,7 @@ function OutputPanelImpl({
               {copied ? "Copied" : "Copy"}
             </button>
           </Tooltip>
+          {convert}
         </div>
       )}
 

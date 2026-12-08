@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/cn";
 import { BarChart2 } from "lucide-react";
 import { useDeferredValue, useMemo } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/primitives/popover";
@@ -38,12 +39,16 @@ export function StatusBar({ state, isMobile }: StatusBarProps) {
   const busy = state.busyAction ? BUSY_TEXT[state.busyAction] : null;
   let status: { text: string; tone: string };
   if (v.status === "valid") status = { text: "Valid", tone: "text-success" };
-  else if (v.status === "invalid") status = { text: "Invalid JSON", tone: "text-error" };
+  // The first error stays in view (the old error row is gone; Repair's
+  // tooltip lists them all).
+  else if (v.status === "invalid") status = { text: `Invalid JSON · line ${v.line}, col ${v.col}: ${v.message}`, tone: "text-error" };
   else status = { text: state.input.trim() ? "Checking…" : "Waiting for input", tone: "text-text-faint" };
 
   return (
     <div className="flex flex-wrap items-center gap-x-[18px] gap-y-1.5 border-t border-border-subtle bg-toolbar px-4 py-[9px] font-mono text-xs text-text-faint">
-      <span className={status.tone}>● {status.text}</span>
+      <span aria-live="polite" className={cn("min-w-0 truncate", v.status === "invalid" && "max-w-[min(70ch,100%)]", status.tone)}>
+        ● {status.text}
+      </span>
       {busy && (
         <span role="status" className="animate-pulse text-text-muted">
           {busy}

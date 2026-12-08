@@ -18,7 +18,6 @@ import { findProblems, PROBLEM_SCAN_LIMIT } from "./json-problems";
 import { MobileMoreSheet } from "./mobile/mobile-more-sheet";
 import { ConvertStrip } from "./panels/convert-strip";
 import { BROKEN_SAMPLE } from "./panels/empty-state";
-import { ErrorBanner } from "./panels/error-banner";
 import { FetchUrlDialog } from "./panels/fetch-url-dialog";
 import { InputPanel } from "./panels/input-panel";
 import { OutputPanel } from "./panels/output-panel";
@@ -27,7 +26,7 @@ import { StatsPanel } from "./panels/stats-panel";
 import { StatusBar } from "./panels/status-bar";
 import { useSchemaCheck } from "./hooks/use-schema-check";
 import { Dialog, DialogContent, DialogSideSheetContent, DialogTitle } from "@/components/primitives/dialog";
-import { WorkspaceToolbar } from "./panels/workspace-toolbar";
+import { ConvertMenu, MobileToolbar, OutputMenuItems, SchemaButton, TransformControls } from "./panels/workspace-toolbar";
 import type { ConvertTarget } from "./json-formatter.types";
 import {
   buildShareUrl,
@@ -239,8 +238,24 @@ export function JsonFormatter({ tool }: { tool: Tool }) {
   const hasInput = state.input.trim().length > 0;
   const hasOutput = Boolean(state.output || (state.parsedValue !== null && state.parsedValue !== undefined));
 
+  const schemaShown = state.schemaText.trim() ? schemaResult : undefined;
+  const toggleSchema = () => state.setShowSchema(!state.showSchema);
+  const toggleSearch = () => setSearchOpen((v) => !v);
   const outputPanel = (
     <OutputPanel
+      menuItems={
+        <OutputMenuItems
+          state={state}
+          onShare={() => void handleShare()}
+          sharing={sharing}
+          onToggleSearch={toggleSearch}
+          onOpenSchema={toggleSchema}
+          schemaActive={state.showSchema}
+          schemaResult={schemaShown}
+        />
+      }
+      extraActions={<SchemaButton onOpenSchema={toggleSchema} schemaActive={state.showSchema} schemaResult={schemaShown} />}
+      convert={<ConvertMenu state={state} />}
       state={state}
       isMobile={isMobile}
       onLoadSample={loadSampleAndRemember}
@@ -255,6 +270,7 @@ export function JsonFormatter({ tool }: { tool: Tool }) {
   );
   const inputPanel = (
     <InputPanel
+      actions={<TransformControls state={state} isMobile={false} report={report} />}
       state={state}
       isMobile={isMobile}
       problemCount={problemCount}
@@ -303,22 +319,10 @@ export function JsonFormatter({ tool }: { tool: Tool }) {
 
       {/* WORKSPACE */}
       <div className="overflow-hidden rounded-[14px] bg-canvas shadow-window-tool sm:rounded-[18px]">
-        <WorkspaceToolbar
-          state={state}
-          isMobile={isMobile}
-          onShare={() => void handleShare()}
-          sharing={sharing}
-          onToggleSearch={() => setSearchOpen((v) => !v)}
-          searchActive={searchOpen}
-          onOpenSchema={() => state.setShowSchema(!state.showSchema)}
-          schemaActive={state.showSchema}
-          schemaResult={state.schemaText.trim() ? schemaResult : undefined}
-          onOpenMore={() => setMoreOpen(true)}
-        />
+        {/* Desktop has no toolbar row: the transforms are in the Input
+            pane's header and Convert / Find / Schema / Share in Output's. */}
+        {isMobile && <MobileToolbar state={state} report={report} onOpenMore={() => setMoreOpen(true)} />}
 
-        {state.validation.status === "invalid" && (
-          <ErrorBanner validation={state.validation} report={report} onRepair={state.repair} hideRepair={Boolean(state.jsConversion)} />
-        )}
 
         {isMobile ? (
           <>
@@ -374,7 +378,7 @@ export function JsonFormatter({ tool }: { tool: Tool }) {
             </div>
           </>
         ) : (
-          <ResizablePanelGroup direction="horizontal" className="h-[max(var(--ws-min,520px),calc(100dvh-var(--chrome-top,165px)-111px))]">
+          <ResizablePanelGroup direction="horizontal" className="h-[max(var(--ws-min,520px),calc(100dvh-var(--chrome-top,165px)-62px))]">
             <ResizablePanel defaultSize={50} minSize={20}>
               {inputPanel}
             </ResizablePanel>
