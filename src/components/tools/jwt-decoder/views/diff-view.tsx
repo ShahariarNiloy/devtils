@@ -60,7 +60,7 @@ export function DiffView({ a, b, onA, onB }: DiffViewProps) {
           spellCheck={false}
           placeholder="First JWT…"
           aria-label="First JWT"
-          className="h-28 w-full resize-none break-all rounded-lg border border-border bg-bg p-2.5 font-mono text-base text-text outline-none"
+          className="h-28 w-full resize-none break-all rounded-lg border border-border bg-bg p-2.5 font-mono text-code text-text outline-none"
         />
         <textarea
           value={b}
@@ -68,7 +68,7 @@ export function DiffView({ a, b, onA, onB }: DiffViewProps) {
           spellCheck={false}
           placeholder="Second JWT…"
           aria-label="Second JWT"
-          className="h-28 w-full resize-none break-all rounded-lg border border-border bg-bg p-2.5 font-mono text-base text-text outline-none"
+          className="h-28 w-full resize-none break-all rounded-lg border border-border bg-bg p-2.5 font-mono text-code text-text outline-none"
         />
       </div>
 

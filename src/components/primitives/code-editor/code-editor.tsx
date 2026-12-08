@@ -87,8 +87,9 @@ const highlightStyle = HighlightStyle.define([
 
 const baseTheme = EditorView.theme(
   {
-    // 16px floor for code text, whatever size the host class asks for.
-    "&": { height: "100%", fontSize: "max(16px, 1em)", backgroundColor: "transparent", color: "var(--color-syntax-plain)" },
+    // Floor for code text (--code-size: 14px with a mouse on a wide screen,
+    // 16px on touch), whatever size the host class asks for.
+    "&": { height: "100%", fontSize: "max(var(--code-size, 16px), 1em)", backgroundColor: "transparent", color: "var(--color-syntax-plain)" },
     "&.cm-focused": { outline: "none" },
     ".cm-scroller": { fontFamily: "var(--font-mono)", overflow: "auto" },
     ".cm-line": { padding: "0" },

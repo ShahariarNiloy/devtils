@@ -273,7 +273,7 @@ export function SeoCodePanel<T extends string>({ text, lang, label = "Output", t
       {windowed ? (
         <VirtualLines count={rawLines.length} renderLine={renderLine} ariaLabel={label} className="py-2.5" />
       ) : (
-        <div className="py-2.5 font-mono text-base leading-[1.7]" aria-label={label} role="region">
+        <div className="py-2.5 font-mono text-code leading-[1.7]" aria-label={label} role="region">
           {lines.length === 0 ? (
             <div className="px-3 text-text-faint">{emptyText ?? "Nothing to show yet."}</div>
           ) : (

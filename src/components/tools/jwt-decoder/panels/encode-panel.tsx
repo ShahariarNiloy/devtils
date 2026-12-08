@@ -19,7 +19,7 @@ const HS_ALGS = [
 const OTHER_ALGS = ["RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512", "none"] as const;
 
 const editor =
-  "rounded-xl border border-border bg-bg px-3 py-2.5 font-mono text-base leading-[1.6] text-syntax-plain outline-none focus:border-white/20";
+  "rounded-xl border border-border bg-bg px-3 py-2.5 font-mono text-code leading-[1.6] text-syntax-plain outline-none focus:border-white/20";
 
 const QUICK = [
   { kind: "plusHour", label: "exp +1 h" },
@@ -153,7 +153,7 @@ export function EncodePanel({ state }: { state: JwtDecoderState }) {
               spellCheck={false}
               autoComplete="off"
               autoCapitalize="off"
-              className="min-h-10 rounded-[10px] border border-border bg-bg px-3 font-mono text-base font-normal text-syntax-plain outline-none focus:border-white/20 max-md:min-h-11"
+              className="min-h-10 rounded-[10px] border border-border bg-bg px-3 font-mono text-code font-normal text-syntax-plain outline-none focus:border-white/20 max-md:min-h-11"
             />
           </label>
         )}
@@ -191,7 +191,7 @@ export function EncodePanel({ state }: { state: JwtDecoderState }) {
           <span className="text-[13px] font-bold">Signed token</span>
           {encState.kind === "ok" && (
             <>
-              <div className="font-mono text-base leading-[1.65] break-all">
+              <div className="font-mono text-code leading-[1.65] break-all">
                 <span className={SEG_TONE.header.text}>{parts[0]}</span>
                 <span className="text-text-ghost">.</span>
                 <span className={SEG_TONE.payload.text}>{parts[1]}</span>

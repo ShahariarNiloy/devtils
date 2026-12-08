@@ -73,5 +73,5 @@ export const DEFAULT_LINE_HEIGHT = 1.75;
 export const DEFAULT_PADDING = "14px 16px 14px 0";
 /** Left padding of the pre-load placeholder when a gutter is shown (≈ the line-number gutter width). */
 export const GUTTER_PLACEHOLDER_PAD = "48px";
-/** Code text is never smaller than 16px (see the `fontSize` floor in code-editor.tsx). */
-export const DEFAULT_HOST_CLASS = "h-full text-base";
+/** Code text uses the `text-code` size: 14px with a mouse on a wide screen, 16px on touch (see globals.css). */
+export const DEFAULT_HOST_CLASS = "h-full text-code";

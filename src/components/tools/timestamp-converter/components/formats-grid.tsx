@@ -129,7 +129,7 @@ function FeatureCard({
       <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-text-muted">
         {entry.label}
       </span>
-      <span className="block w-full overflow-x-auto whitespace-nowrap font-mono text-base text-text [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <span className="block w-full overflow-x-auto whitespace-nowrap font-mono text-code text-text [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {value || "—"}
       </span>
       <span

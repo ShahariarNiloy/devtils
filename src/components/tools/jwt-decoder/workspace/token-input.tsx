@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { Swatch, SEG_TONE } from "./ui";
 
 // Shared by the mirror <pre> and the textarea so the caret stays aligned.
-const metrics = "m-0 p-3 font-mono text-base leading-[1.85] tracking-[0.03em] whitespace-pre-wrap break-all";
+const metrics = "m-0 p-3 font-mono text-code leading-[1.85] tracking-[0.03em] whitespace-pre-wrap break-all";
 
 /**
  * "Encoded token": a colour-coded mirror (<pre>, in flow, sets the height)

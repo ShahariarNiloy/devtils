@@ -171,7 +171,7 @@ export function BatchView({
         <pre
           tabIndex={0}
           aria-label="placeholders.json"
-          className="m-0 h-[260px] overflow-auto px-3.5 py-3 font-mono text-base leading-[1.6] break-all whitespace-pre-wrap text-syntax-plain"
+          className="m-0 h-[260px] overflow-auto px-3.5 py-3 font-mono text-code leading-[1.6] break-all whitespace-pre-wrap text-syntax-plain"
         >
           {(!progress && manifestText) || (n ? "Working…" : "")}
         </pre>

@@ -20,7 +20,7 @@ interface ListingProps {
   changeRefs: React.RefObject<Array<HTMLDivElement | null>>;
 }
 
-const CODE = "py-2 font-mono text-base leading-[1.75]";
+const CODE = "py-2 font-mono text-code leading-[1.75]";
 const ACTIVE_EDGE = "shadow-[inset_2px_0_0_var(--color-clay-light)]";
 
 /** Folded-run state that resets whenever the diff itself changes. */

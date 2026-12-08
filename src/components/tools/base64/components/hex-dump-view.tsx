@@ -21,7 +21,7 @@ export function HexDumpView({ bytes }: HexDumpViewProps) {
   }
 
   return (
-    <div className="min-w-max py-2 font-mono text-base leading-[1.75]">
+    <div className="min-w-max py-2 font-mono text-code leading-[1.75]">
       <div className="flex gap-4 px-4 pb-1 text-[11px] tracking-wide text-text-ghost uppercase">
         <span className="w-[5rem] shrink-0">Offset</span>
         <span className="w-[29rem] shrink-0">Hex</span>

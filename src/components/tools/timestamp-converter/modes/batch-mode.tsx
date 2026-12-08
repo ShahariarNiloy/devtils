@@ -59,7 +59,7 @@ export function BatchMode() {
           spellCheck={false}
           placeholder="One timestamp per line, or paste CSV…"
           aria-label="Batch input"
-          className="h-80 w-full resize-y rounded-xl border border-border bg-surface p-3 font-mono text-base text-text outline-none focus:outline-2 focus:outline-offset-2 focus:outline-brand"
+          className="h-80 w-full resize-y rounded-xl border border-border bg-surface p-3 font-mono text-code text-text outline-none focus:outline-2 focus:outline-offset-2 focus:outline-brand"
         />
         <div className="flex flex-wrap items-center gap-2">
           {isCsv && (
@@ -107,12 +107,12 @@ export function BatchMode() {
               key={`${i}-${r.input}`}
               className="flex items-center gap-3 border-b border-border-subtle px-3 py-1.5 text-sm last:border-0"
             >
-              <span className="w-40 shrink-0 truncate font-mono text-base text-text-muted">
+              <span className="w-40 shrink-0 truncate font-mono text-code text-text-muted">
                 {r.input}
               </span>
               <span
                 className={
-                  "min-w-0 flex-1 truncate font-mono text-base " +
+                  "min-w-0 flex-1 truncate font-mono text-code " +
                   (r.ok ? "text-text" : "text-danger")
                 }
               >

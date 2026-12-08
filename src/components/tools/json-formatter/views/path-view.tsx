@@ -49,7 +49,7 @@ export function PathView({ value }: PathViewProps) {
 
   return (
     <div className="flex h-full flex-col gap-3.5 overflow-hidden p-4">
-      <label className="flex shrink-0 items-center gap-2.5 rounded-[10px] border border-border bg-[#0d0d0c] px-3 py-2.5 font-mono text-base focus-within:border-white/20">
+      <label className="flex shrink-0 items-center gap-2.5 rounded-[10px] border border-border bg-[#0d0d0c] px-3 py-2.5 font-mono text-code focus-within:border-white/20">
         <span className="text-text-faint">JSONPath</span>
         <input
           type="text"
@@ -70,7 +70,7 @@ export function PathView({ value }: PathViewProps) {
               : `${result.matches.length} match${result.matches.length === 1 ? "" : "es"}${result.matches.length > MATCH_CAP ? ` · showing ${MATCH_CAP}` : ""}`}
           </div>
           {!result.error && result.matches.length > 0 && (
-            <pre className="m-0 min-h-0 flex-1 overflow-auto font-mono text-base leading-[1.75] whitespace-pre-wrap text-text">
+            <pre className="m-0 min-h-0 flex-1 overflow-auto font-mono text-code leading-[1.75] whitespace-pre-wrap text-text">
               <code dangerouslySetInnerHTML={{ __html: html }} />
             </pre>
           )}
@@ -103,7 +103,7 @@ function AllPaths({ value }: { value: unknown }) {
                 type="button"
                 onClick={() => void copy(path)}
                 style={{ height: ROW_HEIGHT }}
-                className="flex w-full items-center truncate rounded-md px-2 text-left font-mono text-base text-syntax-key hover:bg-white/[.04]"
+                className="flex w-full items-center truncate rounded-md px-2 text-left font-mono text-code text-syntax-key hover:bg-white/[.04]"
               >
                 {path}
               </button>

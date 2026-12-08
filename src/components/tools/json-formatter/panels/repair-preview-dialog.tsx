@@ -265,7 +265,7 @@ function SidePanel({ code, highlight }: { code: string; highlight?: string }) {
   return (
     <pre
       className={cn(
-        "rounded-lg border border-border-subtle bg-surface px-3 py-2.5 overflow-auto font-mono text-base leading-code tracking-tight m-0 max-h-[280px]",
+        "rounded-lg border border-border-subtle bg-surface px-3 py-2.5 overflow-auto font-mono text-code leading-code tracking-tight m-0 max-h-[280px]",
         differs && "bg-success/5 border-success/30",
       )}
     >

@@ -34,7 +34,7 @@ export const CodeView = memo(function CodeView({
       aria-label="Generated code"
       tabIndex={0}
       className={cn(
-        "overflow-auto bg-[#0d0d0c] py-3 font-mono text-base leading-[1.7] [font-variant-ligatures:none] [tab-size:4]",
+        "overflow-auto bg-[#0d0d0c] py-3 font-mono text-code leading-[1.7] [font-variant-ligatures:none] [tab-size:4]",
         className,
       )}
     >

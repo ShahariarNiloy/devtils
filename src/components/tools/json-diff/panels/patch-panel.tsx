@@ -79,7 +79,7 @@ export function PatchPanel({
           count={lines.length}
           estimate={27.2}
           scrollEl={scrollEl}
-          className="py-2.5 font-mono text-base leading-[1.7]"
+          className="py-2.5 font-mono text-code leading-[1.7]"
           render={(i) => (
             <div className="flex min-w-0">
               <span className="flex-[0_0_48px] pr-2.5 text-right text-[#4f4e48] select-none">{i + 1}</span>

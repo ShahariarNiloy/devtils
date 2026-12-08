@@ -110,8 +110,8 @@ export function CodeView({
 }: CodeViewProps) {
   const v2 = variant === "v2";
   const metrics = v2
-    ? "font-mono text-base leading-[1.75]"
-    : "font-mono text-base leading-code tracking-tight";
+    ? "font-mono text-code leading-[1.75]"
+    : "font-mono text-code leading-code tracking-tight";
   const pad = v2 ? "py-3.5 pl-0 pr-4" : "px-3 py-3";
   const gutterRef = useRef<HTMLDivElement>(null);
   const preRef = useRef<HTMLPreElement>(null);
@@ -415,7 +415,7 @@ export function CodeView({
           className={
             v2
               ? `no-scrollbar w-10 shrink-0 select-none overflow-hidden whitespace-pre py-3.5 pr-3 text-right text-text-ghost sm:w-14 ${metrics}`
-              : "no-scrollbar select-none overflow-hidden whitespace-pre bg-surface-soft/20 border-r border-border-subtle py-3 px-2 text-right font-mono text-base leading-code tracking-tight text-text-faint min-w-line-num shrink-0"
+              : "no-scrollbar select-none overflow-hidden whitespace-pre bg-surface-soft/20 border-r border-border-subtle py-3 px-2 text-right font-mono text-code leading-code tracking-tight text-text-faint min-w-line-num shrink-0"
           }
         >
           <GutterLines numLines={numLines} errorLines={v2 ? (errorLines ?? (errorLine ? [errorLine] : [])) : []} />
@@ -475,7 +475,7 @@ const HighlightOverlay = memo(function HighlightOverlay({
   html,
   wrapCls = "whitespace-pre",
   overflowCls = "overflow-auto",
-  boxCls = "px-3 py-3 font-mono text-base leading-code tracking-tight",
+  boxCls = "px-3 py-3 font-mono text-code leading-code tracking-tight",
 }: {
   preRef: React.RefObject<HTMLPreElement | null>;
   html: string;

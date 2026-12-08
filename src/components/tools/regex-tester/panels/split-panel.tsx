@@ -28,7 +28,7 @@ export const SplitPanel = memo(function SplitPanel({ parts }: { parts: string[] 
             className="flex items-start gap-3 px-4 py-2.5 border-b border-border-subtle last:border-b-0 hover:bg-surface-soft/60 transition-colors"
           >
             <span className="font-mono text-sm text-text-faint w-8 shrink-0 pt-px">[{i}]</span>
-            <code className="font-mono text-base text-text break-all flex-1">
+            <code className="font-mono text-code text-text break-all flex-1">
               {part === "" ? <span className="text-text-faint/60 italic">empty</span> : part}
             </code>
           </div>

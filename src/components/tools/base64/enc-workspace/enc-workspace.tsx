@@ -302,7 +302,7 @@ export function EncWorkspace(props: EncWorkspaceProps) {
             {outputBody ?? (
               <pre
                 className={cn(
-                  "m-0 min-h-full p-4 font-mono text-base leading-[1.8] break-all whitespace-pre-wrap",
+                  "m-0 min-h-full p-4 font-mono text-code leading-[1.8] break-all whitespace-pre-wrap",
                   OUT_TONE[outTone],
                 )}
               >

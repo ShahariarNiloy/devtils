@@ -123,7 +123,7 @@ export function SeoTextArea({ label, value, onChange, placeholder, height = "160
           lineNumbers={false}
           lineHeight={1.65}
           padding="12px"
-          className="h-full min-w-0 grow text-base"
+          className="h-full min-w-0 grow text-code"
         />
       </div>
     );
@@ -139,7 +139,7 @@ export function SeoTextArea({ label, value, onChange, placeholder, height = "160
         style={{ height }}
         className={cn(
           "box-border min-w-0 grow resize-y border-0 bg-transparent p-3 text-[13px] leading-[1.65] text-syntax-plain outline-none placeholder:text-placeholder",
-          mono && "font-mono text-base",
+          mono && "font-mono text-code",
         )}
       />
     </label>

@@ -175,7 +175,7 @@ export function TextCase({ tool }: { tool: Tool }) {
                   </div>
                   {/* A capped preview: laying out ten copies of a 1 MB line froze the page. Copy gives the full text. */}
                   <pre
-                    className={`m-0 font-mono text-base leading-[1.6] break-all whitespace-pre-wrap ${empty ? "text-text-ghost" : "text-text"}`}
+                    className={`m-0 font-mono text-code leading-[1.6] break-all whitespace-pre-wrap ${empty ? "text-text-ghost" : "text-text"}`}
                   >
                     {empty ? "—" : previewOf(c.output, PREVIEW_CHARS).text}
                   </pre>

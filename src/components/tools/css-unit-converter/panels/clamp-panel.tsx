@@ -78,7 +78,7 @@ export function ClampPanel({
             </button>
           </div>
         </div>
-        <pre className="mt-3 overflow-auto rounded-xl bg-surface-2/60 p-4 font-mono text-base leading-[1.65] text-text">
+        <pre className="mt-3 overflow-auto rounded-xl bg-surface-2/60 p-4 font-mono text-code leading-[1.65] text-text">
           font-size: {result.expression};
         </pre>
         <p className="mt-2 font-mono text-xs text-text-faint">

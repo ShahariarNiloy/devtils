@@ -106,7 +106,7 @@ export function TreeView({
           key="wrap"
           ref={wrapRef}
           onScroll={wrapOnScroll}
-          className="flex-1 overflow-auto px-2 py-2.5 font-mono text-base"
+          className="flex-1 overflow-auto px-2 py-2.5 font-mono text-code"
         >
           <div style={{ height: wrapTotal, position: "relative" }}>
             <div style={{ transform: `translateY(${wrapOffset}px)` }}>
@@ -123,7 +123,7 @@ export function TreeView({
           key="fixed"
           ref={fixedRef}
           onScroll={fixedOnScroll}
-          className="flex-1 overflow-auto px-2 py-2.5 font-mono text-base"
+          className="flex-1 overflow-auto px-2 py-2.5 font-mono text-code"
         >
           <div style={{ height: fixedTotal, position: "relative" }}>
             <div style={{ transform: `translateY(${fixedOffset}px)` }}>

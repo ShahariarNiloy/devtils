@@ -206,7 +206,7 @@ export function UuidGenerator({ tool }: { tool: Tool }) {
                   className="flex min-h-12 items-center gap-2.5 rounded-[9px] py-1 pr-1.5 pl-2.5 hover:bg-white/[0.04]"
                 >
                   <span className="w-[22px] font-mono text-[11px] text-text-ghost">{i + 1}</span>
-                  <span className="min-w-0 grow font-mono text-base break-all text-text">
+                  <span className="min-w-0 grow font-mono text-code break-all text-text">
                     {v || <span className="inline-block h-3 w-3/4 rounded bg-white/[0.04] align-middle" />}
                   </span>
                   <button

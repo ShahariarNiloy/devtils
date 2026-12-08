@@ -30,7 +30,7 @@ export function SignaturePanel({ state, jwt }: { state: JwtDecoderState; jwt: Pa
   else if (keyerror) chip = { label: "Key unreadable", cls: cn("rounded-full bg-clay-light/14 px-[9px] py-[3px] font-bold", WARN_TEXT) };
 
   const field =
-    "resize-y rounded-[10px] border border-border bg-bg px-3 py-2.5 font-mono text-base leading-normal break-all text-syntax-plain outline-none placeholder:text-placeholder focus:border-white/20";
+    "resize-y rounded-[10px] border border-border bg-bg px-3 py-2.5 font-mono text-code leading-normal break-all text-syntax-plain outline-none placeholder:text-placeholder focus:border-white/20";
 
   return (
     <section aria-label="Signature" className={cn("overflow-hidden rounded-[14px] border border-white/7", partClass("signature", state.mobilePart))}>

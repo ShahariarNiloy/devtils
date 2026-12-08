@@ -104,7 +104,7 @@ export function SearchPanel({ value, onPicked }: SearchPanelProps) {
           placeholder="Search keys & values… or a JSONPath like $.users[*].email"
           spellCheck={false}
           className={cn(
-            "h-9 flex-1 rounded-lg border border-border-subtle bg-silver px-3 font-mono text-base text-text",
+            "h-9 flex-1 rounded-lg border border-border-subtle bg-silver px-3 font-mono text-code text-text",
             "placeholder:text-text-faint outline-none transition-[border-color] focus:border-brand",
           )}
         />

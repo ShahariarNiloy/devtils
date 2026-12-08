@@ -202,7 +202,7 @@ export const SplitRows = memo(function SplitRows({
         scrollEl={scrollEl}
         scrollTo={scrollTo}
         render={render}
-        className="font-mono text-base leading-[1.7] [--jd-ind:16px]"
+        className="font-mono text-code leading-[1.7] [--jd-ind:16px]"
       />
     </>
   );
@@ -263,7 +263,7 @@ export const UnifiedRows = memo(function UnifiedRows({ rows, list, cur, onPick, 
       scrollEl={scrollEl}
       scrollTo={scrollTo}
       render={render}
-      className="py-1.5 font-mono text-base leading-[1.7] [--jd-ind:12px]"
+      className="py-1.5 font-mono text-code leading-[1.7] [--jd-ind:12px]"
     />
   );
 });

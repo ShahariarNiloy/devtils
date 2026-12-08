@@ -152,7 +152,7 @@ export const BuildFormView = memo(function BuildFormView({
               autoComplete="off"
               placeholder="curl https://… -H '…'"
               aria-label="cURL command to import"
-              className="h-[90px] resize-y rounded-lg border border-white/8 bg-bg px-2.5 py-2 font-mono text-base text-text-key outline-none focus-visible:border-border-strong"
+              className="h-[90px] resize-y rounded-lg border border-white/8 bg-bg px-2.5 py-2 font-mono text-code text-text-key outline-none focus-visible:border-border-strong"
             />
             {importErr && (
               <span role="alert" className="text-xs text-[#f0a892]">
@@ -295,7 +295,7 @@ export const BuildFormView = memo(function BuildFormView({
               onChange={(e) => set({ json: e.target.value })}
               spellCheck={false}
               aria-label="JSON body"
-              className="h-[150px] resize-y rounded-lg border border-white/10 bg-[#0d0d0c] px-2.5 py-2 font-mono text-base leading-[1.6] text-syntax-plain outline-none focus-visible:border-border-strong"
+              className="h-[150px] resize-y rounded-lg border border-white/10 bg-[#0d0d0c] px-2.5 py-2 font-mono text-code leading-[1.6] text-syntax-plain outline-none focus-visible:border-border-strong"
             />
             <div className="flex items-center gap-2.5">
               <span
@@ -411,7 +411,7 @@ export const BuildFormView = memo(function BuildFormView({
             onChange={(e) => set({ raw: e.target.value })}
             spellCheck={false}
             aria-label="Raw body"
-            className="h-[110px] resize-y rounded-lg border border-white/10 bg-[#0d0d0c] px-2.5 py-2 font-mono text-base text-syntax-plain outline-none focus-visible:border-border-strong"
+            className="h-[110px] resize-y rounded-lg border border-white/10 bg-[#0d0d0c] px-2.5 py-2 font-mono text-code text-syntax-plain outline-none focus-visible:border-border-strong"
           />
         )}
       </Section>

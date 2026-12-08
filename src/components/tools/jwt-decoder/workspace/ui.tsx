@@ -41,7 +41,7 @@ export function Swatch({ className }: { className: string }) {
 
 export function JsonLines({ lines, className }: { lines: readonly JsonLine[]; className?: string }) {
   return (
-    <div className={cn("bg-[#0d0d0c] px-3.5 py-2.5 font-mono text-base leading-[1.65]", className)}>
+    <div className={cn("bg-[#0d0d0c] px-3.5 py-2.5 font-mono text-code leading-[1.65]", className)}>
       {lines.map((line) => (
         <div key={line.n} className="break-words whitespace-pre-wrap [overflow-wrap:anywhere]">
           {line.segs.map((s) => (

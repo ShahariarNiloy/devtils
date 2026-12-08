@@ -80,7 +80,7 @@ export function CodePanel({
         role="tabpanel"
         tabIndex={0}
         aria-label={`${format.name} code`}
-        className="m-0 h-[236px] overflow-auto px-3.5 py-3 font-mono text-base leading-[1.6] break-all whitespace-pre-wrap text-syntax-plain"
+        className="m-0 h-[236px] overflow-auto px-3.5 py-3 font-mono text-code leading-[1.6] break-all whitespace-pre-wrap text-syntax-plain"
       >
         {code || " "}
       </pre>

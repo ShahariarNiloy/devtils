@@ -176,7 +176,7 @@ export function CronParser({ tool }: { tool: Tool }) {
               <div className="grid grid-cols-5 gap-1.5">
                 {fields.map((f) => (
                   <div key={f.key} className="surface-panel flex min-w-0 flex-col items-center gap-1 rounded-[10px] px-1.5 py-2.5 text-center">
-                    <span className="font-mono text-base break-all text-clay-cream">{f.value}</span>
+                    <span className="font-mono text-code break-all text-clay-cream">{f.value}</span>
                     <span className="text-[10.5px] font-bold text-text-faint">{f.key}</span>
                     <span className="text-[11px] break-words text-text-muted">{f.detail}</span>
                   </div>

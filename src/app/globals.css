@@ -127,6 +127,10 @@
 
   /* Small-typography fills for Tailwind's gaps */
   --text-2xs: 0.6875rem; /* 11px — micro labels */
+  /* Code text (editors, outputs, snippets): 14px with a mouse on a wide
+     screen, 16px on touch, where smaller text in a field makes iOS zoom. */
+  --text-code: var(--code-size);
+  --text-code--line-height: 1.5;
   --text-xs-plus: 0.78125rem; /* 12.5px — status bar, file meta */
   --text-sm-plus: 0.84375rem; /* 13.5px — settings labels */
 
@@ -241,6 +245,16 @@
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* The code text size behind `text-code` (see @theme). */
+:root {
+  --code-size: 16px;
+}
+@media (min-width: 640px) and (pointer: fine) {
+  :root {
+    --code-size: 14px;
+  }
 }
 
 html {

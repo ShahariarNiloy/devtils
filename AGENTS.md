@@ -100,8 +100,11 @@ one it falls back to its category's icon.
   tracking (-0.01em) are enforced by an unlayered rule in `globals.css` —
   don't fight it with `font-bold` / `tracking-*` on headings; set size and
   colour only. Card titles that aren't headings stay Noto Sans.
-- Code panels use `font-mono text-base leading-[1.65]` — code text (editors,
-  outputs, snippets) is never smaller than 16px. Small mono is for labels only.
+- Code panels use `font-mono text-code leading-[1.65]`. All code text
+  (editors, outputs, snippets) uses `text-code`: 14px with a mouse on a wide
+  screen, 16px on touch screens, where smaller text in a field makes iOS zoom
+  (`--code-size` in `globals.css`). Never hard-code a code size, and never go
+  below `text-code`. Small mono is for labels only.
 - Toast: always go through `sonner` (`import { toast } from "sonner"`).
 
 ## Things to avoid

@@ -199,7 +199,7 @@ export function MarkdownPreview({ tool }: { tool: Tool }) {
               padding="16px"
               ariaLabel="Markdown"
               placeholder="# Start typing Markdown…"
-              className="h-[360px] text-base md:h-auto md:min-h-0 md:flex-1"
+              className="h-[360px] text-code md:h-auto md:min-h-0 md:flex-1"
             />
           </div>
           <div className="flex min-w-0 flex-[1_1_340px] flex-col">
@@ -213,7 +213,7 @@ export function MarkdownPreview({ tool }: { tool: Tool }) {
                 {blocks.length > 0 ? <Blocks blocks={blocks} /> : <p className="m-0 text-text-faint">Nothing to preview yet.</p>}
               </article>
             ) : (
-              <div className="py-3.5 font-mono text-base leading-[1.75] md:min-h-0 md:flex-1 md:overflow-y-auto">
+              <div className="py-3.5 font-mono text-code leading-[1.75] md:min-h-0 md:flex-1 md:overflow-y-auto">
                 {htmlLines.length === 0 || !html ? (
                   <p className="m-0 px-4 font-sans text-[13px] text-text-faint">No HTML yet.</p>
                 ) : (

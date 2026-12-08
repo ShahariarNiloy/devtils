@@ -47,7 +47,7 @@ export function SnippetsView({ jwt }: { jwt: ParsedJwt }) {
         >
           <Copy size={13} />
         </button>
-        <pre className="overflow-auto rounded-lg border border-border bg-bg p-3 pr-10 font-mono text-base leading-relaxed text-text">
+        <pre className="overflow-auto rounded-lg border border-border bg-bg p-3 pr-10 font-mono text-code leading-relaxed text-text">
           {code}
         </pre>
       </div>
