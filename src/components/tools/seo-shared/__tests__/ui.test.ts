@@ -232,7 +232,7 @@ async function run(browser: Browser, vp: (typeof VIEWPORTS)[number]) {
   await serp.getByText("Second title").waitFor({ timeout: 10_000 }).catch(() => undefined);
   check(`${tag} K3 editing the source updates the report`, (await serp.getByText("Second title").count()) > 0 && (await serp.getByText("First title").count()) === 0);
   await modes.getByRole("button", { name: "Live URL" }).click();
-  check(`${tag} K5 switching to Live URL clears the paste report`, (await page.getByRole("region", { name: "Google result preview" }).count()) === 0 && (await page.getByText(/Enter any public page/).count()) === 1);
+  check(`${tag} K5 switching to Live URL clears the paste report`, (await page.getByRole("region", { name: "Google result preview" }).count()) === 0 && (await page.getByRole("heading", { name: "What it checks" }).count()) === 1);
   check(`${tag} K3 Live URL keeps its "Check page" button`, (await page.getByRole("button", { name: "Check page" }).count()) === 1);
   await page.getByRole("textbox", { name: "Page URL" }).fill("example.com");
   await page.getByRole("button", { name: "Check page" }).click();
@@ -241,7 +241,7 @@ async function run(browser: Browser, vp: (typeof VIEWPORTS)[number]) {
   await modes.getByRole("button", { name: "Paste source" }).click();
   check(`${tag} K5 switching to Paste source clears the live report`, (await page.getByText("Fetched page title").count()) === 0);
   await modes.getByRole("button", { name: "Live URL" }).click();
-  check(`${tag} K5 and switching back doesn't bring it back`, (await page.getByText("Fetched page title").count()) === 0 && (await page.getByText(/Enter any public page/).count()) === 1);
+  check(`${tag} K5 and switching back doesn't bring it back`, (await page.getByText("Fetched page title").count()) === 0 && (await page.getByRole("heading", { name: "What it checks" }).count()) === 1);
 
   check(`${tag} no page errors`, errors.length === 0, errors);
   await ctx.close();

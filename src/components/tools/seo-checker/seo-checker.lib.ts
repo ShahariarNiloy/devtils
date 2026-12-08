@@ -66,6 +66,9 @@ export interface Report {
   hreflang: Audit | null;
   jsonLd: LdBlock[];
   canonical: string | null;
+  /** The page's own <title> and meta description, as written ("" when missing). */
+  title: string;
+  description: string;
   /** Favicon candidates, best first; the browser loads them to check. */
   icons: IconCandidate[];
 }
@@ -341,6 +344,8 @@ export function auditPage(p: PageInput, measure: Measure = estimateWidth): Repor
     hreflang,
     jsonLd,
     canonical,
+    title: titles[0] ?? "",
+    description: desc ?? "",
     icons: readIcons(html, page?.href ?? ""),
   };
 }

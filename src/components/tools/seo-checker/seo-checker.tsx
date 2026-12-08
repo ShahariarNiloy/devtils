@@ -1,8 +1,7 @@
 "use client";
 
-import { ArrowRight, Globe, Loader2, ScanSearch, ShieldCheck } from "lucide-react";
-import Link from "next/link";
-import { useDeferredValue, useEffect, useMemo, useState, type FormEvent } from "react";
+import { Globe, Loader2, ScanSearch, ShieldCheck } from "lucide-react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { ToolShell } from "@/components/layout/tool-shell";
 import { ToolContent } from "@/components/shared/tool-content";
 import { cn } from "@/lib/cn";
@@ -11,8 +10,12 @@ import { imageChecks, type ImageProbe } from "../open-graph-generator/open-graph
 import { useTextMeasure } from "../seo-shared/measure";
 import type { AssetInfo } from "@/lib/seo-fetch/asset-types";
 import { inspectAssets } from "../seo-shared/load-page";
-import { loadPage, SeoChecks, SeoSegmented, SeoSerpCard, SeoSocialCards } from "../seo-shared";
+import { loadPage, SeoSegmented, SeoSerpCard, SeoSocialCards } from "../seo-shared";
+import { stashPageFor } from "../seo-shared/load-page";
+import { stashHandoff } from "@/lib/handoff";
 import { countChecks, type Check } from "../seo-shared/seo.lib";
+import { priorities, reportMarkdown, scoreReport, shareHash, urlFromHash, type FixContext, type Priority } from "./seo-checker.guide";
+import { EmptyState, FixFirst, HANDS_OVER, SectionCard, SummaryCard, type RecentCheck, type SectionView } from "./seo-checker-report";
 import { seoData } from "./content";
 import { useImageProbes } from "../seo-shared/use-image-probes";
 import { assetChecks, auditPage, iconChecks, type PageInput, type Report, type SectionId } from "./seo-checker.lib";
@@ -32,13 +35,94 @@ const EXAMPLES = ["utilyx.dev", "example.com", "github.com"];
 
 const FIELD = "min-h-11 rounded-[10px] border border-white/10 bg-[#0d0d0c] px-3 text-[14px] text-[#f0ece2] outline-none placeholder:text-placeholder focus-visible:border-border-strong";
 
-function worst(checks: readonly Check[]): "err" | "warn" | "ok" | "info" {
-  if (checks.some((c) => c.level === "err")) return "err";
-  if (checks.some((c) => c.level === "warn")) return "warn";
-  if (checks.some((c) => c.level === "ok")) return "ok";
-  return "info";
+/** Sections with errors first, then warnings, then the rest (order kept within each). */
+function severity(checks: readonly Check[]): number {
+  if (checks.some((c) => c.level === "err")) return 0;
+  if (checks.some((c) => c.level === "warn")) return 1;
+  return 2;
 }
-const DOT = { err: "bg-[#e0795f]", warn: "bg-[#e0a072]", ok: "bg-success", info: "bg-text-faint" } as const;
+
+/** Extra content under a section: the JSON-LD blocks, the hreflang table. */
+function sectionExtra(id: SectionId, report: Report) {
+  if (id === "data" && report.jsonLd.length > 0) {
+    return (
+      <details className="mt-1">
+        <summary className="cursor-pointer text-[12.5px] text-text-tertiary hover:text-text">Show the JSON-LD ({report.jsonLd.length})</summary>
+        {report.jsonLd.map((b, i) => (
+          // Blocks are positional; their text may repeat.
+          // eslint-disable-next-line react/no-array-index-key
+          <pre key={i} className="mt-2 max-h-64 overflow-auto rounded-lg bg-[#0d0d0c] p-3 font-mono text-code leading-[1.6] whitespace-pre-wrap text-text-key">
+            {b.text}
+          </pre>
+        ))}
+      </details>
+    );
+  }
+  if (id === "hreflang" && report.hreflang && report.hreflang.rows.length > 0) {
+    return (
+      <ul className="m-0 mt-1 flex list-none flex-col gap-1 p-0">
+        {report.hreflang.rows.map((r) => (
+          <li key={`${r.a}${r.b}`} className="flex gap-2 font-mono text-[12px]">
+            <span className={cn("w-16 shrink-0", r.level === "ok" ? "text-success-text" : "text-[#f0a892]")}>{r.a}</span>
+            <span className="min-w-0 truncate text-text-tertiary">{r.b}</span>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  return null;
+}
+
+/** "Now" for the recent list's "5 min ago": read when the list changes, so render stays pure. */
+const recentNowCache = new Map<string, number>();
+function recentNow(raw: string): number {
+  let t = recentNowCache.get(raw);
+  if (t === undefined) {
+    t = Date.now();
+    recentNowCache.clear();
+    recentNowCache.set(raw, t);
+  }
+  return t;
+}
+
+/* Recent checks: on this device only (localStorage), never sent anywhere. */
+const RECENT_KEY = "utilyx:seo-recent";
+const MAX_RECENT = 6;
+const recentListeners = new Set<() => void>();
+function readRecentRaw(): string {
+  try {
+    return localStorage.getItem(RECENT_KEY) ?? "[]";
+  } catch {
+    return "[]";
+  }
+}
+function parseRecent(raw: string): RecentCheck[] {
+  try {
+    const v: unknown = JSON.parse(raw);
+    return Array.isArray(v)
+      ? v.filter((x): x is RecentCheck => !!x && typeof x === "object" && typeof Reflect.get(x, "url") === "string" && typeof Reflect.get(x, "score") === "number" && typeof Reflect.get(x, "at") === "number")
+      : [];
+  } catch {
+    return [];
+  }
+}
+function saveRecent(entry: RecentCheck) {
+  const list = [entry, ...parseRecent(readRecentRaw()).filter((r) => r.url !== entry.url)].slice(0, MAX_RECENT);
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+  } catch {
+    /* storage unavailable: recents are a convenience */
+  }
+  recentListeners.forEach((l) => l());
+}
+const subscribeRecent = (l: () => void) => {
+  recentListeners.add(l);
+  window.addEventListener("storage", l);
+  return () => {
+    recentListeners.delete(l);
+    window.removeEventListener("storage", l);
+  };
+};
 
 export function SeoChecker({ tool }: { tool: Tool }) {
   const [mode, setMode] = useState<Mode>("url");
@@ -54,7 +138,10 @@ export function SeoChecker({ tool }: { tool: Tool }) {
   const deferredSource = useDeferredValue(source);
   const deferredUrl = useDeferredValue(url);
   const input: (PageInput & { ms?: number; requested?: string }) | null = useMemo(
-    () => (mode === "url" ? fetchedInput : deferredSource.trim() ? { url: deferredUrl.trim(), html: deferredSource } : null),
+    () => {
+      if (mode === "url") return fetchedInput;
+      return deferredSource.trim() ? { url: deferredUrl.trim(), html: deferredSource } : null;
+    },
     [mode, fetchedInput, deferredSource, deferredUrl],
   );
 
@@ -115,8 +202,71 @@ export function SeoChecker({ tool }: { tool: Tool }) {
   const all = sections.flatMap((s) => s.checks);
   const counts = countChecks(all);
 
-  const run = async (target: string) => {
-    if (!target.trim() || busy) return;
+  const ctx: FixContext = useMemo(() => {
+    const u = input?.url ?? "";
+    let path = "/";
+    try {
+      if (u) path = new URL(u).pathname;
+    } catch {
+      /* not a URL: keep "/" */
+    }
+    return { url: u, title: report?.title ?? "", desc: report?.description ?? "", path };
+  }, [input?.url, report]);
+  const score = report ? scoreReport(sections, ctx, report.indexable) : null;
+  const fixFirst = report ? priorities(sections, ctx) : [];
+  // Images still loading (browser) or being checked as a crawler (server).
+  const pending = Boolean(report && (current?.state === "loading" || (assetKey && assets?.key !== assetKey)));
+
+  // Which sections are open and which issue's fix is showing. A new report
+  // starts fresh: sections with issues open, the rest folded.
+  const [toggled, setToggled] = useState<ReadonlySet<string>>(new Set());
+  const [openRow, setOpenRow] = useState<{ section: string; index: number } | null>(null);
+  const [lastReport, setLastReport] = useState(report);
+  if (report !== lastReport) {
+    setLastReport(report);
+    setToggled(new Set());
+    setOpenRow(null);
+  }
+  const isOpen = (id: string, checks: readonly Check[]) => (severity(checks) < 2) !== toggled.has(id);
+  const toggleSection = (id: string) =>
+    setToggled((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const jump = (p: Priority) => {
+    const sec = sections.find((x) => x.id === p.sectionId);
+    if (sec && !isOpen(sec.id, sec.checks)) toggleSection(sec.id);
+    setOpenRow({ section: p.sectionId, index: p.index });
+    requestAnimationFrame(() => document.getElementById(`seo-issue-${p.sectionId}-${p.index}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
+
+  const recentRaw = useSyncExternalStore(subscribeRecent, readRecentRaw, () => "[]");
+  const recent = useMemo(() => parseRecent(recentRaw), [recentRaw]);
+  // Saved once the score is final (images checked), for fetched pages only.
+  const fetchedUrl = mode === "url" ? (fetchedInput?.url ?? "") : "";
+  const finalScore = score && !pending ? score.value : null;
+  useEffect(() => {
+    if (fetchedUrl && finalScore !== null) saveRecent({ url: fetchedUrl, score: finalScore, at: Date.now() });
+  }, [fetchedUrl, finalScore]);
+
+  // Seconds spent fetching, so a slow site doesn't look like a hang.
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    if (!busy) return;
+    const start = Date.now();
+    const id = window.setInterval(() => setElapsed((Date.now() - start) / 1000), 100);
+    return () => {
+      window.clearInterval(id);
+      setElapsed(0);
+    };
+  }, [busy]);
+
+  const busyRef = useRef(false);
+  const run = useCallback(async (target: string) => {
+    if (!target.trim() || busyRef.current) return;
+    busyRef.current = true;
     setBusy(true);
     setError("");
     try {
@@ -133,11 +283,59 @@ export function SeoChecker({ tool }: { tool: Tool }) {
         ms: page.ms,
         requested: target,
       });
+      // A link that re-runs this check. The URL goes in the #fragment, which
+      // browsers never send to a server, so it stays out of request logs.
+      window.history.replaceState(null, "", shareHash(target.trim()));
     } catch (e) {
       setError(e instanceof Error ? e.message : "The page couldn't be checked.");
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
+  }, []);
+
+  // Opened from a shared link (#url=…): run that check.
+  useEffect(() => {
+    const shared = urlFromHash(window.location.hash);
+    if (!shared) return;
+    // The hash is outside React; reading it on mount is the only way in.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setUrl(shared);
+    void run(shared);
+  }, [run]);
+
+  // "Fix in …": hand this page to the tool, so it opens with these values.
+  const handTo = (slug: string) => {
+    if (!input || !HANDS_OVER.has(slug)) return;
+    if (slug === "canonical-generator") {
+      if (input.url) stashHandoff(slug, input.url);
+      return;
+    }
+    let origin = "";
+    try {
+      origin = new URL(input.url).origin;
+    } catch {
+      /* pasted without a URL */
+    }
+    stashPageFor(slug, {
+      page: {
+        hops: input.hops ?? [{ url: input.url, status: input.status ?? 200 }],
+        finalUrl: input.url,
+        status: input.status ?? 200,
+        headers: input.headers ?? {},
+        contentType: "text/html",
+        body: input.html,
+        truncated: input.truncated ?? false,
+        ms: input.ms ?? 0,
+      },
+      robots: origin && input.robotsTxt !== undefined ? { url: `${origin}/robots.txt`, status: input.robotsTxt === null ? 404 : 200, text: input.robotsTxt ?? "" } : null,
+    });
+  };
+
+  const pick = (u: string) => {
+    if (mode !== "url") switchMode("url");
+    setUrl(u);
+    void run(u);
   };
 
   const submit = (e: FormEvent) => {
@@ -201,7 +399,7 @@ export function SeoChecker({ tool }: { tool: Tool }) {
               placeholder="Paste the page's HTML — View Source (Ctrl+U / ⌥⌘U), select all, copy."
               aria-label="Page source"
               spellCheck={false}
-              className={cn(FIELD, "min-h-[140px] resize-y py-2.5 font-mono text-base leading-[1.6]")}
+              className={cn(FIELD, "min-h-[140px] resize-y py-2.5 font-mono text-code leading-[1.6]")}
             />
           )}
         </form>
@@ -213,71 +411,76 @@ export function SeoChecker({ tool }: { tool: Tool }) {
             </div>
           )}
 
-          {!report && !busy && (
-            <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 text-center">
+          {!report && !busy && mode === "url" && <EmptyState examples={EXAMPLES} recent={recent} onPick={pick} now={recentNow(recentRaw)} />}
+          {!report && !busy && mode === "paste" && (
+            <div className="flex min-h-[200px] flex-col items-center justify-center gap-3 text-center">
               <ScanSearch size={30} aria-hidden className="text-cat-teal" />
-              <p className="m-0 max-w-[460px] text-[15px] text-text-tertiary">
-                {mode === "url"
-                  ? "Enter any public page to see whether search engines can index it, how it looks in Google and when shared, and what to fix."
-                  : "Paste a page's HTML to check it."}
-              </p>
-              {mode === "url" && (
-                <div className="flex flex-wrap justify-center gap-2">
-                  {EXAMPLES.map((ex) => (
-                    <button
-                      key={ex}
-                      type="button"
-                      onClick={() => {
-                        setUrl(ex);
-                        void run(ex);
-                      }}
-                      className="min-h-8 cursor-pointer rounded-full border border-white/12 bg-transparent px-3 font-mono text-[12.5px] text-text-strong hover:border-white/25"
-                    >
-                      {ex}
-                    </button>
-                  ))}
-                </div>
-              )}
+              <p className="m-0 max-w-[460px] text-[15px] text-text-tertiary">Paste a page&apos;s HTML to check it.</p>
             </div>
           )}
 
           {busy && !report && (
-            <div className="flex min-h-[280px] items-center justify-center gap-2.5 text-[14px] text-text-tertiary">
-              <Loader2 size={18} aria-hidden className="animate-spin" /> Fetching the page and its robots.txt…
+            <div role="status" className="flex min-h-[280px] flex-col items-center justify-center gap-2 text-[14px] text-text-tertiary">
+              <span className="inline-flex items-center gap-2.5">
+                <Loader2 size={18} aria-hidden className="animate-spin" /> Fetching the page and its robots.txt…
+              </span>
+              <span className="font-mono text-[12.5px] text-text-faint">
+                {elapsed.toFixed(1)} s{elapsed > 5 ? " · slow sites can take up to 10 s" : ""}
+              </span>
             </div>
           )}
 
-          {report && (
+          {report && score && (
             <div className={cn("flex flex-col gap-4 transition-opacity", busy && "opacity-50")}>
-              {/* verdict */}
-              <div
-                className={cn(
-                  "flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border px-4 py-3.5",
-                  report.indexable === false ? "border-[rgba(224,121,95,.35)] bg-[rgba(224,121,95,.08)]" : "border-white/8 bg-[#141413]",
-                )}
-              >
-                <div className="flex min-w-0 grow flex-col gap-0.5">
-                  <span className="text-[16px] font-bold">
-                    {report.indexable === true && "✓ Search engines can index this page"}
-                    {report.indexable === false && `✕ Not indexable — ${report.blockers.join(", ")}`}
-                    {report.indexable === null && "Checked from pasted source"}
-                  </span>
-                  <span className="min-w-0 truncate font-mono text-[12px] text-text-faint">
-                    {input?.url || "No URL given"}
-                    {fetched && input?.ms !== undefined && ` · ${input.status} · ${input.ms} ms`}
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-1.5 text-xs font-bold">
-                  {counts.err > 0 && <span className="rounded-full bg-[rgba(224,121,95,.15)] px-2.5 py-1 text-[#f0a892]">{counts.err} to fix</span>}
-                  {counts.warn > 0 && <span className="rounded-full bg-[rgba(224,160,114,.14)] px-2.5 py-1 text-clay-light">{counts.warn} to improve</span>}
-                  {counts.skip > 0 && <span className="rounded-full bg-white/[.06] px-2.5 py-1 text-text-muted">{counts.skip} not checked</span>}
-                  <span className="rounded-full bg-[rgba(169,206,146,.12)] px-2.5 py-1 text-success-text">{counts.ok} passed</span>
-                </div>
-              </div>
+              <SummaryCard
+                score={score}
+                indexable={report.indexable}
+                blockers={report.blockers}
+                url={input?.url ?? ""}
+                meta={fetched && input?.ms !== undefined ? ` · ${input.status} · ${input.ms} ms` : ""}
+                counts={counts}
+                pending={pending}
+                busy={busy}
+                onRecheck={fetched && input?.requested ? () => void run(input.requested ?? "") : undefined}
+                shareUrl={fetched && input?.requested ? `${window.location.origin}${window.location.pathname}${shareHash(input.requested)}` : undefined}
+                markdown={() =>
+                  reportMarkdown({
+                    url: input?.url ?? "",
+                    score,
+                    indexable: report.indexable,
+                    blockers: report.blockers,
+                    sections: sections.map((x) => ({ id: x.id, title: x.title, checks: x.checks })),
+                    ctx,
+                    date: new Date().toISOString().slice(0, 10),
+                  })
+                }
+              />
 
               <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-                {/* previews */}
-                <div className="flex flex-col gap-4 lg:sticky lg:top-4">
+                {/* Issues first on phones; previews beside them on wide screens. */}
+                <div className="order-1 flex min-w-0 flex-col gap-3 lg:order-2">
+                  <FixFirst items={fixFirst} onJump={jump} titleOf={(id) => sections.find((x) => x.id === id)?.title ?? ""} />
+                  {[...sections]
+                    .map((x, i) => ({ x, i }))
+                    .sort((a, b) => severity(a.x.checks) - severity(b.x.checks) || a.i - b.i)
+                    .map(({ x }) => {
+                      const view: SectionView = { id: x.id, title: x.title, checks: x.checks, fix: FIX[x.id], extra: sectionExtra(x.id, report) };
+                      return (
+                        <SectionCard
+                          key={x.id}
+                          view={view}
+                          ctx={ctx}
+                          open={isOpen(x.id, x.checks)}
+                          onToggle={() => toggleSection(x.id)}
+                          openRow={openRow?.section === x.id ? openRow.index : null}
+                          onFix={handTo}
+                          onToggleRow={(index) => setOpenRow((o) => (o?.section === x.id && o.index === index ? null : { section: x.id, index }))}
+                        />
+                      );
+                    })}
+                </div>
+
+                <div className="order-2 flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:order-1">
                   <section aria-label="Google result preview" className="flex flex-col gap-2.5 rounded-xl border border-white/8 bg-[#141413] py-3.5">
                     <span className="px-3.5 text-[13px] font-bold">In Google</span>
                     <div className="overflow-x-auto px-3.5">
@@ -298,53 +501,6 @@ export function SeoChecker({ tool }: { tool: Tool }) {
                       onProbe={(src, p) => setProbe((old) => (old?.src === src && JSON.stringify(old.probe) === JSON.stringify(p) ? old : { src, probe: p }))}
                     />
                   </section>
-                </div>
-
-                {/* sections */}
-                <div className="flex flex-col gap-3">
-                  {sections.map((s) => {
-                    const level = worst(s.checks);
-                    const fix = FIX[s.id];
-                    const shouldFix = fix && (level === "err" || level === "warn");
-                    return (
-                      <section key={s.id} aria-labelledby={`seo-sec-${s.id}`} className="overflow-hidden rounded-xl border border-white/8 bg-[#141413]">
-                        <div className="flex items-center gap-2.5 px-3.5 pt-3">
-                          <span aria-hidden="true" className={cn("size-2 rounded-full", DOT[level])} />
-                          <h2 id={`seo-sec-${s.id}`} className="m-0 grow text-[14px]">
-                            {s.title}
-                          </h2>
-                          {shouldFix && (
-                            <Link href={`/tools/${fix.slug}`} className="inline-flex items-center gap-1 text-[12.5px] text-text-tertiary hover:text-text">
-                              Fix it in {fix.label} <ArrowRight size={13} aria-hidden />
-                            </Link>
-                          )}
-                        </div>
-                        <SeoChecks checks={s.checks} />
-                        {s.id === "data" && report.jsonLd.length > 0 && (
-                          <details className="mx-3.5 mb-3">
-                            <summary className="cursor-pointer text-[12.5px] text-text-tertiary hover:text-text">Show the JSON-LD ({report.jsonLd.length})</summary>
-                            {report.jsonLd.map((b, i) => (
-                              // Blocks are positional; their text may repeat.
-                              // eslint-disable-next-line react/no-array-index-key
-                              <pre key={i} className="mt-2 max-h-64 overflow-auto rounded-lg bg-[#0d0d0c] p-3 font-mono text-base leading-[1.6] whitespace-pre-wrap text-text-key">
-                                {b.text}
-                              </pre>
-                            ))}
-                          </details>
-                        )}
-                        {s.id === "hreflang" && report.hreflang && report.hreflang.rows.length > 0 && (
-                          <ul className="m-0 mx-3.5 mb-3 flex list-none flex-col gap-1 p-0">
-                            {report.hreflang.rows.map((r) => (
-                              <li key={`${r.a}${r.b}`} className="flex gap-2 font-mono text-[12px]">
-                                <span className={cn("w-16 shrink-0", r.level === "ok" ? "text-success-text" : "text-[#f0a892]")}>{r.a}</span>
-                                <span className="min-w-0 truncate text-text-tertiary">{r.b}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </section>
-                    );
-                  })}
                 </div>
               </div>
             </div>
