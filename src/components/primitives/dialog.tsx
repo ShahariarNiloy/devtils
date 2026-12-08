@@ -141,7 +141,30 @@ const DialogSideSheetContent = forwardRef<HTMLDivElement, Radix.DialogContentPro
 );
 DialogSideSheetContent.displayName = "DialogSideSheetContent";
 
+/**
+ * Left-hand drawer over a dimmed page (the tools list on narrow screens).
+ * Clicking outside, Esc or following a link closes it.
+ */
+const DialogDrawerLeftContent = forwardRef<HTMLDivElement, Radix.DialogContentProps>(
+  ({ className, ...rest }, ref) => (
+    <DialogPortal>
+      <DialogOverlay />
+      <Radix.Content
+        ref={ref}
+        className={cn(
+          "fixed inset-y-0 left-0 z-50 flex w-[min(300px,86vw)] flex-col border-r border-white/[.08] bg-[rgba(22,22,21,.98)] shadow-[30px_0_80px_-30px_rgba(0,0,0,.9)]",
+          "data-[state=open]:animate-[sheet-left-in_220ms_cubic-bezier(0.2,0.9,0.4,1)] data-[state=closed]:animate-[sheet-left-out_160ms_ease-in]",
+          className,
+        )}
+        {...rest}
+      />
+    </DialogPortal>
+  ),
+);
+DialogDrawerLeftContent.displayName = "DialogDrawerLeftContent";
+
 export {
+  DialogDrawerLeftContent,
   DialogOverlay,
   DialogContent,
   DialogSheetContent,

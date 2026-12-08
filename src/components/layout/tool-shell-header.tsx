@@ -1,12 +1,9 @@
 "use client";
 
-import { BookOpen, Gauge, Maximize2, Minimize2, Search } from "lucide-react";
+import { BookOpen, Gauge, Maximize2, Minimize2 } from "lucide-react";
 import Link from "next/link";
 import { memo } from "react";
-import { openCommandPalette } from "@/components/primitives/command-palette";
-import { ModKey } from "@/components/shared/mod-key";
 import { Tooltip } from "@/components/primitives/tooltip";
-import { Keycap } from "@/components/layout/brand/brand-mark";
 import { cn } from "@/lib/cn";
 import type { Tool } from "@/lib/tools-registry";
 import { CATEGORY_TINT, TOOL_PRESENTATION, type Tint } from "@/lib/tools/presentation";
@@ -25,10 +22,7 @@ export { categoryAnchor } from "@/lib/tools/category-url";
 
 interface ToolShellHeaderProps {
   tool: Tool;
-  /**
-   * `inline` puts the tagline on the h1's line (JSON formatter mockup);
-   * `stacked` (default) puts it underneath (shared tool template).
-   */
+  /** Kept for callers; the compact header has one layout. */
   titleStyle?: "stacked" | "inline";
   onOpenGuide: () => void;
   /** Whether the tool currently fills the window. */
@@ -36,94 +30,50 @@ interface ToolShellHeaderProps {
   onToggleFullWindow: () => void;
 }
 
+const PILL =
+  "inline-flex h-8 items-center gap-2 rounded-full border border-border px-2.5 text-[13px] font-medium text-text-tertiary transition-colors hover:border-border-strong hover:text-text";
+
 /**
- * v2 tool header — the top of a tool page (there is no site nav above it):
- * keycap glyph · breadcrumb + title + tagline · ⌘K search,
- * "How to use" and "Fit to window". Its search button opens the site
- * header's command palette (the header is on every page, tool pages too).
+ * The tool's title, inside the site bar (ToolShell passes it to <Header>):
+ * keycap glyph · category / title · tagline (wide screens, truncated) ·
+ * tested limit, "How to use" and "Fit to window". Labels collapse to icons
+ * below lg; search is the bar's own.
  */
-export const ToolShellHeader = memo(function ToolShellHeader({ tool, titleStyle = "stacked", onOpenGuide, fullWindow, onToggleFullWindow }: ToolShellHeaderProps) {
+export const ToolShellHeader = memo(function ToolShellHeader({ tool, onOpenGuide, fullWindow, onToggleFullWindow }: ToolShellHeaderProps) {
   const tagline = TOOL_PRESENTATION[tool.slug]?.tagline ?? tool.description;
   const tint = TINT_TEXT[CATEGORY_TINT[tool.category]];
-  const inline = titleStyle === "inline";
 
   return (
-    <header
-      className={cn(
-        "flex flex-wrap items-center gap-x-4 gap-y-3 sm:mb-[18px]",
-        inline ? "mb-4 sm:mb-5 sm:gap-x-[18px] sm:gap-y-3.5" : "mb-4",
-      )}
-    >
-      <Link href="/tools" className="basis-full text-[13px] text-text-tertiary hover:text-text sm:hidden">
-        ← All tools
-      </Link>
+    <div className="flex h-full min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
       <span
         aria-hidden="true"
-        className={cn(
-          "surface-key flex size-10 shrink-0 items-center justify-center rounded-[11px] font-mono text-sm sm:size-11 sm:rounded-xl",
-          inline && "sm:text-[15px]",
-          tint,
-        )}
+        className={cn("surface-key flex size-8 shrink-0 items-center justify-center rounded-[9px] font-mono text-xs", tint)}
       >
-        <KeyIcon icon={toolIcon(tool.slug)} box={40} />
+        <KeyIcon icon={toolIcon(tool.slug)} box={32} />
       </span>
-      <div className={cn("flex min-w-0 flex-1 basis-0 flex-col", inline ? "sm:flex-[1_1_320px]" : "sm:flex-[1_1_260px]")}>
-        <nav aria-label="Breadcrumb" className="hidden text-xs text-text-faint sm:block">
-          <Link href="/tools" className="text-text-faint hover:text-text">Tools</Link>{" "}
-          <span aria-hidden="true">/</span>{" "}
-          <Link href={categoryAnchor(tool.category)} className="text-text-faint hover:text-text">{tool.category}</Link>{" "}
-          <span aria-hidden="true">/</span>{" "}
-          <span aria-current="page" className="text-text-tertiary">{tool.name}</span>
+      <div className="flex min-w-0 flex-1 items-baseline gap-2 overflow-hidden whitespace-nowrap">
+        <nav aria-label="Breadcrumb" className="hidden shrink-0 text-[13px] text-text-faint md:block">
+          <Link href={categoryAnchor(tool.category)} className="text-text-faint hover:text-text">{tool.category}</Link>
+          <span aria-hidden="true"> /</span>
         </nav>
-        {inline ? (
-          <>
-            <h1 className="m-0 font-sans text-[22px] leading-[1.2] font-bold tracking-[-0.03em] sm:text-[26px]">
-              {tool.name}{" "}
-              <span className="hidden text-[17px] font-medium tracking-[-0.01em] text-text-faint sm:inline">{tagline}</span>
-            </h1>
-            <span className="text-[13px] text-text-faint sm:hidden">{tagline}</span>
-          </>
-        ) : (
-          <>
-            <h1 className="m-0 font-sans text-[22px] leading-[1.2] font-bold tracking-[-0.03em] sm:text-[26px]">{tool.name}</h1>
-            <span className="text-sm text-text-faint">{tagline}</span>
-          </>
-        )}
+        <h1 className="m-0 min-w-0 truncate font-sans sm:shrink-0 text-[16px] leading-[1.2] font-bold tracking-[-0.02em] sm:text-[17px]">{tool.name}</h1>
+        <span className="hidden min-w-0 shrink-[100] truncate text-[13px] text-text-faint 2xl:inline">{tagline}</span>
       </div>
-      {/* Own row on mobile, at the end of the title row on wider screens. */}
-      <div className="flex basis-full items-center gap-2 sm:basis-auto">
+      <div className="flex shrink-0 items-center gap-1.5">
         {tool.testedLimit && (
           <Link
             href={`/benchmarks#${tool.slug}`}
             title="The largest input that worked in every run of our benchmark. See how it was measured."
-            className="inline-flex min-h-9 items-center gap-2 rounded-full border border-border px-3 text-[13px] font-medium text-text-tertiary transition-colors hover:border-border-strong hover:text-text"
+            aria-label={`${tool.testedLimit}: how it was measured`}
+            className={cn(PILL, "hidden md:inline-flex")}
           >
             <Gauge size={14} aria-hidden />
-            {tool.testedLimit}
+            <span className="hidden lg:inline">{tool.testedLimit}</span>
           </Link>
         )}
-        <button
-          type="button"
-          onClick={openCommandPalette}
-          aria-label="Jump to tool"
-          className="inline-flex min-h-9 items-center gap-2 rounded-full border border-border px-3 text-[13px] font-medium text-text-tertiary transition-colors hover:border-border-strong hover:text-text"
-        >
-          <Search size={14} aria-hidden />
-          <span className="hidden sm:inline">Jump to tool</span>
-          <span className="hidden items-center gap-1 sm:inline-flex">
-            <Keycap className="text-[11px]">
-              <ModKey />
-            </Keycap>
-            <Keycap className="text-[11px]">K</Keycap>
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={onOpenGuide}
-          className="inline-flex min-h-9 items-center gap-2 rounded-full border border-border px-3 text-[13px] font-medium text-text-tertiary transition-colors hover:border-border-strong hover:text-text"
-        >
+        <button type="button" onClick={onOpenGuide} aria-label="How to use" className={PILL}>
           <BookOpen size={14} aria-hidden />
-          How to use
+          <span className="hidden lg:inline">How to use</span>
         </button>
         <Tooltip content={fullWindow ? "Exit full window (Esc)" : "Fit the tool to the window"} side="bottom">
           <button
@@ -131,12 +81,12 @@ export const ToolShellHeader = memo(function ToolShellHeader({ tool, titleStyle 
             onClick={onToggleFullWindow}
             aria-pressed={fullWindow}
             aria-label={fullWindow ? "Exit full window" : "Fit tool to window"}
-            className="hidden size-9 items-center justify-center rounded-full border border-border text-text-tertiary transition-colors hover:border-border-strong hover:text-text sm:inline-flex"
+            className="hidden size-8 items-center justify-center rounded-full border border-border text-text-tertiary transition-colors hover:border-border-strong hover:text-text sm:inline-flex"
           >
             {fullWindow ? <Minimize2 size={15} aria-hidden /> : <Maximize2 size={15} aria-hidden />}
           </button>
         </Tooltip>
       </div>
-    </header>
+    </div>
   );
 });

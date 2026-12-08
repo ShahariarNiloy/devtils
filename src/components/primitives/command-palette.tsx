@@ -18,7 +18,8 @@ import { EmptySearch } from "@/components/illustrations/empty-search";
 const RECENT_KEY = "utilyx:recent";
 const MAX_RECENT = 3;
 
-function readRecent(): string[] {
+/** Recently opened tool slugs, most recent first (shared with the tools sidebar). */
+export function readRecent(): string[] {
   if (typeof window === "undefined") return [];
   try {
     const raw = window.localStorage.getItem(RECENT_KEY);

@@ -592,6 +592,40 @@ h3,
   }
 }
 
+/* Left-edge drawer (tools list on narrow screens). */
+@keyframes sheet-left-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes sheet-left-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* Tools sidebar (tools-sidebar.tsx): a column beside the tool on wide
+   screens while <html data-tools-sidebar> is set (saved choice, set
+   before first paint). The bar's own logo and toggle hide then, since the
+   column shows them. */
+.tools-sidebar {
+  display: none;
+}
+@media (min-width: 1280px) {
+  html[data-tools-sidebar] .tools-sidebar {
+    display: flex;
+  }
+  html[data-tools-sidebar] .tools-bar-brand {
+    display: none;
+  }
+}
+
 /* ── ActionColumn button tier tokens ─────────────────── */
 :root,
 [data-theme="light"] {

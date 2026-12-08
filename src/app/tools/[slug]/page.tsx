@@ -102,8 +102,8 @@ export default async function ToolPage({
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip text-base leading-[1.55]">
       <ToolJsonLd tool={tool} isLive={isLive} />
-      {/* The site nav on every page; compact here, above the tool's own title row. */}
-      <Header variant="tool" />
+      {/* Live tools draw the site bar themselves (ToolShell), with their title inside. */}
+      {isLive ? null : <Header variant="tool" />}
       <main id="main" className="flex-1">
         {isLive ? <ToolRenderer slug={slug} tool={withLimit(tool)} /> : <ComingSoon tool={tool} />}
         {isLive ? <RelatedReading slug={slug} /> : null}

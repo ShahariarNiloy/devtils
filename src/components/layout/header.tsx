@@ -2,7 +2,7 @@
 
 import { Menu, Search } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   CommandPalette,
   useCommandPalette,
@@ -33,27 +33,45 @@ const CURRENT: Record<HeaderVariant, string | null> = {
  * owns the command palette on every page; other buttons open it with
  * `openCommandPalette()`.
  */
-export function Header({ variant = "landing" }: { variant?: HeaderVariant }) {
+export function Header({ variant = "landing", children, before }: { variant?: HeaderVariant; children?: ReactNode; before?: ReactNode }) {
   const { open, setOpen } = useCommandPalette();
   const [menuOpen, setMenuOpen] = useState(false);
   const current = CURRENT[variant];
   const compact = variant === "tool";
+  // A tool page puts its title row inside the bar: one bar above the tool,
+  // with the site links folded into the menu until there's room (xl).
+  const slotted = compact && children != null;
+  // With a tool title inside, the bar is the page's header and only the
+  // links are navigation.
+  const Bar = slotted ? "header" : "nav";
+  const Links = slotted ? "nav" : "div";
 
   return (
-    <div className={cn("relative z-[5] flex justify-center px-5", compact ? "pt-3" : "pt-4")}>
-      <nav
-        aria-label="Primary"
+    // Tool pages: a flush 48px bar, so the tool gets the rest of the screen.
+    // Elsewhere: the floating glass card.
+    <div className={cn("relative z-[5] flex justify-center", compact ? "border-b border-border-subtle bg-toolbar" : "px-5 pt-4")}>
+      <Bar
+        aria-label={slotted ? undefined : "Primary"}
         className={cn(
-          "surface-glass flex w-full flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border border-border pr-3 pl-[18px]",
-          compact ? "max-w-[1400px] py-1.5" : "max-w-[1000px] py-2.5",
+          "flex w-full items-center gap-x-6",
+          compact
+            ? "h-12 flex-nowrap gap-x-3 px-3 sm:gap-x-4 sm:px-4"
+            : "surface-glass max-w-[1000px] flex-wrap gap-y-3 rounded-2xl border border-border py-2.5 pr-3 pl-[18px]",
         )}
       >
-        <Link href="/" aria-label="utilyx — home" className="flex min-h-11 items-center text-text hover:text-text">
-          <BrandMark />
+        {before}
+        <Link href="/" aria-label="utilyx — home" className={cn("flex items-center text-text hover:text-text", compact ? "min-h-10" : "min-h-11", slotted && "tools-bar-brand")}>
+          <BrandMark className={slotted ? "[&_.wm]:hidden sm:[&_.wm]:inline" : undefined} />
         </Link>
+        {slotted && (
+          <>
+            <span aria-hidden="true" className="tools-bar-brand h-5 w-px shrink-0 bg-border-subtle" />
+            <div className="flex h-full min-w-0 flex-1 items-center">{children}</div>
+          </>
+        )}
 
-        {/* ≥ sm: inline links + search */}
-        <div className="hidden grow flex-wrap justify-center gap-[22px] text-sm sm:flex">
+        {/* ≥ sm (≥ xl beside a tool title): inline links + search */}
+        <Links aria-label={slotted ? "Primary" : undefined} className={cn("hidden grow flex-wrap gap-[22px] text-sm", slotted ? "shrink-0 grow-0 xl:flex" : "sm:flex", compact ? "justify-end" : "justify-center")}>
           {NAV_LINKS.map((l) => (
             <Link
               key={l.href}
@@ -67,13 +85,13 @@ export function Header({ variant = "landing" }: { variant?: HeaderVariant }) {
               {l.label}
             </Link>
           ))}
-        </div>
+        </Links>
 
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-keyshortcuts="Meta+K Control+K"
-          className="hidden min-h-9 items-center gap-1.5 text-xs text-text-tertiary transition-colors hover:text-text sm:flex"
+          className="hidden min-h-9 shrink-0 items-center gap-1.5 text-xs text-text-tertiary transition-colors hover:text-text sm:flex"
         >
           Search
           <Keycap className="text-[11px]">
@@ -83,12 +101,12 @@ export function Header({ variant = "landing" }: { variant?: HeaderVariant }) {
         </button>
 
         {/* < sm: search + menu */}
-        <span className="grow sm:hidden" />
+        {!slotted && <span className="grow sm:hidden" />}
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Search tools"
-          className="flex size-11 items-center justify-center rounded-[10px] text-text-key sm:hidden"
+          className={cn("flex shrink-0 items-center justify-center rounded-[10px] text-text-key sm:hidden", compact ? "size-10" : "size-11")}
         >
           <Search size={18} strokeWidth={2} aria-hidden />
         </button>
@@ -96,11 +114,14 @@ export function Header({ variant = "landing" }: { variant?: HeaderVariant }) {
           type="button"
           aria-label="Open menu"
           onClick={() => setMenuOpen(true)}
-          className="flex size-11 items-center justify-center rounded-[10px] border border-white/10 bg-white/[.04] text-text-key sm:hidden"
+          className={cn(
+            "flex shrink-0 items-center justify-center rounded-[10px] border border-white/10 bg-white/[.04] text-text-key",
+            slotted ? "size-9 xl:hidden" : cn("sm:hidden", compact ? "size-10" : "size-11"),
+          )}
         >
           <Menu size={18} strokeWidth={2} aria-hidden />
         </button>
-      </nav>
+      </Bar>
 
       <CommandPalette open={open} onOpenChange={setOpen} />
       <MobileMenu open={menuOpen} onOpenChange={setMenuOpen} onSearch={() => setOpen(true)} />
