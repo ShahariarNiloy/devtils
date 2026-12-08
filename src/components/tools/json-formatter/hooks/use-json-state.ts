@@ -15,20 +15,9 @@ import {
   validateJson,
   isArrayOfObjects,
 } from "../json-formatter.lib";
-import { tryJsToJson, type Transform } from "../js-to-json.lib";
-import { useAsyncJsToJson } from "./use-async-js-to-json";
 import { useAsyncParsed, WORKER_THRESHOLD } from "./use-async-parsed";
 import { useImpreciseCount } from "./use-imprecise-count";
 import { cancelWorkerAction } from "../json-worker-client";
-
-/** JS-object → JSON banner state. Non-null when the transformer found a
- *  conversion candidate for the current invalid input. */
-export interface JsConversionState {
-  /** The strict-JSON output that Apply will swap in. */
-  output: string;
-  /** Which transforms were applied — shown in the banner. */
-  transforms: Transform[];
-}
 
 /** A heavy action running in the JSON worker (large inputs only). */
 export type BusyAction = "format" | "minify" | "sort" | "repair" | "validate";
@@ -144,7 +133,6 @@ export function useJsonState() {
   // JS → JSON banner: non-null only when the input fails JSON.parse but
   // the transformer can produce a parseable result. Cleared on input
   // change so dismissal doesn't bleed across paste sessions.
-  const [jsConversionDismissedFor, setJsConversionDismissedFor] = useState<string | null>(null);
 
   const deferredInput = useDeferredValue(input);
   const deferredOutput = useDeferredValue(output);
@@ -159,7 +147,7 @@ export function useJsonState() {
   const holdParse =
     (deferredInput !== input && deferredInput.length > WORKER_THRESHOLD) ||
     (job !== null && job.replacesInput && job.sources.includes(deferredInput));
-  const { value: parsedValue, validation: workerValidation, validationFor } =
+  const { value: parsedValue, validation: workerValidation } =
     useAsyncParsed(deferredInput, holdParse);
   // After a plain paste/format the output is the input's text — reuse that
   // parse instead of parsing the same document twice.
@@ -210,37 +198,6 @@ export function useJsonState() {
     if (!inputIsLarge) validateDebounced(input);
   }, [input, inputIsLarge, validateDebounced]);
 
-  // JS → JSON detection. Runs the transform in the JSON worker so even
-  // multi-MB inputs leave the main thread paint-able — the banner spinner
-  // actually spins. The hook fires only when the gate below is true; when
-  // the gate flips off the hook drops its result so dismissals and edits
-  // never leave a stale banner behind.
-  // Large inputs: only once the worker's verdict is for THIS text — a stale
-  // "invalid" from the previous document (e.g. right after Repair) would
-  // otherwise launch a multi-second JS → JSON check on valid JSON.
-  const jsConversionEnabled =
-    effectiveValidation.status === "invalid" &&
-    (!inputIsLarge || validationFor === input) &&
-    jsConversionDismissedFor !== input;
-  const jsTransform = useAsyncJsToJson(input, jsConversionEnabled);
-  const jsConversion: JsConversionState | null = jsTransform.result;
-  const isAnalysingJs = jsTransform.isAnalysing;
-
-  const applyJsConversion = useCallback(() => {
-    // Recompute synchronously on the CURRENT input. The banner is sticky —
-    // it stays visible while you keep typing — so the worker-computed result
-    // may lag a few keystrokes behind. Converting fresh here guarantees Apply
-    // always acts on exactly what's on screen, never a stale snapshot.
-    const r = tryJsToJson(input);
-    if (r.ok && r.output) {
-      setInput(r.output);
-      setJsConversionDismissedFor(null);
-    }
-  }, [input, setInput]);
-
-  const dismissJsConversion = useCallback(() => {
-    setJsConversionDismissedFor(input);
-  }, [input]);
 
 
   const setValidationExternal = useCallback((v: ValidationState) => setValidation(v), []);
@@ -286,10 +243,6 @@ export function useJsonState() {
     impreciseNumbers,
     isValid,
     canUseTableView,
-    jsConversion,
-    isAnalysingJs,
-    applyJsConversion,
-    dismissJsConversion,
   };
 }
 

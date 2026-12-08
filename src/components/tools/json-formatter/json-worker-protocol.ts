@@ -12,7 +12,6 @@
  * Types only: imported by the worker and by `json-worker-client.ts`.
  */
 
-import type { Transform } from "./js-to-json.lib";
 import type { TransferPart } from "./json-transfer";
 import type {
   IndentStyle,
@@ -22,15 +21,10 @@ import type {
   ValidationState,
 } from "./json-formatter.types";
 
-// ── Background parse / JS → JSON detector (unchanged channels) ───────────────
+// ── Background parse ───────────────
 
 export interface ParseRequest {
   kind: "parse";
-  id: number;
-  src: string;
-}
-export interface TransformRequest {
-  kind: "transform";
   id: number;
   src: string;
 }
@@ -44,10 +38,6 @@ export type ParseResponse =
   | { kind: "parse"; id: number; ok: false; message: string; line: number; col: number };
 
 export type ParsePartResponse = { kind: "parse-part"; id: number } & TransferPart;
-
-export type TransformResponse =
-  | { kind: "transform"; id: number; ok: true; output: string; transforms: Transform[] }
-  | { kind: "transform"; id: number; ok: false };
 
 // ── Precision scan ───────────────────────────────────────────────────────────
 
@@ -125,5 +115,5 @@ export type ActionResult =
 
 export type ActionResponse = { kind: "action"; id: number } & ActionResult;
 
-export type WorkerRequest = ParseRequest | TransformRequest | ScanRequest | FormatRequest | ActionRequest;
-export type WorkerResponse = ParseResponse | ParsePartResponse | TransformResponse | ScanResponse | FormatResponse | ActionResponse;
+export type WorkerRequest = ParseRequest | ScanRequest | FormatRequest | ActionRequest;
+export type WorkerResponse = ParseResponse | ParsePartResponse | ScanResponse | FormatResponse | ActionResponse;

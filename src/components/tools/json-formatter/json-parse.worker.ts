@@ -1,6 +1,5 @@
 /// <reference lib="webworker" />
 
-import { tryJsToJson } from "./js-to-json.lib";
 import { byteLength, formatJsonText, minifyJson, validateJson } from "./json-formatter.lib";
 import { scanJsonText } from "./json-lossless";
 import { RepairError, repairJson } from "./json-repair";
@@ -13,7 +12,6 @@ import type {
   ParsePartResponse,
   ParseResponse,
   ScanResponse,
-  TransformResponse,
   WorkerRequest,
 } from "./json-worker-protocol";
 
@@ -23,7 +21,6 @@ import type {
  *
  * Channels (see json-worker-protocol.ts):
  *   - `parse`     — JSON.parse + validation for big inputs (the tree value)
- *   - `transform` — tryJsToJson for the JS → JSON banner
  *   - `scan`      — the lossless-number precision scan
  *   - `format`    — read-only pretty-print (Code view, tool handoff)
  *   - `action`    — Format / Minify / Sort / Validate / Repair on big inputs.
@@ -151,27 +148,6 @@ ctx.onmessage = (e: MessageEvent<WorkerRequest>) => {
       res = { kind: "format", id: req.id, ok: false };
     }
     ctx.postMessage(res);
-    return;
-  }
-
-  if (req.kind === "transform") {
-    const { id, src } = req;
-    const result = tryJsToJson(src);
-    if (result.ok) {
-      ctx.postMessage({
-        kind: "transform",
-        id,
-        ok: true,
-        output: result.output,
-        transforms: result.transforms,
-      } satisfies TransformResponse);
-    } else {
-      ctx.postMessage({
-        kind: "transform",
-        id,
-        ok: false,
-      } satisfies TransformResponse);
-    }
     return;
   }
 
