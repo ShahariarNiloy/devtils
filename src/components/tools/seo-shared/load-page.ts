@@ -3,6 +3,7 @@
  * crawler sees it. Used by the SEO checker and the tools' "Load from URL".
  */
 
+import { stashHandoff } from "@/lib/handoff";
 import type { AssetInfo } from "@/lib/seo-fetch/asset-types";
 
 export interface LoadedPage {
@@ -46,4 +47,29 @@ export async function loadPage(url: string): Promise<LoadedPage> {
   if (res.ok && isLoaded(data)) return data;
   const msg = data && typeof data === "object" && "error" in data && typeof data.error === "string" ? data.error : "The page couldn't be loaded.";
   throw new Error(msg);
+}
+
+/* ------------------------------------------------------------- handoff */
+
+const HANDOFF_KIND = "utilyx-seo-page";
+
+/**
+ * Hand a page the SEO checker already fetched to another SEO tool, so its
+ * "Load from URL" fills from it without a second fetch. One-shot, in this
+ * tab's session storage (see lib/handoff). False if the browser refused.
+ */
+export function stashPageFor(slug: string, page: LoadedPage): boolean {
+  return stashHandoff(slug, JSON.stringify({ kind: HANDOFF_KIND, page }));
+}
+
+/** A page handed over by stashPageFor, or null (also for plain-text handoffs). */
+export function readHandedPage(text: string): LoadedPage | null {
+  try {
+    const v: unknown = JSON.parse(text);
+    if (!v || typeof v !== "object" || Reflect.get(v, "kind") !== HANDOFF_KIND) return null;
+    const page: unknown = Reflect.get(v, "page");
+    return isLoaded(page) ? page : null;
+  } catch {
+    return null;
+  }
 }

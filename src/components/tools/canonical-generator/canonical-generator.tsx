@@ -2,6 +2,7 @@
 
 import { Eraser, RotateCcw } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useHandoffInput } from "@/components/shared/use-handoff-input";
 import { ToolShell } from "@/components/layout/tool-shell";
 import type { Tool } from "@/lib/tools-registry";
 import {
@@ -44,6 +45,8 @@ const SLASH: readonly { value: SlashRule; label: string }[] = [
 
 export function CanonicalGenerator({ tool }: { tool: Tool }) {
   const [url, setUrl] = useState(SAMPLE_URL);
+  // "Fix in Canonical generator" from the SEO checker hands over the page URL.
+  useHandoffInput(tool.slug, setUrl);
   const [opts, setOpts] = useState<CanonicalOptions>(DEFAULT_OPTIONS);
   const [format, setFormat] = useState<CanonicalFormat>("html");
 

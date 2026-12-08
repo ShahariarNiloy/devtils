@@ -2,8 +2,9 @@
 
 import { Globe, Loader2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { useHandoffInput } from "@/components/shared/use-handoff-input";
 import { cn } from "@/lib/cn";
-import { loadPage, type LoadedPage } from "./load-page";
+import { loadPage, readHandedPage, type LoadedPage } from "./load-page";
 
 /**
  * "Load from URL" for the SEO tools' top bar: fetch a live page through the
@@ -15,6 +16,7 @@ export function SeoLoadUrl({
   placeholder = "example.com/page",
   label = "Load from URL",
   prepare,
+  handoffSlug,
 }: {
   /** Fill the tool from the page. Return a short note ("Loaded 4 tags") or throw to report a problem. */
   onLoad: (page: LoadedPage) => string;
@@ -22,10 +24,24 @@ export function SeoLoadUrl({
   label?: string;
   /** Adjust what was typed before fetching (e.g. add /sitemap.xml). */
   prepare?: (url: string) => string;
+  /** This tool's slug: a page the SEO checker hands over loads on open. */
+  handoffSlug?: string;
 }) {
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+
+  // "Fix in …" from the SEO checker: fill from the page it already fetched.
+  useHandoffInput(handoffSlug ?? "", (text) => {
+    const page = readHandedPage(text);
+    if (!page) return;
+    setUrl(page.page.finalUrl);
+    try {
+      setNote({ ok: true, text: `From the SEO checker: ${onLoad(page)}` });
+    } catch (err) {
+      setNote({ ok: false, text: err instanceof Error ? err.message : "That page couldn't be loaded." });
+    }
+  });
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();

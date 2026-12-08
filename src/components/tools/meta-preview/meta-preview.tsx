@@ -49,6 +49,7 @@ export function MetaPreview({ tool }: { tool: Tool }) {
           <>
             <SeoSegmented label="Device" options={DEVICES} value={device} onChange={setDevice} />
             <SeoLoadUrl
+              handoffSlug={tool.slug}
               onLoad={(p: LoadedPage) => {
                 const html = p.page.body;
                 const title = allTitles(html)[0] ?? "";

@@ -67,6 +67,7 @@ export function OpenGraphGenerator({ tool }: { tool: Tool }) {
       <SeoWorkspace
         top={
           <SeoLoadUrl
+              handoffSlug={tool.slug}
             label="Load a page's tags"
             onLoad={(p: LoadedPage) => {
               const html = p.page.body;

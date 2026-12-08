@@ -78,6 +78,7 @@ export function HreflangGenerator({ tool }: { tool: Tool }) {
               }}
             />
             <SeoLoadUrl
+              handoffSlug={tool.slug}
               label="Load from a page"
               onLoad={(p: LoadedPage) => {
                 const { tags } = parseHead(p.page.body);

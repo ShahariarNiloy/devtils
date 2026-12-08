@@ -87,6 +87,7 @@ export function RobotsTxtGenerator({ tool }: { tool: Tool }) {
               }}
             />
             <SeoLoadUrl
+              handoffSlug={tool.slug}
               label="Load a site's robots.txt"
               placeholder="example.com"
               onLoad={(p: LoadedPage) => {

@@ -34,6 +34,7 @@ export function HreflangValidator({ tool }: { tool: Tool }) {
       <SeoWorkspace
         top={
           <SeoLoadUrl
+              handoffSlug={tool.slug}
             label="Load a live page"
             onLoad={(p: LoadedPage) => {
               flushPendingEdits();
