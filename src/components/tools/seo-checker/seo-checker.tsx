@@ -11,11 +11,13 @@ import { useTextMeasure } from "../seo-shared/measure";
 import type { AssetInfo } from "@/lib/seo-fetch/asset-types";
 import { inspectAssets } from "../seo-shared/load-page";
 import { loadPage, SeoSegmented, SeoSerpCard, SeoSocialCards } from "../seo-shared";
-import { stashPageFor } from "../seo-shared/load-page";
+import { checkPageLinks, checkSiteSetup, runPageSpeed, stashPageFor } from "../seo-shared/load-page";
+import type { LinksInfo, SiteInfo } from "@/lib/seo-fetch/site-types";
+import { linkChecks, readPageSpeed, siteChecks, vitalsChecks, type Strategy, type Vitals } from "./seo-checker.site";
 import { stashHandoff } from "@/lib/handoff";
 import { countChecks, type Check } from "../seo-shared/seo.lib";
 import { priorities, reportMarkdown, scoreReport, shareHash, urlFromHash, type FixContext, type Priority } from "./seo-checker.guide";
-import { EmptyState, FixFirst, HANDS_OVER, SectionCard, SummaryCard, type RecentCheck, type SectionView } from "./seo-checker-report";
+import { EmptyState, FixFirst, HANDS_OVER, LinksPanel, SectionCard, SiteDetails, SummaryCard, VitalsPanel, type RecentCheck, type SectionView } from "./seo-checker-report";
 import { seoData } from "./content";
 import { useImageProbes } from "../seo-shared/use-image-probes";
 import { assetChecks, auditPage, iconChecks, type PageInput, type Report, type SectionId } from "./seo-checker.lib";
@@ -30,7 +32,23 @@ const FIX: Partial<Record<SectionId, { slug: string; label: string }>> = {
   hreflang: { slug: "hreflang-generator", label: "Hreflang generator" },
   data: { slug: "json-ld-generator", label: "JSON-LD generator" },
   ai: { slug: "robots-txt-generator", label: "Robots.txt generator" },
+  site: { slug: "sitemap-validator", label: "Sitemap validator" },
 };
+
+/** A request tied to the live check it was made for (stale answers are dropped). */
+interface Run<T> {
+  for: PageInput;
+  loading: boolean;
+  data: T | null;
+  error: string;
+}
+/** Site setup's checks: none while loading, a note if the request failed. */
+function siteSectionChecks(run: Run<SiteInfo> | null): Check[] {
+  if (run?.data) return siteChecks(run.data);
+  if (run?.error) return [{ level: "info", text: `The site checks couldn't run: ${run.error}` }];
+  return [];
+}
+const errMsg = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
 
 /** A titled list folded into a <details>, up to `max` rows shown. */
 function Details({ summary, items, max = 12, mono = true }: { summary: string; items: readonly ReactNode[]; max?: number; mono?: boolean }) {
@@ -262,8 +280,54 @@ export function SeoChecker({ tool }: { tool: Tool }) {
   const shareAsset = assetFor(report?.social.image);
   const faviconAsset = assetFor(favicon);
   const hasUrl = Boolean(input?.url);
+  /* Phase 3: site setup runs after every live check; links and Core Web
+     Vitals on request. Each result belongs to one fetched page. */
+  const live = mode === "url" && fetchedInput?.url ? fetchedInput : null;
+  const [siteRun, setSiteRun] = useState<Run<SiteInfo> | null>(null);
+  useEffect(() => {
+    if (!live) return;
+    let on = true;
+    checkSiteSetup(live.url).then(
+      (data) => on && setSiteRun({ for: live, loading: false, data, error: "" }),
+      (e: unknown) => on && setSiteRun({ for: live, loading: false, data: null, error: errMsg(e, "The site checks couldn't run.") }),
+    );
+    return () => {
+      on = false;
+    };
+  }, [live]);
+  const site = live && siteRun?.for === live ? siteRun : null;
+  const siteLoading = Boolean(live && !site);
+
+  const [linksRun, setLinksRun] = useState<Run<LinksInfo> | null>(null);
+  const links = live && linksRun?.for === live ? linksRun : null;
+  const runLinks = () => {
+    if (!live) return;
+    setLinksRun({ for: live, loading: true, data: null, error: "" });
+    checkPageLinks(live.url).then(
+      (data) => setLinksRun((r) => (r?.for === live ? { for: live, loading: false, data, error: "" } : r)),
+      (e: unknown) => setLinksRun((r) => (r?.for === live ? { for: live, loading: false, data: null, error: errMsg(e, "The links couldn't be checked.") } : r)),
+    );
+  };
+
+  const [strategy, setStrategy] = useState<Strategy>("mobile");
+  const [vitalsRun, setVitalsRun] = useState<Run<Vitals> | null>(null);
+  const vitalsState = live && vitalsRun?.for === live ? vitalsRun : null;
+  const vitals = vitalsState?.data && vitalsState.data.strategy === strategy ? vitalsState.data : null;
+  const runVitals = () => {
+    if (!live) return;
+    const s = strategy;
+    setVitalsRun({ for: live, loading: true, data: null, error: "" });
+    runPageSpeed(live.url, s).then(
+      (json) => {
+        const data = readPageSpeed(json, s);
+        setVitalsRun((r) => (r?.for === live ? { for: live, loading: false, data, error: data ? "" : "PageSpeed Insights sent an answer this page can't read." } : r));
+      },
+      (e: unknown) => setVitalsRun((r) => (r?.for === live ? { for: live, loading: false, data: null, error: errMsg(e, "PageSpeed Insights couldn't test the page.") } : r)),
+    );
+  };
+
   // Cheap to rebuild, and the probes object is new each render, so no memo.
-  const sections = !report
+  const baseSections = !report
     ? []
     : report.sections.map((s) => {
         if (s.id === "social") {
@@ -271,8 +335,14 @@ export function SeoChecker({ tool }: { tool: Tool }) {
           return { ...s, checks: [...s.checks, ...extra] };
         }
         if (s.id === "search") return { ...s, checks: [...s.checks, ...iconChecks(report.icons, iconProbes, hasUrl), ...(faviconAsset ? assetChecks("favicon", faviconAsset) : [])] };
+        if (s.id === "links" && links?.data) return { ...s, checks: [...s.checks, ...linkChecks(links.data)] };
         return s;
       });
+  const siteSection = live
+    ? { id: "site" as const, title: "Site setup", checks: siteSectionChecks(site) }
+    : null;
+  const vitalsSection = live ? { id: "vitals" as const, title: "Core Web Vitals", checks: vitals ? vitalsChecks(vitals) : [] } : null;
+  const sections = [...baseSections, ...(siteSection ? [siteSection] : []), ...(vitalsSection ? [vitalsSection] : [])];
   const all = sections.flatMap((s) => s.checks);
   const counts = countChecks(all);
 
@@ -289,29 +359,25 @@ export function SeoChecker({ tool }: { tool: Tool }) {
   const score = report ? scoreReport(sections, ctx, report.indexable) : null;
   const fixFirst = report ? priorities(sections, ctx) : [];
   // Images still loading (browser) or being checked as a crawler (server).
-  const pending = Boolean(report && (current?.state === "loading" || (assetKey && assets?.key !== assetKey)));
+  const pending = Boolean(report && (current?.state === "loading" || (assetKey && assets?.key !== assetKey) || siteLoading));
 
   // Which sections are open and which issue's fix is showing. A new report
   // starts fresh: sections with issues open, the rest folded.
-  const [toggled, setToggled] = useState<ReadonlySet<string>>(new Set());
+  // The reader's own open/closed choice per section; without one, the default applies.
+  const [chosen, setChosen] = useState<ReadonlyMap<string, boolean>>(new Map());
   const [openRow, setOpenRow] = useState<{ section: string; index: number } | null>(null);
   const [lastReport, setLastReport] = useState(report);
   if (report !== lastReport) {
     setLastReport(report);
-    setToggled(new Set());
+    setChosen(new Map());
     setOpenRow(null);
   }
-  const isOpen = (id: string, checks: readonly Check[]) => (severity(checks) < 2) !== toggled.has(id);
-  const toggleSection = (id: string) =>
-    setToggled((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  // Issues open by default, and Core Web Vitals until measured (its button is the point).
+  const isOpen = (id: string, checks: readonly Check[]) => chosen.get(id) ?? (severity(checks) < 2 || (id === "vitals" && !checks.length));
+  const setOpen = (id: string, open: boolean) => setChosen((prev) => new Map(prev).set(id, open));
   const jump = (p: Priority) => {
     const sec = sections.find((x) => x.id === p.sectionId);
-    if (sec && !isOpen(sec.id, sec.checks)) toggleSection(sec.id);
+    if (sec && !isOpen(sec.id, sec.checks)) setOpen(sec.id, true);
     setOpenRow({ section: p.sectionId, index: p.index });
     requestAnimationFrame(() => document.getElementById(`seo-issue-${p.sectionId}-${p.index}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
@@ -418,6 +484,25 @@ export function SeoChecker({ tool }: { tool: Tool }) {
   };
 
   const fetched = input?.status !== undefined;
+
+  const extraFor = (id: SectionId) => {
+    if (id === "site") return site?.data ? <SiteDetails info={site.data} /> : null;
+    if (id === "vitals" && live) return <VitalsPanel url={live.url} strategy={strategy} onStrategy={setStrategy} onRun={runVitals} state={vitalsState} />;
+    if (id === "links" && report) {
+      return (
+        <>
+          {sectionExtra(id, report)}
+          {live && <LinksPanel state={links} onRun={runLinks} />}
+        </>
+      );
+    }
+    return report ? sectionExtra(id, report) : null;
+  };
+  const noteFor = (id: SectionId) => {
+    if (id === "site" && siteLoading) return "Checking redirects, sitemap and llms.txt…";
+    if (id === "vitals") return vitalsState?.loading ? "Measuring…" : "Not measured yet";
+    return undefined;
+  };
 
   return (
     <ToolShell tool={tool} relatedSlugs={seoData.relatedSlugs}>
@@ -538,14 +623,14 @@ export function SeoChecker({ tool }: { tool: Tool }) {
                     .map((x, i) => ({ x, i }))
                     .sort((a, b) => severity(a.x.checks) - severity(b.x.checks) || a.i - b.i)
                     .map(({ x }) => {
-                      const view: SectionView = { id: x.id, title: x.title, checks: x.checks, fix: FIX[x.id], extra: sectionExtra(x.id, report) };
+                      const view: SectionView = { id: x.id, title: x.title, checks: x.checks, fix: FIX[x.id], extra: extraFor(x.id), note: noteFor(x.id) };
                       return (
                         <SectionCard
                           key={x.id}
                           view={view}
                           ctx={ctx}
                           open={isOpen(x.id, x.checks)}
-                          onToggle={() => toggleSection(x.id)}
+                          onToggle={() => setOpen(x.id, !isOpen(x.id, x.checks))}
                           openRow={openRow?.section === x.id ? openRow.index : null}
                           onFix={handTo}
                           onToggleRow={(index) => setOpenRow((o) => (o?.section === x.id && o.index === index ? null : { section: x.id, index }))}

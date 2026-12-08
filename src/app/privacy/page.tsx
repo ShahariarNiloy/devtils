@@ -93,11 +93,16 @@ const SECTIONS: readonly LegalSection[] = [
         The exception: when you check a live URL with the SEO checker, or use
         Load from URL in an SEO tool, the URL you enter is sent to our server,
         which fetches that public page and its robots.txt (and, for the SEO
-        checker, the headers of the share image and favicon it points to) —
-        the way a search engine would — and returns them to you. Only the URL
-        is sent; nothing is stored or logged, and it only reaches public
-        sites. In the SEO checker&apos;s Paste source mode, your HTML stays in
-        your browser. Link and image previews (in the SEO checker and the Open
+        checker, the headers of the share image and favicon it points to, the
+        site&apos;s home page typed with http/https and with/without www, its
+        sitemap and its llms.txt) — the way a search engine would — and
+        returns them to you. If you press Check links, it also fetches the
+        headers of up to 40 links on that page. Only the URL is sent; nothing
+        is stored or logged, and it only reaches public sites. In the SEO
+        checker&apos;s Paste source mode, your HTML stays in your browser. If
+        you press Measure under Core Web Vitals, your browser sends the URL
+        directly to Google PageSpeed Insights; that request doesn&apos;t pass
+        through us. Link and image previews (in the SEO checker and the Open
         Graph generator) load images directly from other sites, which reveals
         your IP address to those sites.
       </p>

@@ -9,6 +9,7 @@ import {
   Image as ImageIcon,
   Lock,
   Wrench,
+  Zap,
   Check as CheckIcon,
   ChevronDown,
   ClipboardCopy,
@@ -30,6 +31,8 @@ import { cn } from "@/lib/cn";
 import { CHECK_TONE } from "../seo-shared/seo-tones";
 import type { Check } from "../seo-shared/seo.lib";
 import { BLOCKED_CAP, guideFor, type FixContext, type Priority, type Score } from "./seo-checker.guide";
+import type { LinksInfo, SiteInfo } from "@/lib/seo-fetch/site-types";
+import { formatMetric, rate, summarizeLinks, type Strategy, type Vitals } from "./seo-checker.site";
 
 /* ----------------------------------------------------------------- copy */
 
@@ -194,7 +197,7 @@ export function FixFirst({ items, onJump, titleOf }: { items: readonly Priority[
   const shown = all ? items : items.slice(0, 5);
   return (
     <section aria-labelledby="seo-fix-first" className="rounded-xl border border-white/8 bg-[#141413] p-3.5">
-      <h2 id="seo-fix-first" className="m-0 mb-2.5 text-[14px]">
+      <h2 id="seo-fix-first" className="m-0 mb-2.5 text-[14px] [word-spacing:0.12em]">
         Fix these first
       </h2>
       <ol className="m-0 flex list-none flex-col gap-1 p-0">
@@ -247,6 +250,8 @@ export interface SectionView {
   checks: readonly Check[];
   fix?: { slug: string; label: string };
   extra?: ReactNode;
+  /** Summary shown while the section has no checks yet ("Checking…", "Not measured yet"). */
+  note?: string;
 }
 
 function sectionSummary(checks: readonly Check[]): { text: string; tone: string; dot: string } {
@@ -282,7 +287,7 @@ export function SectionCard({
   onFix?: (slug: string) => void;
 }) {
   const [showPassed, setShowPassed] = useState(false);
-  const sum = sectionSummary(view.checks);
+  const sum = view.note && !view.checks.length ? { text: view.note, tone: "text-text-faint", dot: "bg-text-faint" } : sectionSummary(view.checks);
   const indexed = view.checks.map((check, index) => ({ check, index }));
   const issues = indexed.filter((x) => x.check.level === "err" || x.check.level === "warn").sort((a, b) => Number(b.check.level === "err") - Number(a.check.level === "err"));
   const notes = indexed.filter((x) => x.check.level === "info" || x.check.level === "skip");
@@ -301,7 +306,7 @@ export function SectionCard({
           className="flex min-h-12 min-w-0 grow items-center gap-2.5 px-3.5 text-left"
         >
           <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", sum.dot)} />
-          <h2 id={`seo-sec-h-${view.id}`} className="m-0 shrink-0 text-[14px]">
+          <h2 id={`seo-sec-h-${view.id}`} className="m-0 shrink-0 text-[14px] [word-spacing:0.12em]">
             {view.title}
           </h2>
           <span className={cn("min-w-0 truncate text-[12.5px]", sum.tone)}>{sum.text}</span>
@@ -439,11 +444,13 @@ const AREAS: readonly { icon: LucideIcon; title: string; text: string }[] = [
   { icon: ImageIcon, title: "Images", text: "Missing alt text, missing sizes (layout shift)" },
   { icon: Share2, title: "Sharing", text: "Open Graph and X cards, share image size and reach" },
   { icon: Braces, title: "Structured data", text: "JSON-LD syntax and Google's required fields" },
-  { icon: Gauge, title: "Speed basics", text: "HTML size, compression, response time, blocking scripts" },
+  { icon: Zap, title: "Speed basics", text: "HTML size, compression, response time, blocking scripts" },
   { icon: Lock, title: "Security", text: "https, HSTS, mixed content" },
   { icon: Bot, title: "AI crawlers", text: "Which AI search and training bots robots.txt lets in" },
   { icon: Languages, title: "Languages", text: "hreflang codes and return links" },
-  { icon: Globe, title: "Response and basics", text: "Status, redirects, lang, viewport, app icons" },
+  { icon: Globe, title: "Site setup", text: "http/https and www redirects, sitemap, llms.txt" },
+  { icon: Gauge, title: "Core Web Vitals", text: "Real-visitor LCP, INP and CLS, plus a lab test" },
+  { icon: FileText, title: "Response and basics", text: "Status, redirects, lang, viewport, app icons" },
 ];
 
 export interface RecentCheck {
@@ -533,6 +540,234 @@ export function EmptyState({ examples, recent, onPick, now }: { examples: readon
           </li>
         </ul>
       </section>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------- phase 3 */
+
+const RATING_TONE = { good: "text-success-text", ni: "text-clay-light", poor: "text-error-text" } as const;
+const RATING_WORD = { good: "Good", ni: "Needs work", poor: "Poor" } as const;
+
+function scoreRating(score: number): keyof typeof RATING_TONE {
+  if (score >= 90) return "good";
+  if (score >= 50) return "ni";
+  return "poor";
+}
+
+const LOADING_LABEL = "Measuring… (15–60 s)";
+function runLabel(loading: boolean, done: boolean): string {
+  if (loading) return LOADING_LABEL;
+  return done ? "Measure again" : "Measure with PageSpeed Insights";
+}
+
+/** Address variants and sitemap files, as read by the site check. */
+export function SiteDetails({ info }: { info: SiteInfo }) {
+  const short = (u: string) => u.replace(/^https?:\/\//, "");
+  return (
+    <div className="mt-1 flex flex-col gap-2.5">
+      <div className="rounded-lg bg-[#0d0d0c] p-2.5">
+        <p className="m-0 mb-1.5 text-[12px] font-semibold text-text-tertiary">Typed as</p>
+        <ul className="m-0 flex list-none flex-col gap-1 p-0 font-mono text-[12.5px]">
+          {info.variants.map((v) => (
+            <li key={v.start} className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+              <span className="text-text-strong">{v.start}</span>
+              <span className="text-text-faint">→</span>
+              {v.error ? (
+                <span className="text-text-faint">{v.error}</span>
+              ) : (
+                <span className="min-w-0 break-all text-text-muted">
+                  {(v.hops ?? []).map((h) => h.status).join(" → ")} {v.finalUrl && v.finalUrl !== v.start ? short(v.finalUrl) : ""}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+      {info.sitemaps.length > 0 && (
+        <div className="rounded-lg bg-[#0d0d0c] p-2.5">
+          <p className="m-0 mb-1.5 text-[12px] font-semibold text-text-tertiary">Sitemap files read</p>
+          <ul className="m-0 flex list-none flex-col gap-1 p-0 font-mono text-[12.5px]">
+            {info.sitemaps.map((f) => (
+              <li key={f.url} className="flex min-w-0 flex-wrap gap-x-2">
+                <span className="min-w-0 break-all text-text-strong">{short(f.url)}</span>
+                <span className="text-text-faint">
+                  {f.kind === "urlset" && `${f.count.toLocaleString("en")} URLs`}
+                  {f.kind === "index" && `index of ${f.count} files`}
+                  {f.kind === "missing" && `not found (${f.status})`}
+                  {f.kind === "invalid" && "not a sitemap"}
+                  {f.kind === "compressed" && "gzip, not read"}
+                  {f.kind === "error" && (f.error ?? `answers ${f.status}`)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The on-demand broken-link check: a button, then what it found. */
+export function LinksPanel({ state, onRun }: { state: { loading: boolean; error: string; data: LinksInfo | null } | null; onRun: () => void }) {
+  if (!state || (!state.data && !state.loading)) {
+    return (
+      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-dashed border-white/10 p-2.5">
+        <button
+          type="button"
+          onClick={onRun}
+          className="inline-flex min-h-9 items-center gap-2 rounded-[9px] border border-white/12 bg-white/[.04] px-3 text-[13px] font-semibold text-text hover:bg-white/[.08]"
+        >
+          <Link2 size={14} aria-hidden /> Check links for errors
+        </button>
+        <span className="text-[12px] text-text-faint">
+          {state?.error ? <span className="text-[#f0a892]">{state.error} </span> : null}
+          Up to 40 links, headers only, through our server.
+        </span>
+      </div>
+    );
+  }
+  if (state.loading) {
+    return (
+      <p role="status" className="m-0 mt-1 animate-pulse text-[12.5px] text-text-faint">
+        Checking up to 40 links… this takes 5–20 s.
+      </p>
+    );
+  }
+  const d = state.data;
+  if (!d) return null;
+  const s = summarizeLinks(d);
+  const row = (r: LinksInfo["results"][number]) => (
+    <li key={r.url} className="flex min-w-0 gap-2">
+      <span className="w-12 shrink-0 text-[#f0a892]">{r.error ? "—" : r.status}</span>
+      <span className="min-w-0 break-all text-text-muted">{r.url}</span>
+    </li>
+  );
+  return (
+    <div className="mt-1 flex flex-col gap-2">
+      {s.broken.length > 0 && (
+        <div className="rounded-lg bg-[#0d0d0c] p-2.5">
+          <p className="m-0 mb-1.5 text-[12px] font-semibold text-text-tertiary">Broken links</p>
+          <ul className="m-0 flex list-none flex-col gap-1 p-0 font-mono text-[12.5px]" aria-label="Broken links">
+            {s.broken.map(row)}
+          </ul>
+        </div>
+      )}
+      {s.walled.length > 0 && (
+        <details>
+          <summary className="cursor-pointer text-[12.5px] text-text-tertiary hover:text-text">Refused our checker ({s.walled.length})</summary>
+          <ul className="m-0 mt-2 flex list-none flex-col gap-1 rounded-lg bg-[#0d0d0c] p-2.5 font-mono text-[12.5px]">{s.walled.map(row)}</ul>
+        </details>
+      )}
+      {s.redirected.length > 0 && (
+        <details>
+          <summary className="cursor-pointer text-[12.5px] text-text-tertiary hover:text-text">Internal links that redirect ({s.redirected.length})</summary>
+          <ul className="m-0 mt-2 flex list-none flex-col gap-1 rounded-lg bg-[#0d0d0c] p-2.5 font-mono text-[12.5px]">
+            {s.redirected.map((r) => (
+              <li key={r.url} className="min-w-0 break-all text-text-muted">
+                {r.url} → {r.finalUrl}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
+function Metric({ label, value, rating }: { label: string; value: string; rating?: keyof typeof RATING_TONE }) {
+  return (
+    <div className="flex min-w-[96px] flex-1 flex-col gap-0.5 rounded-lg bg-[#0d0d0c] px-3 py-2">
+      <span className="text-[11.5px] text-text-faint">{label}</span>
+      <span className={cn("font-mono text-[16px] font-bold", rating ? RATING_TONE[rating] : "text-text-strong")}>{value}</span>
+      {rating && <span className={cn("text-[11px]", RATING_TONE[rating])}>{RATING_WORD[rating]}</span>}
+    </div>
+  );
+}
+
+/** Core Web Vitals: run PageSpeed Insights from the browser, then show real-user and lab numbers. */
+export function VitalsPanel({
+  url,
+  strategy,
+  onStrategy,
+  onRun,
+  state,
+}: {
+  url: string;
+  strategy: Strategy;
+  onStrategy: (s: Strategy) => void;
+  onRun: () => void;
+  state: { loading: boolean; error: string; data: Vitals | null } | null;
+}) {
+  const v = state?.data && state.data.strategy === strategy ? state.data : null;
+  const loading = state?.loading ?? false;
+  return (
+    <div className="mt-1 flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <div role="group" aria-label="Device" className="flex gap-0.5 rounded-[10px] border border-border-subtle bg-[#0d0d0c] p-[3px]">
+          {(["mobile", "desktop"] as const).map((s) => (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={strategy === s}
+              onClick={() => onStrategy(s)}
+              disabled={loading}
+              className={cn("min-h-8 rounded-[7px] px-3 text-[12.5px] font-semibold", strategy === s ? "bg-selected text-text" : "text-text-tertiary hover:text-text")}
+            >
+              {s === "mobile" ? "Phone" : "Desktop"}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={onRun}
+          disabled={loading}
+          className="inline-flex min-h-9 items-center gap-2 rounded-[9px] border border-white/12 bg-white/[.04] px-3 text-[13px] font-semibold text-text hover:bg-white/[.08] disabled:opacity-60"
+        >
+          <Gauge size={14} aria-hidden className={loading ? "animate-pulse" : undefined} />
+          {runLabel(loading, Boolean(v))}
+        </button>
+        <a
+          href={`https://pagespeed.web.dev/analysis?url=${encodeURIComponent(url)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[12.5px] text-text-tertiary underline decoration-white/20 underline-offset-2 hover:text-text"
+        >
+          Full report ↗
+        </a>
+      </div>
+      {!v && !loading && (
+        <p className="m-0 text-[12.5px] text-text-faint">
+          {state?.error ? <span className="text-[#f0a892]">{state.error} </span> : null}
+          Sends this page&apos;s URL from your browser to Google, which loads the page and returns real-visitor data (if it has enough) and a lab test.
+        </p>
+      )}
+      {v && (
+        <>
+          {v.field ? (
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[12px] font-semibold text-text-tertiary">
+                Real visitors, last 28 days{v.field.scope === "origin" ? " (whole site; not enough data for this page)" : ""}
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {v.field.metrics.map((m) => (
+                  <Metric key={m.name} label={m.name} value={formatMetric(m.name, m.p75)} rating={m.rating} />
+                ))}
+              </div>
+            </div>
+          ) : null}
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[12px] font-semibold text-text-tertiary">Lab test ({v.strategy === "mobile" ? "simulated mid-range phone" : "desktop"})</span>
+            <div className="flex flex-wrap gap-2">
+              {v.score !== null && <Metric label="Performance" value={String(v.score)} rating={scoreRating(v.score)} />}
+              {v.lab.lcp !== null && <Metric label="LCP" value={formatMetric("LCP", v.lab.lcp)} rating={rate("LCP", v.lab.lcp)} />}
+              {v.lab.tbt !== null && <Metric label="Blocking time" value={formatMetric("TBT", v.lab.tbt)} />}
+              {v.lab.cls !== null && <Metric label="CLS" value={formatMetric("CLS", v.lab.cls)} rating={rate("CLS", v.lab.cls)} />}
+              {v.lab.fcp !== null && <Metric label="First paint" value={formatMetric("FCP", v.lab.fcp)} />}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

@@ -45,7 +45,9 @@ export type SectionId =
   | "security"
   | "ai"
   | "hreflang"
-  | "basics";
+  | "basics"
+  | "site"
+  | "vitals";
 
 export interface Section {
   id: SectionId;

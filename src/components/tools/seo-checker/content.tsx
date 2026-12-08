@@ -2,7 +2,7 @@ import type { ToolContentProps } from "@/components/shared/tool-content";
 
 export const seoData = {
   intro:
-    "Check any public page the way a search engine sees it. Enter a URL and the SEO checker fetches the page and its robots.txt, gives it a score out of 100, and lists what to fix first. It tells you whether the page can be indexed and, if not, exactly why: a noindex tag, an X-Robots-Tag header, a robots.txt rule, an error status. It checks the title and description as Google shows them, the canonical URL, redirects, Open Graph and X cards with the real share image, structured data and Google's required fields, hreflang, word count and heading outline, internal and external links, image alt text and sizes, page weight, compression and render-blocking scripts, https and mixed content, and which AI crawlers robots.txt lets in. Every issue explains why it matters and how to fix it, with code to copy. For staging or private pages, paste the source instead: your HTML stays in your browser; the previews load the page's images from their hosts.",
+    "Check any public page the way a search engine sees it. Enter a URL and the SEO checker fetches the page and its robots.txt, gives it a score out of 100, and lists what to fix first. It tells you whether the page can be indexed and, if not, exactly why: a noindex tag, an X-Robots-Tag header, a robots.txt rule, an error status. It checks the title and description as Google shows them, the canonical URL, redirects, Open Graph and X cards with the real share image, structured data and Google's required fields, hreflang, word count and heading outline, internal and external links, image alt text and sizes, page weight, compression and render-blocking scripts, https and mixed content, which AI crawlers robots.txt lets in, whether every form of the address (http, https, www) redirects to one, whether the page is in the sitemap, broken links, and Core Web Vitals from real Chrome users through Google PageSpeed Insights. Every issue explains why it matters and how to fix it, with code to copy. For staging or private pages, paste the source instead: your HTML stays in your browser; the previews load the page's images from their hosts.",
   usesTitle: "What it catches",
   usesNote: "The mistakes that quietly cost traffic.",
   useCases: [
@@ -17,7 +17,7 @@ export const seoData = {
     {
       question: "Is the page I check sent to your server?",
       answer:
-        "The URL is. A browser can't read another site's HTML (CORS blocks it), so our server fetches the public page for you, like a search engine would — plus its robots.txt and the headers of its share image and favicon — and sends back what it got. Only the URL is sent; nothing is stored or logged. To check a page without that, use Paste source: your HTML stays in your browser; the previews load the page's images from their hosts.",
+        "The URL is. A browser can't read another site's HTML (CORS blocks it), so our server fetches the public page for you, like a search engine would — plus its robots.txt, the headers of its share image and favicon, the site's home page typed with http/https and with/without www, its sitemap and its llms.txt — and sends back what it got. Check links fetches the headers of up to 40 links on the page. Only the URL is sent; nothing is stored or logged. Core Web Vitals is different: when you press Measure, your browser sends the URL straight to Google PageSpeed Insights. To check a page without that, use Paste source: your HTML stays in your browser; the previews load the page's images from their hosts.",
     },
     {
       question: "Can it check pages behind a login or on my local network?",
@@ -38,6 +38,11 @@ export const seoData = {
       question: "How is the score worked out?",
       answer:
         "It starts at 100 and each problem costs points: errors more than warnings, and more when they matter more. A noindex tag costs 18 points, a missing meta description 4, a short title 2. A page search engines can't index scores at most 35. Passed checks, notes and checks that couldn't run cost nothing, so a pasted page without a URL gets a partial score.",
+    },
+    {
+      question: "Where do the Core Web Vitals come from?",
+      answer:
+        "From Google PageSpeed Insights, called from your browser when you press Measure. It returns two things: real-visitor data from Chrome users over the last 28 days (LCP, INP and CLS at the 75th percentile, for the page or, if it has too little traffic, the whole site) and a lab test on a simulated phone or desktop. Google ranks on the real-visitor numbers; the lab test helps find the cause.",
     },
     {
       question: "Why does it check AI crawlers?",
