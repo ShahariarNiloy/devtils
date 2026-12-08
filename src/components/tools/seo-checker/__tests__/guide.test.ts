@@ -31,7 +31,17 @@ const ELSEWHERE = `<html lang="en"><head><title>A long enough title for the pric
 <meta name="viewport" content="width=device-width"><meta name="description" content="${"Very long description. ".repeat(12)}">
 <link rel="canonical" href="https://example.com/other"></head><body><h1>x</h1></body></html>`;
 
+/* Phase 2: JS-rendered, thin, links, images, speed, mixed content, AI crawlers, required JSON-LD. */
+const SPA = `<html><head><script src="/a.js"></script><script src="http://cdn.example/b.js"></script></head><body><div id="root"></div><script>x()</script><h2></h2></body></html>`;
+const THIN = `<html><head><script type="application/ld+json">{"@type":"Product","name":"X"}</script></head><body><h1>x</h1><p>few words here</p>
+<a href="https://other.example/"></a><a href="/a" rel="nofollow">A</a><img src="a.png" alt="a"></body></html>`;
+const NOLINKS = `<html><body><h1>x</h1><p>${"word ".repeat(150)}</p><a href="https://other.example/">Other</a></body></html>`;
+const robotsAi = "User-agent: PerplexityBot\nDisallow: /";
 const reports = [
+  auditPage({ url: "https://example.com/app", html: SPA + " ".repeat(520 * 1024), status: 200, hops: [{ url: "https://example.com/app", status: 200 }], headers: {}, robotsTxt: robotsAi, ms: 2400 }),
+  auditPage({ url: "https://example.com/thin", html: THIN, status: 200, hops: [{ url: "https://example.com/thin", status: 200 }], headers: {}, robotsTxt: null }),
+  auditPage({ url: "https://example.com/nolinks", html: NOLINKS }),
+  auditPage({ url: "https://example.com/nothing", html: "<html><body><h1>x</h1><p>" + "word ".repeat(150) + "</p></body></html>" }),
   auditPage({ url: "http://example.com/pricing", html: BROKEN, status: 404, hops: [{ url: "http://example.com/p", status: 302 }, { url: "http://example.com/q", status: 301 }, { url: "http://example.com/pricing", status: 404 }], headers: { "x-robots-tag": "noindex" }, robotsTxt: "User-agent: *\nDisallow: /pricing" }),
   auditPage({ url: "https://example.com/pricing", html: EMPTY, status: 200, hops: [{ url: "https://example.com/pricing", status: 200 }], headers: {}, robotsTxt: null }),
   auditPage({ url: "https://example.com/pricing", html: ELSEWHERE }),
@@ -51,7 +61,10 @@ const issues = [
   ...reports.flatMap((r) => r.sections.flatMap((s) => s.checks.map((c) => ({ c, s: s.id })))),
   ...extra.map((c) => ({ c, s: "search" })),
 ].filter((x) => x.c.level === "err" || x.c.level === "warn");
-check(`the broken pages raise plenty of issues (${issues.length})`, issues.length >= 30, issues.length);
+check(`the broken pages raise plenty of issues (${issues.length})`, issues.length >= 45, issues.length);
+for (const re of [/after JavaScript runs/, /only \d+ words/, /heading is empty/, /no links/, /No links to other pages/, /internal link is rel="nofollow"/, /link has no text/, /no width and height/, /blocks? rendering/, /Over 500 KB/, /isn't compressed/, /server took/, /over http on this https/, /blocks AI search/, /missing offers/]) {
+  check(`phase 2 issue is raised and guided: ${re.source}`, issues.some((x) => re.test(x.c.text) && guideFor(x.c, ctx, x.s) !== null), re.source);
+}
 const unguided = issues.filter((x) => !guideFor(x.c, ctx, x.s)).map((x) => x.c.text);
 check("every issue has a fix guide (why + how)", unguided.length === 0, unguided);
 check("passed and info checks have no guide", guideFor({ level: "ok", text: "The page answers 200 OK." }, ctx) === null && guideFor({ level: "info", text: "No hreflang tags" }, ctx) === null);

@@ -408,6 +408,140 @@ const RULES: readonly Rule[] = [
       snippet: '<img src="/photo.jpg" alt="What the image shows" />',
     }),
   },
+  /* Content */
+  {
+    test: /content probably appears after JavaScript runs/,
+    guide: () => ({
+      impact: 2,
+      why: "Google renders JavaScript in a second, delayed pass, and most other crawlers, link previews and AI tools never run it, so they see an empty page.",
+      how: "Render the main content on the server (SSR or static generation, which Next.js, Nuxt, SvelteKit and Astro all do), so it's in the HTML.",
+    }),
+  },
+  {
+    test: /^The page has only \d+ words of text/,
+    guide: () => ({
+      impact: 1,
+      why: "Search engines rank pages on what they say; with very little text there's little to match searches against.",
+      how: "Add useful text: what the page offers, who it's for, and answers to common questions.",
+    }),
+  },
+  {
+    test: /headings? (is|are) empty/,
+    guide: () => ({
+      impact: 1,
+      why: "Empty headings break the outline screen-reader users navigate by, and tell search engines nothing.",
+      how: "Give each heading text, or use a plain element if it's only there for styling.",
+    }),
+  },
+  /* Links */
+  {
+    test: /^The page has no links/,
+    guide: () => ({
+      impact: 1,
+      why: "Crawlers move through a site by its links; a page with none leads nowhere and passes no ranking on.",
+      how: "Link to related pages, your home page and key sections with descriptive anchor text.",
+    }),
+  },
+  {
+    test: /^No links to other pages on this site/,
+    guide: () => ({
+      impact: 1,
+      why: "Internal links show search engines which pages matter and help them find new ones.",
+      how: "Link to related pages on your site from the body text and navigation.",
+    }),
+  },
+  {
+    test: /internal links? (is|are) rel="nofollow"/,
+    guide: () => ({
+      impact: 1,
+      why: "nofollow on your own links stops ranking flowing to the pages they point at.",
+      how: "Remove rel=\"nofollow\" from links to your own pages; keep it for paid or untrusted outside links.",
+      snippet: '<a href="/pricing">See pricing</a>',
+    }),
+  },
+  {
+    test: /links? (has|have) no text/,
+    guide: () => ({
+      impact: 1,
+      why: "A link with no text gives search engines no clue about the target, and screen readers just say \"link\".",
+      how: "Add visible text, or an aria-label (or alt text on the image) for icon links.",
+      snippet: '<a href="https://github.com/you" aria-label="Our GitHub">…icon…</a>',
+    }),
+  },
+  /* Images */
+  {
+    test: /images have no width and height/,
+    guide: () => ({
+      impact: 1,
+      why: "Without a size the browser can't reserve space, so text jumps as images load. That's layout shift, part of Core Web Vitals.",
+      how: "Add the image's real width and height attributes; CSS can still make it responsive.",
+      snippet: '<img src="/photo.jpg" width="1200" height="800" alt="…" style="max-width:100%;height:auto" />',
+    }),
+  },
+  /* Speed */
+  {
+    test: /in <head> blocks? rendering/,
+    guide: () => ({
+      impact: 1,
+      why: "The browser stops drawing the page until each blocking script downloads and runs.",
+      how: "Add defer (or async for independent scripts like analytics), or move them to the end of <body>.",
+      snippet: '<script src="/app.js" defer></script>',
+    }),
+  },
+  {
+    test: /^The HTML is [\d.]+ (KB|MB)\. Over 500 KB/,
+    guide: () => ({
+      impact: 1,
+      why: "Large HTML takes longer to download and parse, especially on phones.",
+      how: "Move inline JSON, SVGs and scripts into separate cached files, and paginate long lists.",
+    }),
+  },
+  {
+    test: /HTML isn't compressed/,
+    guide: () => ({
+      impact: 1,
+      why: "Compression usually shrinks HTML by 70–80%, so it arrives much sooner.",
+      how: "Turn on gzip or Brotli in your server or CDN; most hosts have a switch for it.",
+    }),
+  },
+  {
+    test: /^The server took \d+ ms to send the page/,
+    guide: () => ({
+      impact: 1,
+      why: "A slow first response delays everything else and counts against page experience.",
+      how: "Cache pages (static generation or a CDN), and speed up slow database or API calls behind them.",
+    }),
+  },
+  /* Security */
+  {
+    test: /over http on this https page/,
+    guide: () => ({
+      impact: 2,
+      why: "Browsers block insecure scripts and styles on https pages and flag the page as not fully secure, which can break it.",
+      how: "Change those addresses to https:// (or protocol-relative paths) and make sure each host serves https.",
+    }),
+  },
+  /* AI crawlers */
+  {
+    test: /robots\.txt blocks AI search crawlers/,
+    guide: () => ({
+      impact: 1,
+      why: "AI search tools like ChatGPT search and Perplexity cite and link to pages they can read; blocked pages can't be their source.",
+      how: "Allow the search crawlers in robots.txt. You can still block model-training ones like GPTBot.",
+      snippet: "User-agent: OAI-SearchBot\nUser-agent: PerplexityBot\nUser-agent: Claude-SearchBot\nAllow: /",
+      tool: T.robots,
+    }),
+  },
+  /* Structured data: required fields */
+  {
+    test: /is missing .*, which Google requires for its rich result/,
+    guide: () => ({
+      impact: 2,
+      why: "Without its required properties, Google can't show the rich result (stars, price, FAQ, breadcrumbs) the markup is for.",
+      how: "Add the missing properties to the JSON-LD block, using real values from the page.",
+      tool: T.ld,
+    }),
+  },
 ];
 
 /** Hreflang issues come from the hreflang validator; one guide covers them. */

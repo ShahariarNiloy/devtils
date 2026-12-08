@@ -189,7 +189,7 @@ export interface FetchedPage {
 }
 
 const UA = "Mozilla/5.0 (compatible; utilyx-seo-checker/1.0; +https://utilyx.dev/tools/seo-checker)";
-const KEEP_HEADERS = ["content-type", "content-length", "content-range", "x-robots-tag", "link", "last-modified", "cache-control", "content-language", "server", "location"];
+const KEEP_HEADERS = ["content-type", "content-length", "content-range", "x-robots-tag", "link", "last-modified", "cache-control", "content-language", "server", "location", "content-encoding", "strict-transport-security"];
 
 interface Raw {
   status: number;

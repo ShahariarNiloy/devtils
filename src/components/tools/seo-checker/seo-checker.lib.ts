@@ -10,6 +10,7 @@ import { parseRobotsTxt, testPath } from "../robots-txt-generator/robots-txt-gen
 import type { AssetInfo } from "@/lib/seo-fetch/asset-types";
 import { allTitles, metaContent, readIcons, type IconCandidate } from "../seo-shared/page-meta.lib";
 import { findTags, isAbsUrl, notChecked, sameUrl, stripInertHtml, type Check, type CheckLevel } from "../seo-shared/seo.lib";
+import { moreChecks, type MoreReport } from "./seo-checker.more";
 
 export interface Hop {
   url: string;
@@ -27,9 +28,24 @@ export interface PageInput {
   /** robots.txt text; null = the site has none; undefined = not checked. */
   robotsTxt?: string | null;
   truncated?: boolean;
+  /** Fetch time in ms (fetched mode). */
+  ms?: number;
 }
 
-export type SectionId = "response" | "indexing" | "search" | "social" | "hreflang" | "data" | "basics";
+export type SectionId =
+  | "response"
+  | "indexing"
+  | "search"
+  | "content"
+  | "links"
+  | "images"
+  | "social"
+  | "data"
+  | "speed"
+  | "security"
+  | "ai"
+  | "hreflang"
+  | "basics";
 
 export interface Section {
   id: SectionId;
@@ -71,6 +87,8 @@ export interface Report {
   description: string;
   /** Favicon candidates, best first; the browser loads them to check. */
   icons: IconCandidate[];
+  /** Phase 2 details: outline, links, images, speed, security, AI crawlers. */
+  more: Omit<MoreReport, "sections" | "dataChecks" | "basicsChecks">;
 }
 
 /** What loading one icon in the browser found. */
@@ -305,19 +323,17 @@ export function auditPage(p: PageInput, measure: Measure = estimateWidth): Repor
   if (types.length) data.chk("ok", `Found ${types.join(", ")}.`);
   else if (!jsonLd.length) data.chk("info", "No JSON-LD structured data. Adding it (Article, Product, FAQ…) can earn rich results.");
   if (/\bitemscope\b/i.test(stripInertHtml(html))) data.chk("info", "The page also uses microdata (itemscope).");
+  const more = moreChecks({ html, page, fetched, headers: p.headers, ms: p.ms, robotsTxt: p.robotsTxt });
+  data.s.checks.push(...more.dataChecks);
 
   /* Page basics */
   const basics = sec("basics", "Page basics");
   const htmlTag = findTags(html, "html")[0];
   if (!htmlTag?.attrs.lang) basics.chk("warn", "<html> has no lang attribute. Screen readers and search engines use it to know the language.");
   if (metaContent(html, "viewport") === null) basics.chk("warn", "No viewport meta tag — the page won't scale properly on phones.");
-  const h1s = (stripInertHtml(html).match(/<h1\b/gi) ?? []).length;
-  if (h1s === 0) basics.chk("warn", "No <h1> heading. One clear main heading helps readers and search engines.");
-  else if (h1s > 1) basics.chk("info", `${h1s} <h1> headings. That's allowed, but one main heading is clearer.`);
-  const imgs = findTags(html, "img");
-  const noAlt = imgs.filter((t) => !("alt" in t.attrs)).length;
-  if (noAlt) basics.chk("warn", `${noAlt} of ${imgs.length} images have no alt attribute.`);
-  if (!basics.s.checks.some((c) => c.level !== "info")) basics.chk("ok", "Language, viewport, headings and image alt text look right.");
+  if (!basics.s.checks.some((c) => c.level !== "info")) basics.chk("ok", "Language and viewport look right.");
+  basics.s.checks.push(...more.basicsChecks);
+  const extra = Object.fromEntries(more.sections.map((x) => [x.id, x]));
 
   const host = page?.hostname ?? "";
   // Google's site name: WebSite structured data, then og:site_name, then the domain.
@@ -328,7 +344,7 @@ export function auditPage(p: PageInput, measure: Measure = estimateWidth): Repor
   if (blockers.length) indexable = false;
   else if (fetched || page) indexable = true;
   return {
-    sections: [response.s, indexing.s, search.s, social.s, hreflangSec.s, data.s, basics.s],
+    sections: [response.s, indexing.s, search.s, extra.content, extra.links, extra.images, social.s, data.s, extra.speed, extra.security, extra.ai, hreflangSec.s, basics.s],
     indexable,
     blockers,
     serp: meta.serp,
@@ -347,6 +363,7 @@ export function auditPage(p: PageInput, measure: Measure = estimateWidth): Repor
     title: titles[0] ?? "",
     description: desc ?? "",
     icons: readIcons(html, page?.href ?? ""),
+    more: { words: more.words, outline: more.outline, links: more.links, noAlt: more.noAlt, blocking: more.blocking, mixed: more.mixed, ai: more.ai },
   };
 }
 

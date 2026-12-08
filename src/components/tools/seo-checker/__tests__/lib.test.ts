@@ -84,7 +84,8 @@ const good = `<!doctype html><html lang="en"><head>
 <meta property="og:image" content="https://www.utilyx.dev/og/merge-pdf.png"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Merge PDF"}</script>
 <svg><title>icon</title></svg>
-</head><body><h1>Merge PDF</h1><img src="a.png" alt=""></body></html>`;
+</head><body><h1>Merge PDF</h1><img src="a.png" alt="" width="640" height="360">
+<p>${"Combine several PDF files into one document right in your browser. ".repeat(12)}</p><a href="/tools/split-pdf">Split a PDF</a></body></html>`;
 const ok = auditPage({ url: "https://www.utilyx.dev/tools/merge-pdf", html: good, status: 200, hops: [{ url: "https://www.utilyx.dev/tools/merge-pdf", status: 200 }], headers: {}, robotsTxt: "User-agent: *\nDisallow: /api/" });
 const problems = ok.sections.flatMap((s) => s.checks).filter((c) => c.level === "err" || c.level === "warn");
 check("a well-built page is indexable with no errors or warnings", ok.indexable === true && problems.length === 0, problems);
