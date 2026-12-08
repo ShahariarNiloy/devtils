@@ -516,6 +516,25 @@ The final write-up is `REPORT.md`.
     server fetch. "nothing is stored or logged" is kept word for word,
     pending the owner's decision.
 
+85. **SEO checker phase 3: what runs when.** Site setup (http/https and
+    www variants of the home page, sitemap, llms.txt; about eight small
+    requests) runs automatically after every Live URL check. Broken links
+    and Core Web Vitals run only on a button press.
+86. **Link check can't be aimed at a site.** `/api/seo/links` takes a page
+    URL, fetches the page itself and checks the links it finds. It never
+    takes a list from the browser. Caps: 40 links, 30 on the page's own site,
+    10 per other host, 6 at a time, 5 s each, headers only. It costs 8
+    rate-limit units and the site check costs 3, against 1 for a page
+    fetch, out of 30 a minute per IP.
+87. **PageSpeed Insights from the browser, no key.** Core Web Vitals calls
+    Google directly from the visitor's browser: no server cost, and the URL
+    doesn't pass through us. The button says it goes to Google. Without an
+    API key Google's shared free quota applies; a 429 says so and links the
+    full report. Add a key later if quota becomes a problem.
+88. **Privacy and FAQ list every fetch.** The SEO checker sections now name
+    the site-setup requests, Check links and the PageSpeed call. "Nothing is
+    stored or logged" is kept word for word, pending the owner's decision.
+
 ## Open
 
 1. **Peak memory is understated for text tools.** The harness's heap

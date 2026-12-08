@@ -542,6 +542,112 @@ const RULES: readonly Rule[] = [
       tool: T.ld,
     }),
   },
+  /* Site setup (phase 3) */
+  {
+    test: /^None of the usual addresses for the site's home page/,
+    guide: () => ({
+      impact: 2,
+      why: "If the home page doesn't load at its plain address, visitors and crawlers who type it give up.",
+      how: "Make sure the bare domain and www both point at your host (DNS), and that the home page answers 200.",
+    }),
+  },
+  {
+    test: /^The home page answers at \d+ different addresses/,
+    guide: () => ({
+      impact: 2,
+      why: "Each address is a separate page to search engines, so links and ranking get split between duplicates.",
+      how: "Pick one address (https, with or without www) and 301-redirect every other form to it, in your host or CDN settings.",
+    }),
+  },
+  {
+    test: /stays on http instead of redirecting to https/,
+    guide: () => ({
+      impact: 2,
+      why: "Anyone who types or follows the http address gets an insecure page, and search engines see a duplicate.",
+      how: "Add a permanent (301) redirect from http to https for every page; most hosts have a Force HTTPS switch.",
+    }),
+  },
+  {
+    test: /^No sitemap found/,
+    guide: (c) => ({
+      impact: 1,
+      why: "A sitemap lists every page you want found, so search engines discover new and updated pages sooner.",
+      how: "Publish /sitemap.xml (most frameworks and CMSs generate one) and point robots.txt at it.",
+      snippet: `Sitemap: ${new URL("/sitemap.xml", pageUrl(c)).href}`,
+      tool: { slug: "sitemap-validator", label: "Sitemap validator" },
+    }),
+  },
+  {
+    test: /isn't a valid sitemap|^The sitemap robots\.txt lists, /,
+    guide: () => ({
+      impact: 1,
+      why: "Search engines skip a sitemap that's broken or missing, so it does nothing for discovery.",
+      how: "Serve valid sitemap XML at that address, or fix the Sitemap: line in robots.txt to point at the right file.",
+      tool: { slug: "sitemap-validator", label: "Sitemap validator" },
+    }),
+  },
+  {
+    test: /^The sitemap lists this page as /,
+    guide: () => ({
+      impact: 1,
+      why: "Listing a different form of the address (http, www, a trailing slash) sends search engines to a duplicate or a redirect.",
+      how: "List the exact canonical URL of each page in the sitemap.",
+      tool: { slug: "sitemap-validator", label: "Sitemap validator" },
+    }),
+  },
+  {
+    test: /^This page isn't in the sitemap/,
+    guide: (c) => ({
+      impact: 1,
+      why: "Pages missing from the sitemap are found later, only through links, and may look less important.",
+      how: "Add the page to the sitemap (usually automatic once it's published and indexable).",
+      snippet: `<url>\n  <loc>${pageUrl(c)}</loc>\n</url>`,
+      tool: { slug: "sitemap-validator", label: "Sitemap validator" },
+    }),
+  },
+  /* Broken links */
+  {
+    test: /checked links (is|are) broken/,
+    guide: () => ({
+      impact: 2,
+      why: "Broken links frustrate visitors, waste crawl time and leak the ranking those links would pass.",
+      how: "Update each broken link to the page's new address, or remove it. The list under Links shows which ones.",
+    }),
+  },
+  /* Core Web Vitals */
+  {
+    test: /Real visitors.*\(LCP\)/,
+    guide: () => ({
+      impact: 2,
+      why: "LCP is how long the main content takes to appear. It's a Core Web Vital, part of how Google ranks pages.",
+      how: "Serve the largest image or heading fast: compress it, add fetchpriority=\"high\" to the hero image, don't lazy-load it, and cut server response time.",
+      snippet: '<img src="/hero.webp" width="1200" height="600" fetchpriority="high" alt="…" />',
+    }),
+  },
+  {
+    test: /Real visitors.*\(INP\)/,
+    guide: () => ({
+      impact: 2,
+      why: "INP is how quickly the page reacts to taps and clicks. Slow reactions feel broken and count against ranking.",
+      how: "Run less JavaScript on interaction: split long tasks, defer third-party scripts, and avoid big re-renders on every input.",
+    }),
+  },
+  {
+    test: /Real visitors.*\(CLS\)/,
+    guide: () => ({
+      impact: 2,
+      why: "CLS measures content jumping around while the page loads, which causes mis-taps and counts against ranking.",
+      how: "Give images, videos, ads and embeds a fixed size or aspect-ratio, and don't insert content above what's already shown.",
+    }),
+  },
+  {
+    test: /^Lab test: performance score \d+\/100 .*Under 50/,
+    guide: () => ({
+      impact: 2,
+      why: "A low lab score points to slow loading on a mid-range phone, which is how most visitors see the page.",
+      how: "Open the full report in PageSpeed Insights: start with its biggest opportunities, usually images, unused JavaScript and render-blocking files.",
+    }),
+  },
 ];
 
 /** Hreflang issues come from the hreflang validator; one guide covers them. */

@@ -26,10 +26,16 @@ const refused = (raw: string) => {
 };
 const API = path.join(__dirname, "..", "..", "..", "app", "api");
 const routes = fs.readdirSync(path.join(API, "seo")).map((d) => path.join(API, "seo", d, "route.ts"));
-check("L1 the routes that fetch user URLs are /api/seo/fetch and /api/seo/assets", routes.map((r) => path.basename(path.dirname(r))).sort().join(",") === "assets,fetch");
+check("L1 the routes that fetch user URLs are /api/seo/{fetch,assets,site,links}", routes.map((r) => path.basename(path.dirname(r))).sort().join(",") === "assets,fetch,links,site");
+/** Each route's fetching module; none may use the global fetch directly. */
+const MODULE: Record<string, string> = { fetch: "fetch-page.ts", assets: "inspect-asset.ts", site: "site-check.ts", links: "links-check.ts" };
 for (const r of routes) {
-  const s = fs.readFileSync(r, "utf8") + fs.readFileSync(path.join(__dirname, "..", "inspect-asset.ts"), "utf8");
-  check(`L1 ${path.basename(path.dirname(r))}: every fetch goes through checkTarget + fetchPublicPage`, /checkTarget/.test(s) && /fetchPublicPage/.test(s) && !/\bfetch\(/.test(fs.readFileSync(r, "utf8")));
+  const name = path.basename(path.dirname(r));
+  const route = fs.readFileSync(r, "utf8");
+  const mod = fs.readFileSync(path.join(__dirname, "..", MODULE[name]), "utf8");
+  const s = route + mod;
+  check(`L1 ${name}: every fetch goes through checkTarget + fetchPublicPage`, /checkTarget/.test(s) && /fetchPublicPage/.test(s) && !/\bfetch\(/.test(route) && (name === "fetch" || !/\bfetch\(/.test(mod)));
+  check(`L1 ${name}: rate limited`, /rateLimited\(clientIp\(req\)/.test(route));
 }
 const LISTED = [
   "http://localhost/", "http://localhost./", "http://app.localhost/",
