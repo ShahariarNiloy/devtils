@@ -2,12 +2,17 @@
 
 import {
   ArrowRight,
+  Bot,
   Braces,
+  FileText,
+  Gauge,
+  Image as ImageIcon,
+  Lock,
+  Wrench,
   Check as CheckIcon,
   ChevronDown,
   ClipboardCopy,
   Copy,
-  FileSearch,
   Globe,
   Languages,
   Link2,
@@ -429,11 +434,16 @@ function IssueRow({
 const AREAS: readonly { icon: LucideIcon; title: string; text: string }[] = [
   { icon: ShieldCheck, title: "Indexing", text: "noindex, X-Robots-Tag, robots.txt, canonical" },
   { icon: Search, title: "Search result", text: "Title and description width, favicon, site name" },
+  { icon: FileText, title: "Content", text: "Word count, heading outline, JavaScript-only pages" },
+  { icon: Link2, title: "Links", text: "Internal and external, nofollow, links with no text" },
+  { icon: ImageIcon, title: "Images", text: "Missing alt text, missing sizes (layout shift)" },
   { icon: Share2, title: "Sharing", text: "Open Graph and X cards, share image size and reach" },
-  { icon: Globe, title: "Response", text: "Status, redirects, https" },
-  { icon: Braces, title: "Structured data", text: "JSON-LD types and syntax" },
+  { icon: Braces, title: "Structured data", text: "JSON-LD syntax and Google's required fields" },
+  { icon: Gauge, title: "Speed basics", text: "HTML size, compression, response time, blocking scripts" },
+  { icon: Lock, title: "Security", text: "https, HSTS, mixed content" },
+  { icon: Bot, title: "AI crawlers", text: "Which AI search and training bots robots.txt lets in" },
   { icon: Languages, title: "Languages", text: "hreflang codes and return links" },
-  { icon: FileSearch, title: "Page basics", text: "lang, viewport, headings, image alt text" },
+  { icon: Globe, title: "Response and basics", text: "Status, redirects, lang, viewport, app icons" },
 ];
 
 export interface RecentCheck {
@@ -504,7 +514,7 @@ export function EmptyState({ examples, recent, onPick, now }: { examples: readon
             ))}
           </div>
         </div>
-        <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {AREAS.map((a) => (
             <li key={a.title} className="flex gap-3 rounded-[10px] border border-white/[.06] bg-[#141413] p-3">
               <a.icon size={17} aria-hidden className="mt-0.5 shrink-0 text-cat-teal" />
@@ -515,7 +525,7 @@ export function EmptyState({ examples, recent, onPick, now }: { examples: readon
             </li>
           ))}
           <li className="flex gap-3 rounded-[10px] border border-dashed border-white/[.08] p-3">
-            <Link2 size={17} aria-hidden className="mt-0.5 shrink-0 text-clay-light" />
+            <Wrench size={17} aria-hidden className="mt-0.5 shrink-0 text-clay-light" />
             <span className="flex min-w-0 flex-col gap-0.5">
               <span className="text-[13.5px] font-semibold text-text-strong">How to fix</span>
               <span className="text-[12.5px] leading-snug text-text-faint">Every issue explains why it matters, with code to copy</span>

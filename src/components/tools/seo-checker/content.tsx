@@ -2,7 +2,7 @@ import type { ToolContentProps } from "@/components/shared/tool-content";
 
 export const seoData = {
   intro:
-    "Check any public page the way a search engine sees it. Enter a URL and the SEO checker fetches the page and its robots.txt, then tells you whether it can be indexed — and if not, exactly why: a noindex tag, an X-Robots-Tag header, a robots.txt rule, an error status. You see the page as a Google result and as a share card with its real image, plus checks for the title and description, canonical URL, redirects, Open Graph and X cards, hreflang, JSON-LD structured data, headings, language and image alt text. Each problem links to the utilyx tool that fixes it. For staging or private pages, paste the source instead: your HTML stays in your browser; the previews load the page's images from their hosts.",
+    "Check any public page the way a search engine sees it. Enter a URL and the SEO checker fetches the page and its robots.txt, gives it a score out of 100, and lists what to fix first. It tells you whether the page can be indexed and, if not, exactly why: a noindex tag, an X-Robots-Tag header, a robots.txt rule, an error status. It checks the title and description as Google shows them, the canonical URL, redirects, Open Graph and X cards with the real share image, structured data and Google's required fields, hreflang, word count and heading outline, internal and external links, image alt text and sizes, page weight, compression and render-blocking scripts, https and mixed content, and which AI crawlers robots.txt lets in. Every issue explains why it matters and how to fix it, with code to copy. For staging or private pages, paste the source instead: your HTML stays in your browser; the previews load the page's images from their hosts.",
   usesTitle: "What it catches",
   usesNote: "The mistakes that quietly cost traffic.",
   useCases: [
@@ -10,6 +10,8 @@ export const seoData = {
     { tag: "Wrong canonical", tint: "teal", title: "", description: "A canonical that points at another page, is relative, or is declared twice." },
     { tag: "Bad share cards", tint: "sage", title: "", description: "Missing og:image, an image that 404s, or one that's too small or the wrong shape." },
     { tag: "Broken data", tint: "rose", title: "", description: "JSON-LD that doesn't parse, so search engines ignore it — and the rich result never shows." },
+    { tag: "Invisible content", tint: "clay", title: "", description: "Text that only appears after JavaScript runs, so most crawlers and AI tools see an empty page." },
+    { tag: "AI search", tint: "teal", title: "", description: "A robots.txt rule that stops ChatGPT search, Perplexity or Claude from reading and citing the page." },
   ],
   faqs: [
     {
@@ -31,6 +33,16 @@ export const seoData = {
       question: "Why check the images from the server too?",
       answer:
         "Your browser can show an image but can't see what crawlers see: its real file size, its content type, or whether robots.txt blocks the crawler that fetches it. The checker asks the server for just the headers, then flags share images over 5 MB (X won't show them), \"images\" that are really error pages, and favicons Google's image crawler isn't allowed to fetch.",
+    },
+    {
+      question: "How is the score worked out?",
+      answer:
+        "It starts at 100 and each problem costs points: errors more than warnings, and more when they matter more. A noindex tag costs 18 points, a missing meta description 4, a short title 2. A page search engines can't index scores at most 35. Passed checks, notes and checks that couldn't run cost nothing, so a pasted page without a URL gets a partial score.",
+    },
+    {
+      question: "Why does it check AI crawlers?",
+      answer:
+        "AI search tools like ChatGPT search, Perplexity and Claude only cite pages their crawlers may read. The checker tests the site's robots.txt for each crawler: blocking the search ones is flagged, while blocking model-training crawlers like GPTBot or Google-Extended is shown as your choice, since it doesn't affect search.",
     },
     {
       question: "Does it run JavaScript?",

@@ -1,7 +1,7 @@
 "use client";
 
 import { Globe, Loader2, ScanSearch, ShieldCheck } from "lucide-react";
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { ToolShell } from "@/components/layout/tool-shell";
 import { ToolContent } from "@/components/shared/tool-content";
 import { cn } from "@/lib/cn";
@@ -29,7 +29,28 @@ const FIX: Partial<Record<SectionId, { slug: string; label: string }>> = {
   social: { slug: "open-graph-generator", label: "Open Graph generator" },
   hreflang: { slug: "hreflang-generator", label: "Hreflang generator" },
   data: { slug: "json-ld-generator", label: "JSON-LD generator" },
+  ai: { slug: "robots-txt-generator", label: "Robots.txt generator" },
 };
+
+/** A titled list folded into a <details>, up to `max` rows shown. */
+function Details({ summary, items, max = 12, mono = true }: { summary: string; items: readonly ReactNode[]; max?: number; mono?: boolean }) {
+  if (!items.length) return null;
+  return (
+    <details className="mt-1">
+      <summary className="cursor-pointer text-[12.5px] text-text-tertiary hover:text-text">{summary}</summary>
+      <ul className={cn("m-0 mt-2 flex list-none flex-col gap-1 rounded-lg bg-[#0d0d0c] p-2.5 text-[12.5px]", mono && "font-mono")}>
+        {items.slice(0, max).map((it, i) => (
+          // Rows are positional; their text may repeat.
+          // eslint-disable-next-line react/no-array-index-key
+          <li key={i} className="min-w-0 break-all text-text-muted">
+            {it}
+          </li>
+        ))}
+        {items.length > max && <li className="text-text-faint">+{items.length - max} more</li>}
+      </ul>
+    </details>
+  );
+}
 
 const EXAMPLES = ["utilyx.dev", "example.com", "github.com"];
 
@@ -65,6 +86,59 @@ function sectionExtra(id: SectionId, report: Report) {
           <li key={`${r.a}${r.b}`} className="flex gap-2 font-mono text-[12px]">
             <span className={cn("w-16 shrink-0", r.level === "ok" ? "text-success-text" : "text-[#f0a892]")}>{r.a}</span>
             <span className="min-w-0 truncate text-text-tertiary">{r.b}</span>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  const m = report.more;
+  if (id === "content" && m.outline.length) {
+    return (
+      <Details
+        summary={`Show the heading outline (${m.outline.length})`}
+        max={40}
+        mono={false}
+        items={m.outline.map((h, i) => (
+          // Headings are positional; their text may repeat.
+          // eslint-disable-next-line react/no-array-index-key
+          <span key={i} style={{ paddingLeft: `${(h.level - 1) * 14}px` }} className="flex gap-2">
+            <span className="shrink-0 font-mono text-text-faint">h{h.level}</span>
+            <span className={h.text ? "text-text-strong" : "text-error-text italic"}>{h.text || "(empty)"}</span>
+          </span>
+        ))}
+      />
+    );
+  }
+  if (id === "links" && m.links.length) {
+    const ext = new Map<string, number>();
+    for (const l of m.links) {
+      if (l.internal) continue;
+      try {
+        const h = new URL(l.href).hostname;
+        ext.set(h, (ext.get(h) ?? 0) + 1);
+      } catch {
+        /* skip */
+      }
+    }
+    const empty = m.links.filter((l) => !l.text);
+    return (
+      <>
+        <Details summary={`Links with no text (${empty.length})`} items={empty.map((l) => l.href)} />
+        <Details summary={`External sites linked (${ext.size})`} items={[...ext].sort((a, b) => b[1] - a[1]).map(([h, n]) => `${h} · ${n}`)} />
+      </>
+    );
+  }
+  if (id === "images" && m.noAlt.length) return <Details summary={`Images without alt (${m.noAlt.length})`} items={m.noAlt} />;
+  if (id === "speed" && m.blocking.length) return <Details summary={`Render-blocking files (${m.blocking.length})`} items={m.blocking} />;
+  if (id === "security" && m.mixed.length) return <Details summary={`Insecure http resources (${m.mixed.length})`} items={m.mixed} />;
+  if (id === "ai" && m.ai) {
+    return (
+      <ul className="m-0 mt-1 grid list-none gap-x-4 gap-y-1 p-0 text-[12.5px] sm:grid-cols-2">
+        {m.ai.map((b) => (
+          <li key={b.name} className="flex min-w-0 items-center gap-2">
+            <span className={cn("w-14 shrink-0 font-semibold", b.allowed ? "text-success-text" : "text-[#f0a892]")}>{b.allowed ? "Allowed" : "Blocked"}</span>
+            <span className="shrink-0 font-mono text-text-strong">{b.name}</span>
+            <span className="min-w-0 truncate text-text-faint">{b.owner}</span>
           </li>
         ))}
       </ul>
