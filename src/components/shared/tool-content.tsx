@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { memo, useState } from "react";
 
 export interface ToolUseCase {
   /** Bold heading; empty when the tag says it all (cURL pages). */
@@ -51,7 +51,10 @@ const TAG_TINT = {
  * stays in the DOM (real <details>) so it's indexable without JS; only the
  * entries past the first four are visually collapsed until asked for.
  */
-export function ToolContent({ intro, usesTitle, usesNote, useCases, faqs }: ToolContentProps) {
+// Memo'd: tools pass it as a fresh element on every render (content={<XContent />}),
+// and its props are the tool's fixed SEO data, so without memo the whole article
+// re-rendered each time the tool's output changed.
+export const ToolContent = memo(function ToolContent({ intro, usesTitle, usesNote, useCases, faqs }: ToolContentProps) {
   const [allFaqs, setAllFaqs] = useState(false);
 
   return (
@@ -117,4 +120,4 @@ export function ToolContent({ intro, usesTitle, usesNote, useCases, faqs }: Tool
       )}
     </section>
   );
-}
+});

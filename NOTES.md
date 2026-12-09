@@ -535,6 +535,70 @@ The final write-up is `REPORT.md`.
     the site-setup requests, Check links and the PageSpeed call. "Nothing is
     stored or logged" is kept word for word, pending the owner's decision.
 
+89. **Harness fixed for the new UI before the full run (9 Dec).** The smoke
+    run's unexplained failures were the harness misreading pages, not slow
+    tools:
+    - JSON → code converters: the signature read `#tool-body pre`, which
+      vanishes when a large output moves into CodeMirror; the empty
+      signature read as "still working". It now reads the CodeMirror output
+      editor, else the `<pre>`.
+    - SEO checker: it read the first lists in `#tool-body`, which since the
+      report redesign belong to the page content. It now reads the Summary.
+    - PDF tools: the ready text was looked for in the first 8,000
+      characters; with 50 files it's past 13,000. The tool's buttons are now
+      checked too.
+    - JSON formatter Minify: the button moved into the ⋯ menu; the case uses
+      its Ctrl+Shift+M shortcut, which runs the same action.
+90. **JSON-LD generator crash fixed (live on the site, not yet pushed).**
+    Switching to Product or SoftwareApplication crashed the page on
+    desktop: their Currency and Availability dropdowns have an empty
+    "Choose…" option, and Radix Select throws on an item with value "".
+    The fix is in the `Dropdown` primitive (an empty value is mapped to a
+    sentinel for Radix only), so no tool can hit it again. A browser test
+    switches through all 10 types. Phones were never affected (native
+    picker).
+91. **Full run in three lanes, same split as 5 Dec.** Tools 1–15, 16–24 and
+    25–59 in plan order, each in its own 4 GB scope, against a production
+    build on :3100 that includes fix 90. Parallel lanes add CPU contention,
+    which can only make numbers worse.
+
+92. **Full run, 9 Dec (results in `perf/results/2026-12-09/`).** 592 cases,
+    58 tools; gate 3/58 (compress PDF, merge PDF, JSON-LD). Findings:
+    - The broad 40–100% slowdown against the committed 5 Dec numbers is
+      lane contention: the same cases run alone match 5 Dec.
+      `benchmarks.json` now holds the three-lane numbers; rerun one lane at
+      a time before committing it.
+    - JSON → YAML/XML/CSV are 3–5× slower at 10 MB than the 5 Dec numbers,
+      but identical between the 6 Dec build and today's (interleaved,
+      `night-converters.md`): the cost of decision 39 (worker parse).
+    - Image converter, 100 files: 8 s → 23 s is decision 48's crash fix.
+      100 × 12 MP cases exceed the harness's 60 s timeout (~88 s measured).
+    - cURL converters: 1 MB command takes 16–37 s desktop, up to ~106 s at
+      4×; 5 MB never finishes. Parse + generate + highlight is < 0.3 s in
+      Node; the time is the DOM for ~2 MB of highlighted spans. Fix
+      direction: CodeMirror output above 100 KB, like the JSON converters.
+    - The layout/sidebar commit (52ce0db) adds one ~90–110 ms long task
+      when a tool's output changes at 4× (`night-layout.md`); the commits
+      after it change nothing (`night-after-layout.md`). Not yet profiled.
+    - `perf:summary` always wrote `perf/results/summary.{csv,md}`, which
+      overwrote the 5 Dec summary (rebuilt from raw CSVs); it now honours
+      `--out` (f6711ad). `perf:regress` does honour `--tools/--cases`: the
+      night-layout run passed them in one unsplit zsh variable.
+
+93. **Layout freeze fixed.** Every tool renders `<ToolShell>` itself, so each
+    change in a tool re-rendered the shell. Since 52ce0db that redrew the tools
+    sidebar (column and drawer, every link, even hidden), re-ran the current
+    link's inline ref callback (`scrollIntoView`, a forced layout), redrew the
+    site bar, and re-measured `--chrome-top` on every output change (the
+    ResizeObserver watched `root.firstElementChild`, which became
+    `#tool-body` when the bar moved out of root). Fixes: sidebar column,
+    drawer and bar memo'd; the current link scrolls into view once, in an
+    effect; the observer watches the bar. Also `ToolContent` (the article
+    under every tool) is memo'd: tools pass it as a fresh element each render.
+    Interleaved, 4× CPU, 1 MB (`layout-fix2.md`): JSON → TypeScript freeze
+    85 → 0 ms, Base64 115 → 0 ms, JSON diff blocked 122 → 55 ms, JSON → CSV
+    blocked 202 → 124 ms; time to result equal or faster.
+
 ## Open
 
 1. **Peak memory is understated for text tools.** The harness's heap

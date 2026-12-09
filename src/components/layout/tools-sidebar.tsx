@@ -2,7 +2,7 @@
 
 import { ChevronRight, PanelLeft, PanelLeftClose, Search, X } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { BrandMark } from "@/components/layout/brand/brand-mark";
 import { readRecent } from "@/components/primitives/command-palette";
 import { Dialog, DialogDrawerLeftContent, DialogTitle } from "@/components/primitives/dialog";
@@ -134,12 +134,19 @@ function useRecent(): Tool[] {
 }
 
 function ToolLink({ tool, current, onNavigate }: { tool: Tool; current: boolean; onNavigate?: () => void }) {
+  // Scroll the current tool into view once, when it becomes current. (An inline
+  // ref callback is a new function every render, so React re-ran it — and its
+  // forced layout — on every render.)
+  const ref = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    if (current) ref.current?.scrollIntoView({ block: "nearest" });
+  }, [current]);
   return (
     <Link
       href={`/tools/${tool.slug}`}
       onClick={onNavigate}
       aria-current={current ? "page" : undefined}
-      ref={current ? (el) => el?.scrollIntoView({ block: "nearest" }) : undefined}
+      ref={ref}
       className={cn(
         "group relative flex min-h-[34px] items-center gap-3 rounded-[8px] px-2.5 text-[13px] leading-snug transition-colors",
         current ? "bg-white/[.06] font-medium text-text" : "text-text-tertiary hover:bg-white/[.035] hover:text-text-strong",
@@ -262,8 +269,14 @@ function ToolsNav({ currentSlug, onNavigate }: { currentSlug: string; onNavigate
 
 /* ------------------------------------------------------- containers */
 
+/*
+ * Both containers are memo'd: every tool renders <ToolShell> itself, so each
+ * change in a tool re-renders the shell. Without memo, every result redrew the
+ * whole tool list (twice: column and drawer), even with the sidebar hidden.
+ */
+
 /** Wide screens: the column beside the tool (shown by CSS when pinned). */
-export function ToolsSidebarColumn({ currentSlug }: { currentSlug: string }) {
+export const ToolsSidebarColumn = memo(function ToolsSidebarColumn({ currentSlug }: { currentSlug: string }) {
   return (
     <aside aria-label="Tools" className="tools-sidebar sticky top-0 h-dvh w-[264px] shrink-0 flex-col border-r border-border-subtle bg-toolbar">
       <div className="flex h-12 shrink-0 items-center gap-2 border-b border-border-subtle pr-2 pl-4">
@@ -284,10 +297,10 @@ export function ToolsSidebarColumn({ currentSlug }: { currentSlug: string }) {
       <ToolsNav currentSlug={currentSlug} />
     </aside>
   );
-}
+});
 
 /** Narrower screens: the same list in a drawer over the page. */
-export function ToolsSidebarDrawer({ currentSlug }: { currentSlug: string }) {
+export const ToolsSidebarDrawer = memo(function ToolsSidebarDrawer({ currentSlug }: { currentSlug: string }) {
   const open = useDrawerOpen();
   return (
     <Dialog open={open} onOpenChange={setDrawerOpen}>
@@ -310,4 +323,4 @@ export function ToolsSidebarDrawer({ currentSlug }: { currentSlug: string }) {
       </DialogDrawerLeftContent>
     </Dialog>
   );
-}
+});

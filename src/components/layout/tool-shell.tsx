@@ -8,7 +8,7 @@ import { ToolShellHeader } from "@/components/layout/tool-shell-header";
 import { pushRecent } from "@/components/primitives/command-palette";
 import { cn } from "@/lib/cn";
 import type { Tool } from "@/lib/tools-registry";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ToolGuide } from "@/components/layout/tool-guides";
 import { ToolPerfProvider } from "@/components/layout/tool-perf/context";
 import { useFocusFirstInput } from "@/components/layout/use-focus-first-input";
@@ -53,6 +53,35 @@ function InlineScript({ html }: { html: string }) {
 }
 
 /**
+ * The one bar above the tool: the site nav with the tool's title inside.
+ * Memo'd, like the sidebar: the tool re-renders the shell on every change,
+ * and the bar's props only change on navigation or full window.
+ */
+const ToolBar = memo(function ToolBar({
+  tool,
+  titleStyle,
+  className,
+  fullWindow,
+  onOpenGuide,
+  onToggleFullWindow,
+}: {
+  tool: Tool;
+  titleStyle?: "stacked" | "inline";
+  className?: string;
+  fullWindow: boolean;
+  onOpenGuide: () => void;
+  onToggleFullWindow: () => void;
+}) {
+  return (
+    <div className={cn(className, fullWindow && "-mx-3 -mt-2 mb-2 sm:-mx-4")}>
+      <Header variant="tool" before={<ToolsSidebarTrigger />}>
+        <ToolShellHeader tool={tool} titleStyle={titleStyle} onOpenGuide={onOpenGuide} fullWindow={fullWindow} onToggleFullWindow={onToggleFullWindow} />
+      </Header>
+    </div>
+  );
+});
+
+/**
  * v2 per-tool page frame: header (glyph, breadcrumb, title, privacy pill),
  * the tool workspace, then related tools. Tracks the visit so the palette's
  * Recents stays useful. No entrance animation — tools are for using.
@@ -93,6 +122,7 @@ export function ToolShell({ tool, actions, children, titleStyle, wide = true, re
   // moves the workspace up.
   const rootRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   useFocusFirstInput(bodyRef);
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -105,8 +135,11 @@ export function ToolShell({ tool, actions, children, titleStyle, wide = true, re
       else root.style.setProperty("--chrome-top", `${top}px`);
     };
     measure();
+    // Watch the bar (it can wrap onto two lines), not the tool: since the bar
+    // moved out of root, root's first child is #tool-body, and this re-measured
+    // on every change of the tool's output.
     const ro = new ResizeObserver(measure);
-    ro.observe(root.firstElementChild ?? root);
+    ro.observe(barRef.current ?? root);
     window.addEventListener("resize", measure);
     return () => {
       ro.disconnect();
@@ -132,10 +165,8 @@ export function ToolShell({ tool, actions, children, titleStyle, wide = true, re
   // One bar above the tool: the site nav with the tool's title inside. In
   // full window it moves into the overlay, so it stays on screen.
   const bar = (
-    <div className={cn(classNames?.header, fullWindow && "-mx-3 -mt-2 mb-2 sm:-mx-4")}>
-      <Header variant="tool" before={<ToolsSidebarTrigger />}>
-        <ToolShellHeader tool={tool} titleStyle={titleStyle} onOpenGuide={openGuide} fullWindow={fullWindow} onToggleFullWindow={toggleFullWindow} />
-      </Header>
+    <div ref={barRef}>
+      <ToolBar tool={tool} titleStyle={titleStyle} className={classNames?.header} fullWindow={fullWindow} onOpenGuide={openGuide} onToggleFullWindow={toggleFullWindow} />
     </div>
   );
 
