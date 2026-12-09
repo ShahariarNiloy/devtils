@@ -174,6 +174,22 @@ async function run(browser: Browser, vp: (typeof VIEWPORTS)[number]) {
   check(`${tag} A4 "More actions" is a named icon button that opens the menu`, (await page.getByRole("menuitem").count()) > 0);
   await page.keyboard.press("Escape");
 
+  console.log(`${tag} J — JSON-LD generator: every schema type renders`);
+  await open(page, "json-ld-generator");
+  const types = page.getByRole("group", { name: "Schema type" });
+  const typeNames = await types.getByRole("button").allTextContents();
+  const crashed: string[] = [];
+  for (const name of typeNames) {
+    await types.getByRole("button", { name, exact: true }).click();
+    if (!(await until(async () => (await page.getByRole("group", { name: "Schema type" }).count()) === 1, 3000))) {
+      crashed.push(name);
+      await open(page, "json-ld-generator");
+    }
+  }
+  // Product and SoftwareApplication have dropdowns with an empty "Choose…" option (value ""),
+  // which Radix Select rejects by throwing: the page used to crash on switching to them.
+  check(`${tag} J every one of the ${typeNames.length} schema types opens without crashing`, typeNames.length === 10 && crashed.length === 0, { typeNames, crashed });
+
   console.log(`${tag} F1 — rule type is a dropdown`);
   await open(page, "robots-txt-generator");
   const typeBox = page.getByRole("combobox", { name: "Rule type, row 1" });

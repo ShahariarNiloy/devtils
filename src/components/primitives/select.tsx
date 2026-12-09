@@ -122,8 +122,17 @@ function useCoarsePointer(): boolean {
   );
 }
 
+/**
+ * Radix Select reserves "" (it means "nothing selected") and throws on an
+ * item whose value is "", which takes the whole page down. A "none" choice
+ * is common ("Choose a currency"), so "" is swapped for a sentinel inside
+ * the Radix branch and swapped back in onChange: callers can use "".
+ */
+const EMPTY_VALUE = "__empty__";
+const radixValue = (v: string) => (v === "" ? EMPTY_VALUE : v);
+
 export interface DropdownOption<T extends string> {
-  /** Must not be "" (Radix reserves it); map an "empty" choice to a sentinel. */
+  /** "" is allowed (a "none" choice); Dropdown maps it for Radix. */
   value: T;
   label: ReactNode;
   /** Plain text for the native picker when `label` isn't a string. */
@@ -215,9 +224,9 @@ export function Dropdown<T extends string>({
 
   return (
     <Radix.Root
-      value={value}
+      value={radixValue(value)}
       onValueChange={(v) => {
-        const next = options.find((o) => o.value === v);
+        const next = options.find((o) => radixValue(o.value) === v);
         if (next) onChange(next.value);
       }}
       disabled={disabled}
@@ -236,7 +245,7 @@ export function Dropdown<T extends string>({
       </Radix.Trigger>
       <SelectContent className={contentClassName}>
         {options.map((o) => (
-          <SelectItem key={o.value} value={o.value} disabled={o.disabled}>
+          <SelectItem key={o.value} value={radixValue(o.value)} disabled={o.disabled}>
             {o.label}
           </SelectItem>
         ))}
