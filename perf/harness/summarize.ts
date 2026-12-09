@@ -328,15 +328,33 @@ export interface BenchmarksJson {
       blocked: number[];
       delayP75: number;
       passAll: boolean;
+      /**
+       * Set when some runs didn't work: "refused" when the tool turned the input
+       * away on purpose with a message (rejected, or a parse/limit error),
+       * "failed" for a crash, hang or timeout; with the first reason seen.
+       */
+      outcome?: { kind: "refused" | "failed"; why: string };
     }[];
   }[];
+}
+
+/** How a case's failing runs ended, for the site (deliberate refusal vs failure). */
+function outcomeOf(c: CaseSummary): { kind: "refused" | "failed"; why: string } | undefined {
+  if (c.ok === c.runs) return undefined;
+  const statuses = c.statuses.split("/").filter((s) => s !== "ok");
+  // An "error" from the browser dying (Playwright: "Target page, context or browser has been
+  // closed") is a failure too; only the tool's own message is a refusal.
+  const browserDied = /has been closed|page crashed|out of memory/i.test(c.detail);
+  const failed = browserDied || statuses.some((s) => s === "crash" || s === "hang" || s === "timeout");
+  return { kind: failed ? "failed" : "refused", why: c.detail.split("; ")[0] ?? "" };
 }
 
 function toJson(cases: CaseSummary[], tools: ToolSummary[], env: Record<string, unknown>): BenchmarksJson {
   const round = (n: number) => (Number.isFinite(n) ? Math.round(n) : -1);
   const measured = tools.filter((t) => t.gate1mb !== null);
   return {
-    generated: new Date().toISOString().slice(0, 10),
+    // The date the runs were measured (from env.json), not the date of this summary.
+    generated: typeof env.date === "string" ? env.date.slice(0, 10) : new Date().toISOString().slice(0, 10),
     env,
     method:
       "Playwright drives a local production build in headless Chromium with a fresh profile per run. Inputs are generated deterministically and fetched before timing starts. Freezes are long tasks (PerformanceObserver), time to result runs from setting the input to the first painted frame showing the output, and input delay is the Event Timing duration of clicks sent while the job runs. 10 runs per case, with and without Chrome's 4× CPU throttle.",
@@ -365,6 +383,7 @@ function toJson(cases: CaseSummary[], tools: ToolSummary[], env: Record<string, 
           blocked: [round(c.blocked.median), round(c.blocked.p95)],
           delayP75: round(c.delay.p75),
           passAll: c.passAll,
+          ...(outcomeOf(c) ? { outcome: outcomeOf(c) } : {}),
         })),
     })),
   };
@@ -375,17 +394,23 @@ function main() {
   const i = argv.indexOf("--in");
   const inputs = i >= 0 ? argv[i + 1].split(",") : [path.join(ROOT, "results", "raw.csv")];
   const rows = inputs.flatMap((f) => parseCsv(fs.readFileSync(f, "utf8")));
-  const envFile = path.join(ROOT, "results", "env.json");
+  // Summary files go to --out (default perf/results). The machine details come from
+  // the env.json beside the inputs (written by that run), else perf/results/env.json.
+  const o = argv.indexOf("--out");
+  const outDir = o >= 0 ? path.resolve(argv[o + 1]) : path.join(ROOT, "results");
+  const besideInputs = path.join(path.dirname(path.resolve(inputs[0])), "env.json");
+  const envFile = fs.existsSync(besideInputs) ? besideInputs : path.join(ROOT, "results", "env.json");
   const env = fs.existsSync(envFile) ? (JSON.parse(fs.readFileSync(envFile, "utf8")) as Record<string, unknown>) : {};
   const cases = summarise(rows);
   const tools = toolSummaries(cases);
-  fs.writeFileSync(path.join(ROOT, "results", "summary.csv"), toCsv(cases));
-  fs.writeFileSync(path.join(ROOT, "results", "summary.md"), toMarkdown(cases, tools, env));
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(path.join(outDir, "summary.csv"), toCsv(cases));
+  fs.writeFileSync(path.join(outDir, "summary.md"), toMarkdown(cases, tools, env));
   const json = toJson(cases, tools, env);
   fs.mkdirSync(path.join(REPO, "src", "lib", "perf"), { recursive: true });
   fs.writeFileSync(path.join(REPO, "src", "lib", "perf", "benchmarks.json"), JSON.stringify(json) + "\n");
   console.log(`${cases.length} cases, ${tools.filter((t) => t.measured).length} tools measured. Gate (all five metrics at 1 MB, 4×): ${json.gate.passing}/${json.gate.measured} measured tools.`);
-  console.log("Wrote perf/results/summary.{csv,md} and src/lib/perf/benchmarks.json");
+  console.log(`Wrote ${path.relative(REPO, outDir)}/summary.{csv,md} and src/lib/perf/benchmarks.json`);
 }
 
 if (require.main === module) main();

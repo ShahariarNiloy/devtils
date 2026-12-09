@@ -22,6 +22,8 @@ export interface BenchCase {
   blocked: number[];
   delayP75: number;
   passAll: boolean;
+  /** Set when some runs didn't work: refused on purpose (with a message) or failed (crash, hang, timeout). */
+  outcome?: { kind: "refused" | "failed"; why: string };
 }
 
 export interface BenchRung {
