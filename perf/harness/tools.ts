@@ -154,7 +154,13 @@ function converter(o: {
 const INVALID = (label: string) =>
   `return qa('#tool-body span[aria-live]').some(s => /Invalid ${label}/.test(s.textContent || '')) || !!q('#tool-body [role=alert]');`;
 
-const CODE_OUT = "#tool-body pre";
+/**
+ * The converter output: a <pre> for small results, the CodeMirror output
+ * editor (aria-label "… output") for large ones or editor-backed languages.
+ * Only the <pre> before; with a large output it vanished, the signature went
+ * empty and read as a placeholder, and the case timed out.
+ */
+const CODE_OUT = '#tool-body .cm-content[aria-label$=" output"], #tool-body pre';
 
 /** Done when the tool showed `aria-busy` and then cleared it (or the output visibly changed). */
 const BUSY_THEN_IDLE = `${"{"} const a = q('#tool-body [role=alert]'); if (a) return 'error:' + head(a, 200); } if (q('#tool-body [aria-busy=true]')) { window.__sawBusy = 1; return false; } return !!window.__sawBusy || changed();`;
@@ -172,6 +178,13 @@ function clickButton(label: string): InputMethod {
     code: `window.__sawBusy = 0; ${findButton(label)} if (!b) throw new Error('no button ${label}'); b.click();`,
   };
 }
+
+/** The JSON formatter's Minify, by its keyboard shortcut (the button moved into a menu). */
+const MINIFY_SHORTCUT: InputMethod = {
+  kind: "script",
+  payloads: [],
+  code: `window.__sawBusy = 0; window.dispatchEvent(new KeyboardEvent('keydown', { key: 'M', code: 'KeyM', ctrlKey: true, shiftKey: true, bubbles: true }));`,
+};
 
 /** What each PDF tool shows once a document is open and processed. */
 const PDF_READY: Record<string, string> = {
@@ -219,7 +232,9 @@ export const TOOLS: ToolConfig[] = [
           { input: { kind: "file", selector: "#tool-body input[type=file]", payloads: [i] }, done: `return /root\\[\\d/.test(head(q('[aria-label="Output view"]').parentElement.parentElement, 200));` },
           ...(formatFirst ? [{ input: clickButton("Format"), done: BUSY_THEN_IDLE }] : []),
         ],
-        input: () => clickButton(button),
+        // Minify left the toolbar for the output ⋯ menu (a Radix menu that opens on
+        // pointerdown); its Ctrl+Shift+M shortcut runs the same state.minify().
+        input: () => (button === "Minify" ? MINIFY_SHORTCUT : clickButton(button)),
         done: button === "Code" ? undefined : BUSY_THEN_IDLE,
         // Code view: output lines; Format/Minify: the input editor's first lines change.
         signature: `return head(q('.cm-content[aria-label="JSON input"]'), 200) + '|' + head(q('[aria-label="Output view"]').parentElement.parentElement, 300);`,
@@ -711,7 +726,8 @@ export const TOOLS: ToolConfig[] = [
       input: ([i]) => ({ kind: "value", selector: "#curl-in", payload: i }),
       ready: "#curl-in",
       done: changedDone(),
-      signature: `return head(q('#tool-body pre code') || q('#tool-body code'), 300);`,
+      // Small output is a highlighted <pre><code>; over 100 KB it's the read-only editor.
+      signature: `return head(q('#tool-body pre code') || q('#tool-body .cm-content[aria-label="Generated code"]') || q('#tool-body code'), 300);`,
     }),
   ),
   {
@@ -726,7 +742,8 @@ export const TOOLS: ToolConfig[] = [
     input: ([i]) => ({ kind: "value", selector: '#tool-body textarea[aria-label="JSON body"]', payload: i }),
     ready: '#tool-body textarea[aria-label="JSON body"]',
     done: changedDone(),
-    signature: `return head(q('#tool-body pre code') || q('#tool-body code'), 400);`,
+    // Small output is a highlighted <pre><code>; over 100 KB it's the read-only editor.
+    signature: `return head(q('#tool-body pre code') || q('#tool-body .cm-content[aria-label="Generated code"]') || q('#tool-body code'), 400);`,
   },
 
   // ══ SEO ══
@@ -747,7 +764,9 @@ export const TOOLS: ToolConfig[] = [
     }),
     ready: "#tool-body",
     done: `return !busy() && changed();`,
-    signature: `return qa('#tool-body ul, #tool-body [role=status]').slice(0, 2).map(e => head(e, 200)).join('|');`,
+    // The report's summary card (score and counts). The old signature read the first lists
+    // in #tool-body, which since the report redesign are the page content's, so it never changed.
+    signature: `return head(q('#tool-body section[aria-label="Summary"]'), 300);`,
   },
   {
     slug: "hreflang-validator",
@@ -1004,7 +1023,9 @@ export const TOOLS: ToolConfig[] = [
       input: (ids) => ({ kind: "file", selector: '#tool-body input[type=file]', payloads: ids }),
       ready: '#tool-body input[type=file]',
       // Ready when the document is open (and, for compress, the result is in) and nothing is still loading.
-      done: `${ALERT} const t = head(q('#tool-body'), 8000); if (/(Opening|Reading|Loading|Compressing|Working)[^…]{0,20}…/.test(t)) return false; return new RegExp(${esc(PDF_READY[slug])}).test(t);`,
+      // The ready text is checked in the first 8,000 characters and on the tool's buttons:
+      // with 50 files listed, "Merge & download · N pages" sits past character 13,000.
+      done: `${ALERT} const t = head(q('#tool-body'), 8000); if (/(Opening|Reading|Loading|Compressing|Working)[^…]{0,20}…/.test(t)) return false; const re = new RegExp(${esc(PDF_READY[slug])}); return re.test(t) || qa('#tool-body button').some(b => re.test(b.textContent || ''));`,
       signature: `return head(q('#tool-body'), 8000);`,
     };
   }),

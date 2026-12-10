@@ -147,7 +147,13 @@ export function installProbe(): void {
     // A tool refusing the input (e.g. "File too large") is a result, not a hang.
     const toast = document.querySelector("[data-sonner-toast][data-type=error]");
     if (toast) {
-      doneState = "rejected:" + ((toast as HTMLElement).innerText ?? "").replace(/\s+/g, " ").trim().slice(0, 160);
+      // Title and description as two sentences (innerText ran them together and
+      // picked up the action button's label).
+      const part = (sel: string) => (toast.querySelector(sel)?.textContent ?? "").replace(/\s+/g, " ").trim();
+      const title = part("[data-title]");
+      const desc = part("[data-description]");
+      const text = title ? [title, desc].filter(Boolean).map((s) => s.replace(/[.!?]?$/, ".")).join(" ") : ((toast as HTMLElement).innerText ?? "").replace(/\s+/g, " ").trim();
+      doneState = "rejected:" + text.slice(0, 160);
       readyAt = performance.now();
       return;
     }
