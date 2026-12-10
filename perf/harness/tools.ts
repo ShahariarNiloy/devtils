@@ -42,6 +42,8 @@ export interface CaseDef {
   setup?: ToolConfig["setup"];
   input?: ToolConfig["input"];
   signature?: string;
+  /** Full-speed timeout for this case, when the run's default is too short for it (doubled when throttled, as the default is). */
+  timeoutMs?: number;
 }
 
 export interface ToolConfig {
@@ -947,6 +949,8 @@ export const TOOLS: ToolConfig[] = [
           size: n * 12_000_000,
           payloads: [],
           diskFiles: async () => (await import("./photos")).ensurePhotos(n),
+          // 100 photos took 88–152 s at full speed, past the 60 s default.
+          ...(n === 100 ? { timeoutMs: 300_000 } : {}),
         })),
       ],
       skipped: [

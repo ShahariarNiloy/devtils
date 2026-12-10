@@ -177,7 +177,8 @@ export async function runOnce(browser: Browser, opts: Options, tool: ToolConfig,
   let crashed = false;
   page.on("crash", () => (crashed = true));
   // No result within 60 s at full speed (120 s at 4×) counts as a failure: the breaking point.
-  const timeout = opts.timeoutMs * Math.min(rate, 2);
+  // A case can ask for longer (c.timeoutMs), e.g. 100 photos.
+  const timeout = Math.max(opts.timeoutMs, c.timeoutMs ?? 0) * Math.min(rate, 2);
   const fail = (status: RunMetrics["status"] | "crash" | "hang", detail: string): RunResult => ({
     status: status as RunMetrics["status"],
     detail,
