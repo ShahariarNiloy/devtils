@@ -3,6 +3,7 @@
 import { startTransition, useCallback, useRef } from "react";
 import { toast } from "sonner";
 import { flushPendingEdits } from "@/components/primitives/code-editor";
+import { sizeOverLimit } from "@/lib/size-over-limit";
 import type { ConvertTarget } from "../json-formatter.types";
 import { parseJson, SAMPLE_DATA } from "../json-formatter.lib";
 // Code generators + js-yaml load on the first Convert, not with the page.
@@ -177,7 +178,7 @@ export function useJsonIoActions(state: JsonState) {
   const loadFile = useCallback((file: File) => {
     if (file.size > MAX_FILE_BYTES) {
       toast.error("File too large — maximum 50 MB", {
-        description: `This file is ${(file.size / 1024 / 1024).toFixed(1)} MB.`,
+        description: `This file is ${sizeOverLimit(file.size, 50)}.`,
       });
       return;
     }

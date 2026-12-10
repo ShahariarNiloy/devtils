@@ -18,6 +18,7 @@ import { toCSV } from "@/components/tools/json-formatter/json-convert";
 import { rowsFromSample } from "@/components/tools/json-to-csv/json-to-csv.lib";
 import type { Tool } from "@/lib/tools-registry";
 import { CsvToJsonContent, seoData } from "./content";
+import { sizeOverLimit } from "@/lib/size-over-limit";
 import { csvToJson, SAMPLE_CSV, type CsvToJsonResult } from "./csv-to-json.lib";
 
 /** 50 MB, the JSON formatter's limit. 100 MB crashed the tab; 50 MB worked. */
@@ -25,7 +26,7 @@ const MAX_CSV_CHARS = 50 * 1024 * 1024;
 
 function refuseTooLarge(chars: number) {
   toast.error("Too large — maximum 50 MB", {
-    description: `This CSV is ${(chars / 1024 / 1024).toFixed(1)} MB. Split it into smaller files to convert it in the browser.`,
+    description: `This CSV is ${sizeOverLimit(chars, 50)}. Split it into smaller files to convert it in the browser.`,
   });
 }
 
