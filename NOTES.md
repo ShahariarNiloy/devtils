@@ -599,6 +599,21 @@ The final write-up is `REPORT.md`.
     85 → 0 ms, Base64 115 → 0 ms, JSON diff blocked 122 → 55 ms, JSON → CSV
     blocked 202 → 124 ms; time to result equal or faster.
 
+94. **cURL converters: large output in the editor.** The output panel drew
+    every token as its own <span>; a 1 MB command makes ~2 MB of code, and
+    the page took 15–19 s to draw it (parse + generate + highlight is under
+    0.3 s). Above 100 KB (the JSON converters' line) the output now goes to
+    the shared read-only CodeMirror editor (fetch/axios highlighted as
+    TypeScript, the rest plain); smaller output keeps the in-house
+    highlighter. Interleaved, full speed (`curl-fix.md`): 1 MB 15.0 → 1.2 s
+    (PHP) and 18.9 → 1.2 s (fetch), longest freeze 12.5 s → 0.6 s; 5 MB now
+    finishes (5.4 s; it never did); 100 KB freeze halved; 1 KB unchanged.
+    4× CPU: 1 MB 106 s → 5.3 s, 5 MB 24 s. What's left is browser layout of
+    one megabyte-long line, in the input textarea (~0.4 s) and the body line
+    in the output (~0.6 s); not worth a bigger change for commands that size.
+    The harness reads the editor's output (`.cm-content[aria-label="Generated
+    code"]`) as well as <pre><code>.
+
 ## Open
 
 1. **Peak memory is understated for text tools.** The harness's heap
