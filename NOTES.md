@@ -633,22 +633,28 @@ The final write-up is `REPORT.md`.
     longest freeze 0.9–2.3 s; nothing broke up to 400 MB. The 100-photo cases
     get a 300 s timeout (they took 88–152 s).
 
+97. **Process-memory re-measures (closes Open 1).** Base64 at 50 MB
+    (`memtrace.ts`): peak 784 MB for the whole browser, 450 MB in the page's
+    renderer (the heap column said 58 MB). JSON formatter, 49.9 MB files
+    loaded one after another, renderer RSS after a forced GC: 690 MB after
+    the first, 920, 1070, 1120, 1170, then level at ~1,220 MB from the 6th
+    to the 14th load (one 1,460 MB spike). The JS heap levels at 218 MB
+    from the 2nd load, as decision 33 found. Bounded, so not a leak, but
+    the process holds ~5× what the heap shows, and Clear input returns heap
+    (218 → 66 MB) without lowering RSS (the allocator keeps the pages).
+    Counts only processes the script started; an earlier attempt summed
+    every renderer on the machine.
+
 ## Open
 
-1. **Peak memory is understated for text tools.** The harness's heap
-   column is the main thread's JS heap from CDP; it leaves out large
-   strings V8 keeps outside that heap, which is where a text tool's input
-   and output live. So "heap" figures for text tools are too low (Base64
-   at 50 MB reads 58 MB). When the machine is idle, re-measure with the
-   process memory sampler (`perf/harness/memtrace.ts`, inside the 4 GB
-   `systemd-run` cap):
-   - Base64 at 50 MB (now 20/20 passing; its peak is unknown).
-   - The JSON formatter session-memory check. Its result, "bounded at
-     209 MB, not a leak", came from the same heap metric, so it is
-     **unconfirmed** until then.
+1. **Heap figures understate memory for text tools.** The benchmark's heap
+   column leaves out strings V8 keeps outside the heap; decision 97 has
+   process-memory numbers for Base64 and the JSON formatter. Showing
+   process memory on the benchmark page would need `memtrace.ts` in the
+   main run.
 2. **CSV → JSON freezes the page while it converts** (decision 96): 10 MB
    freezes for 2.7 s at 4× CPU, 40 MB for 10.4 s. Parsing should move to a
-   worker. The process-memory re-measures (item 1) are still to do.
+   worker.
 3. **Code formatter progress note: fix not yet measured.** With the note
    inside CodeFormatter, 1 MB at 4× showed a 53–58 ms freeze. The trace
    put it in one 69 ms task right after the worker's result: the timer's
