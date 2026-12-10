@@ -614,6 +614,25 @@ The final write-up is `REPORT.md`.
     The harness reads the editor's output (`.cm-content[aria-label="Generated
     code"]`) as well as <pre><code>.
 
+95. **Harness counted some results before they appeared (fixed).** The
+    probe's "still busy" test looked for a word boundary before a status
+    such as "Rendering…", but signatures glue labels to it
+    ("ConvertRendering…"), so the JSON formatter's interim state counted as
+    its result. Its large-input numbers were far too low: a 100 MB paste
+    read 0.16 s; it takes 4.7–5.4 s (49.9 MB file 0.2 → 1.3 s, 10 MB paste
+    0.07 → 0.75 s; 1 KB and 1 MB unchanged). The fix is in `busy()`, which
+    every tool uses, so `benchmarks.json` may understate other tools too
+    until the next full run. The JSON formatter's check also waits while the
+    output says "Paste or load JSON".
+96. **Parked probes, run 10 Dec.** CSV → JSON at 4× CPU: 10 MB 2.8 s,
+    20 MB 5.5 s, 30 MB 8.5 s, 40 MB 10.7 s, all finished; no crash below the
+    50 MB limit. The page is frozen for almost the whole time (freeze ≈ time
+    to result): parsing runs on the main thread. The ladder's "50 MB" case is
+    just over 50 MiB, so it is refused. JSON formatter paste (no cap),
+    full speed: 100 MB 4.7–5.4 s, 200 MB 9.3–9.5 s, 400 MB 11.9–12.2 s,
+    longest freeze 0.9–2.3 s; nothing broke up to 400 MB. The 100-photo cases
+    get a 300 s timeout (they took 88–152 s).
+
 ## Open
 
 1. **Peak memory is understated for text tools.** The harness's heap
@@ -627,10 +646,9 @@ The final write-up is `REPORT.md`.
    - The JSON formatter session-memory check. Its result, "bounded at
      209 MB, not a leak", came from the same heap metric, so it is
      **unconfirmed** until then.
-2. **Parked until the owner says the machine is idle:** the CSV → JSON
-   probes at 4× CPU (10/20/30/40/50 MB, to find whether it fails above
-   10 MB by timeout or crash, and at what size); the JSON formatter paste
-   limit above 100 MB; the process-memory re-measures above.
+2. **CSV → JSON freezes the page while it converts** (decision 96): 10 MB
+   freezes for 2.7 s at 4× CPU, 40 MB for 10.4 s. Parsing should move to a
+   worker. The process-memory re-measures (item 1) are still to do.
 3. **Code formatter progress note: fix not yet measured.** With the note
    inside CodeFormatter, 1 MB at 4× showed a 53–58 ms freeze. The trace
    put it in one 69 ms task right after the worker's result: the timer's

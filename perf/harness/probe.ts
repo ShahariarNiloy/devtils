@@ -126,7 +126,9 @@ export function installProbe(): void {
     busy(): boolean {
       const sg = JSON.stringify(helpers.sigNow());
       // A "…ing…" status, or an empty-output placeholder shown while the new result computes.
-      return /\b[A-Z][a-z]+ing\b[^"]{0,24}…/.test(sg) || /^"?(Output will appear here\.|—|Nothing to show yet\.)?"?$/.test(sg);
+      // No \b before the capital: signatures glue labels to the status ("ConvertRendering…"), and a
+      // word boundary there let the JSON formatter's "Rendering…" count as a result.
+      return /[A-Z][a-z]+ing\b[^"]{0,24}…/.test(sg) || /^"?(Output will appear here\.|—|Nothing to show yet\.)?"?$/.test(sg);
     },
     /** True when the signature differs from its value at start. An array signature must differ in every element. */
     changed(): boolean {

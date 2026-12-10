@@ -217,6 +217,8 @@ export const TOOLS: ToolConfig[] = [
       // Paste instead of the file picker (the 5 Dec test measured the picker only).
       { ...hard("paste-10mb", "Paste 10 MB (instead of the file picker)", 10 * MB, jRecords(10 * MB)), input: ([i]) => ({ kind: "cm", selector: cmSel("JSON input"), payload: i }) },
       { ...hard("paste-100mb", "Paste 100 MB (is paste capped too?)", 100 * MB, jRecords(100 * MB)), input: ([i]) => ({ kind: "cm", selector: cmSel("JSON input"), payload: i }) },
+      // Paste has no cap (NOTES 37): probes above 100 MB, to find where it stops working.
+      ...[200, 400].map((n) => ({ ...hard(`paste-${n}mb`, `Paste ${n} MB (probe)`, n * MB, jRecords(n * MB)), input: ([i]: number[]) => ({ kind: "cm" as const, selector: cmSel("JSON input"), payload: i }) })),
       // The doc's "Actions on a loaded 49.9 MB file".
       ...(
         [
@@ -246,7 +248,10 @@ export const TOOLS: ToolConfig[] = [
     input: ([i]) => ({ kind: "file", selector: '#tool-body input[type=file]', payloads: [i] }),
     ready: cmSel("JSON input"),
     // Ready when the output view shows the new document (tree root, or code lines).
-    done: `${ALERT} const v = q('[aria-label="Output view"]'); if (!v || busy()) return false; return changed() && !/Parsing|Formatting|Loading/.test(text('#tool-body [aria-live]', 80));`,
+    // Large inputs show "Rendering…", then "Paste or load JSON" in the output while the worker parses. Before
+    // both were caught, a 100 MB paste counted as done after 0.16 s instead of ~4.8 s. (Not the "Checking…"
+    // badge: for small inputs it waits on a deliberate 300 ms debounce after the output is already shown.)
+    done: `${ALERT} const v = q('[aria-label="Output view"]'); if (!v || busy()) return false; return changed() && !/Parsing|Formatting|Loading/.test(text('#tool-body [aria-live]', 80)) && !/Paste or load JSON/.test(head(v.parentElement.parentElement, 400));`,
     signature: `const v = q('[aria-label="Output view"]'); const p = v && v.parentElement && v.parentElement.parentElement; return head(p, 600);`,
   },
   converter({
