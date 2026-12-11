@@ -47,21 +47,18 @@ export function parseArgs(argv: string[]): Options {
   const has = (name: string) => argv.includes(`--${name}`);
   const toolsArg = get("tools", "all");
   const regression = has("regression");
-  const tools =
-    toolsArg === "all"
-      ? planOrder().map((t) => t.slug)
-      : toolsArg === "most-used"
-        ? MOST_USED
-        : toolsArg === "regression"
-          ? REGRESSION_SET
-          : toolsArg.split(",");
+  const named: Record<string, string[]> = { all: planOrder().map((t) => t.slug), "most-used": MOST_USED, regression: REGRESSION_SET };
+  const tools = named[toolsArg] ?? toolsArg.split(",");
+  let defaultThrottle = "1,4";
+  if (regression) defaultThrottle = "4";
+  else if (has("smoke")) defaultThrottle = "1";
   for (const t of tools) if (!toolBySlug(t)) throw new Error(`Unknown tool "${t}". Known: ${TOOLS.map((x) => x.slug).join(", ")}`);
   return {
     base: get("base", process.env.PERF_BASE_URL ?? "http://localhost:3100"),
     tools: regression && toolsArg === "all" ? REGRESSION_SET : tools,
     kinds: new Set(get("kinds", "size,hard,action").split(",") as CaseDef["kind"][]),
     only: get("cases", "").split(",").filter(Boolean),
-    throttles: get("throttle", regression ? "4" : has("smoke") ? "1" : "1,4").split(",").map(Number),
+    throttles: get("throttle", defaultThrottle).split(",").map(Number),
     runs: Number(get("runs", has("smoke") ? "1" : "10")),
     out: path.resolve(get("out", path.join(ROOT, "results", "raw.csv"))),
     timeoutMs: Number(get("timeout", "60000")),
@@ -128,16 +125,17 @@ export const CSV_COLUMNS = [
 export type Row = Record<(typeof CSV_COLUMNS)[number], string | number>;
 
 const csvCell = (v: string | number) => {
-  const s = typeof v === "number" ? (Number.isFinite(v) ? String(Math.round(v * 10) / 10) : "") : v;
+  let s = v as string;
+  if (typeof v === "number") s = Number.isFinite(v) ? String(Math.round(v * 10) / 10) : "";
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
-export function appendRow(file: string, row: Row) {
+export function appendRow(file: string, values: Row) {
   if (!fs.existsSync(file)) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, CSV_COLUMNS.join(",") + "\n");
   }
-  fs.appendFileSync(file, CSV_COLUMNS.map((c) => csvCell(row[c])).join(",") + "\n");
+  fs.appendFileSync(file, CSV_COLUMNS.map((c) => csvCell(values[c])).join(",") + "\n");
 }
 
 // ─── One run ────────────────────────────────────────────────────────────
