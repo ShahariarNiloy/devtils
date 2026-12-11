@@ -29,7 +29,8 @@ export interface ListItem {
 export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 export type Block =
-  | { kind: "heading"; level: HeadingLevel; inline: Inline[] }
+  /** `id`: GitHub-style anchor ("Release notes" → "release-notes"), unique in the document. */
+  | { kind: "heading"; level: HeadingLevel; inline: Inline[]; id: string }
   | { kind: "paragraph"; inline: Inline[] }
   | { kind: "quote"; blocks: Block[] }
   | { kind: "code"; lang: string; text: string }
@@ -508,7 +509,31 @@ function parseAlign(cell: string): Align {
 }
 
 export function parseMarkdown(src: string): Block[] {
-  return parseBlocks(src.replace(/\r\n?/g, "\n").split("\n"), 0);
+  const blocks = parseBlocks(src.replace(/\r\n?/g, "\n").split("\n"), 0);
+  assignHeadingIds(blocks, new Map());
+  return blocks;
+}
+
+/** GitHub's heading anchor: lowercase, punctuation dropped, spaces to hyphens. */
+export function headingSlug(text: string): string {
+  return text
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s_-]/gu, "")
+    .replace(/\s/g, "-");
+}
+
+/** Gives every heading its anchor, in document order; repeats get "-1", "-2"… as on GitHub. */
+function assignHeadingIds(blocks: Block[], seen: Map<string, number>): void {
+  for (const b of blocks) {
+    if (b.kind === "heading") {
+      const base = headingSlug(inlineToText(b.inline)) || "section";
+      const n = seen.get(base) ?? 0;
+      seen.set(base, n + 1);
+      b.id = n === 0 ? base : `${base}-${n}`;
+    } else if (b.kind === "quote") assignHeadingIds(b.blocks, seen);
+    else if (b.kind === "list") for (const it of b.items) assignHeadingIds(it.blocks, seen);
+  }
 }
 
 const MAX_DEPTH = 24;
@@ -550,7 +575,7 @@ function parseBlocks(lines: readonly string[], depth: number): Block[] {
     if (atx) {
       const level = atx[1].length as HeadingLevel;
       const text = (atx[2] ?? "").replace(/(^|[ \t]+)#+[ \t]*$/, "").trim();
-      blocks.push({ kind: "heading", level, inline: parseInline(text) });
+      blocks.push({ kind: "heading", level, inline: parseInline(text), id: "" });
       i++;
       continue;
     }
@@ -680,7 +705,7 @@ function parseBlocks(lines: readonly string[], depth: number): Block[] {
       i++;
     }
     const text = para.join("\n").replace(/[ \t]+$/, "");
-    blocks.push(setext ? { kind: "heading", level: setext, inline: parseInline(text) } : { kind: "paragraph", inline: parseInline(text) });
+    blocks.push(setext ? { kind: "heading", level: setext, inline: parseInline(text), id: "" } : { kind: "paragraph", inline: parseInline(text) });
   }
   return blocks;
 }
@@ -733,7 +758,7 @@ function inlineHtml(nodes: readonly Inline[]): string {
 function blockHtml(b: Block, pad: string, out: string[]): void {
   switch (b.kind) {
     case "heading":
-      out.push(`${pad}<h${b.level}>${inlineHtml(b.inline)}</h${b.level}>`);
+      out.push(`${pad}<h${b.level} id="${escapeHtml(b.id)}">${inlineHtml(b.inline)}</h${b.level}>`);
       return;
     case "paragraph":
       out.push(`${pad}<p>${inlineHtml(b.inline)}</p>`);

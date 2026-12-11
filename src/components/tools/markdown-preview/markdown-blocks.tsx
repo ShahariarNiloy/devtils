@@ -18,6 +18,17 @@ const HEADING: Record<number, string> = {
   6: "mt-2 text-[13px] text-text-muted",
 };
 
+/** Heading ids in the preview carry a prefix, so a heading can't collide with an id on the tool page itself. */
+const ANCHOR_PREFIX = "md-";
+
+function safeDecode(s: string): string {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}
+
 function InlineNodes({ nodes }: { nodes: readonly Inline[] }) {
   return <>{nodes.map((n, i) => renderInline(n, i))}</>;
 }
@@ -60,6 +71,27 @@ function renderInline(n: Inline, key: number): ReactNode {
           </span>
         );
       }
+      if (n.href.startsWith("#")) {
+        // In-page link: jump to the heading inside the preview, without
+        // changing the tool page's own URL.
+        const target = ANCHOR_PREFIX + safeDecode(n.href.slice(1));
+        return (
+          <a
+            key={key}
+            href={n.href}
+            title={n.title ?? undefined}
+            onClick={(e) => {
+              const el = document.getElementById(target);
+              if (!el) return;
+              e.preventDefault();
+              el.scrollIntoView({ block: "start" });
+            }}
+            className="text-clay-light underline underline-offset-2 hover:text-clay-cream"
+          >
+            <InlineNodes nodes={n.children} />
+          </a>
+        );
+      }
       return (
         <a
           key={key}
@@ -99,7 +131,10 @@ function BlockNode({ block }: { block: Block }) {
     case "heading": {
       const Tag = `h${block.level}` as const;
       return (
-        <Tag className={cn("m-0 font-sans leading-[1.2] font-bold tracking-[-0.02em] text-text", HEADING[block.level])}>
+        <Tag
+          id={ANCHOR_PREFIX + block.id}
+          className={cn("m-0 scroll-mt-4 font-sans leading-[1.2] font-bold tracking-[-0.02em] text-text", HEADING[block.level])}
+        >
           <InlineNodes nodes={block.inline} />
         </Tag>
       );

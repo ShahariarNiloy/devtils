@@ -644,6 +644,11 @@ The final write-up is `REPORT.md`.
     (218 → 66 MB) without lowering RSS (the allocator keeps the pages).
     Counts only processes the script started; an earlier attempt summed
     every renderer on the machine.
+98. **Markdown preview: in-page links work.** Headings get GitHub-style ids
+    ("Setup & install" → `setup--install`, repeats `-1`, `-2`), in the
+    preview (prefixed `md-` so they can't clash with the page's own ids) and
+    in the HTML export (unprefixed). A `#…` link scrolls the preview to its
+    heading in the same tab instead of opening a new one. Closes Open 4.
 
 ## Open
 
@@ -660,9 +665,7 @@ The final write-up is `REPORT.md`.
    put it in one 69 ms task right after the worker's result: the timer's
    reset rendered the whole tool a second time. The note is now its own
    component; it needs a rebuild and a 10-run interleaved re-measure.
-4. **Markdown preview in-page anchors have never worked.** Headings get
-   no `id`, so `[x](#section)` links have nothing to jump to, before and
-   after `content-visibility`. Find-in-page works in both builds.
+
 
 ## Blocked
 
