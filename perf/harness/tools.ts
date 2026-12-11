@@ -136,6 +136,8 @@ function converter(o: {
   mk: (s: number) => Payload[];
   hard: CaseDef[];
   skipped?: ToolConfig["skipped"];
+  /** Ladder sizes, when the default's top rung would sit on the tool's limit. */
+  sizes?: number[];
 }): ToolConfig {
   return {
     slug: o.slug,
@@ -143,7 +145,7 @@ function converter(o: {
     cls: "A",
     top: o.top,
     testInput: o.testInput,
-    ladder: ladder(o.top, o.mk),
+    ladder: ladder(o.top, o.mk, o.sizes),
     hard: o.hard,
     input: ([i]) => ({ kind: "cm", selector: cmSel(o.inLabel), payload: i }),
     ready: cmSel(o.inLabel),
@@ -357,8 +359,10 @@ export const TOOLS: ToolConfig[] = [
   converter({
     slug: "csv-to-json",
     name: "CSV → JSON",
-    // The tool refuses inputs over 50 MB (NOTES decision 66), so the ladder stops there.
+    // The tool refuses inputs over 50 MB (NOTES decision 66), so the ladder stops there. 49.9 MB, as for the
+    // JSON formatter: the generator's "50 MB" came out just over 50 MiB and was refused.
     top: 50 * MB,
+    sizes: [1 * KB, 100 * KB, 1 * MB, 10 * MB, 49.9 * MB],
     testInput: "Rows of records (1 million rows ≈ 60 MB)",
     inLabel: "CSV input",
     out: cmSel("JSON output"),
