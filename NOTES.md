@@ -660,12 +660,14 @@ The final write-up is `REPORT.md`.
 2. **CSV → JSON freezes the page while it converts** (decision 96): 10 MB
    freezes for 2.7 s at 4× CPU, 40 MB for 10.4 s. Parsing should move to a
    worker.
-3. **Code formatter progress note: fix not yet measured.** With the note
-   inside CodeFormatter, 1 MB at 4× showed a 53–58 ms freeze. The trace
-   put it in one 69 ms task right after the worker's result: the timer's
-   reset rendered the whole tool a second time. The note is now its own
-   component; it needs a rebuild and a 10-run interleaved re-measure.
-
+3. **Code formatter progress note: no gain seen yet.** With the note inside
+   CodeFormatter, 1 MB at 4× showed a 53–58 ms freeze; the trace blamed a
+   second render of the whole tool after the worker's result. The note is
+   now its own component. Measured 11 Dec on a build that has it (10 runs,
+   4×): longest freeze 67–98 ms (median 71), time to result 2.1–2.8 s. That
+   is not lower, but the old figure predates the harness's done-check fix
+   (decision 95), so the two are not comparable. Next: an interleaved
+   before/after run (`perf:regress`) and a trace.
 
 ## Blocked
 
