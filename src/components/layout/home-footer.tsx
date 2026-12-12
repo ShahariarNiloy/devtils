@@ -42,7 +42,7 @@ export function HomeFooter({ variant = "full", wide = false }: { variant?: "full
       <footer className="border-t border-border-subtle">
         <div className={`mx-auto flex ${wide ? "max-w-[1360px]" : "max-w-[1160px]"} flex-wrap gap-x-6 gap-y-2.5 px-6 pt-[22px] pb-[30px] text-[13px] text-text-faint`}>
           <span className="grow">
-            © {new Date().getFullYear()} {SITE_NAME} · made with care
+            © {new Date().getFullYear()} {SITE_NAME}
           </span>
           {[
             { href: "/blog", label: "Blog" },
@@ -69,7 +69,7 @@ export function HomeFooter({ variant = "full", wide = false }: { variant?: "full
           <Link href="/" aria-label="utilyx — home" className="self-start text-text hover:text-text">
             <BrandMark />
           </Link>
-          <p className="m-0 max-w-[280px] text-text-faint">Private, fast, free developer tools. Built quietly.</p>
+          <p className="m-0 max-w-[280px] text-text-faint">Private, fast, free developer tools that run in your browser.</p>
         </div>
         {COLUMNS.map((col) => (
           <nav key={col.title} aria-label={col.title} className="flex flex-col gap-2">
@@ -84,7 +84,7 @@ export function HomeFooter({ variant = "full", wide = false }: { variant?: "full
       </div>
       <div className="mx-auto flex max-w-[1100px] flex-wrap gap-2.5 border-t border-white/[.05] px-6 pt-[18px] pb-7 text-[13px] text-text-faint">
         <span className="grow">
-          © {new Date().getFullYear()} {SITE_NAME} · made with care
+          © {new Date().getFullYear()} {SITE_NAME}
         </span>
         <span className="font-mono">{PRIVACY_PROMISE}</span>
       </div>
