@@ -30,7 +30,7 @@ const PERKS: Perk[] = [
     icon: (<><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /><path d="m3 3 18 18" /></>),
   },
   {
-    title: "Free.", body: "Free at the core, forever.",
+    title: "Free.", body: "Every tool, free forever.",
     icon: (<><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4" /><path d="M4 6v12a2 2 0 0 0 2 2h14v-4" /><circle cx="17" cy="14" r="1" /></>),
   },
 ];

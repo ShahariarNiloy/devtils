@@ -100,7 +100,7 @@ export const LANDING_FAQ: { q: string; a: string }[] = [
     q: "Are my files really never uploaded?",
     a: "Never. Every tool works inside this page — PDFs, photos, tokens and JSON stay on your device. You can watch the Network tab in DevTools to check.",
   },
-  { q: "Is it free?", a: "The core tools are free, forever." },
+  { q: "Is it free?", a: "Yes. Every tool is free, forever, with no paid plan and no account." },
   { q: "Do I need an account?", a: "No. Open a tool and use it." },
   {
     q: "Are there caps or watermarks?",

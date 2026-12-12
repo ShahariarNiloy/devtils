@@ -56,7 +56,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
     id: "account",
     title: "Account and pricing",
     items: [
-      { q: "Is it free?", a: "Yes. Every tool is free to use." },
+      { q: "Is it free?", a: "Yes. Every tool is free, forever. There is no paid plan." },
       { q: "Do I need an account?", a: "No. Open a tool and use it." },
       {
         q: "Can I request a tool?",
