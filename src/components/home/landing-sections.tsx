@@ -6,6 +6,7 @@ import { InstallButton } from "./install-button";
 import { COMING_NEXT, LANDING_FAQ, type Tint } from "./landing-data";
 import { categoryIcon, KeyIcon } from "@/components/shared/key-icon";
 import { ModKey, KeyCombo } from "@/components/shared/mod-key";
+import { SPEED_SENTENCE } from "@/lib/perf/claims";
 
 const TINT_TEXT: Record<Tint, string> = {
   clay: "text-cat-clay",
@@ -51,6 +52,24 @@ function Arrow({ size = 14 }: { size?: number }) {
     >
       <path d="M5 12h14M13 6l6 6-6 6" />
     </svg>
+  );
+}
+
+// ── Speed sentence ───────────────────────────────────────────────────────
+
+/** One measured sentence: a muted lead, completed by the number from the benchmarks. */
+export function SpeedSentence() {
+  if (!SPEED_SENTENCE) return null;
+  return (
+    <section className="mx-auto flex max-w-[1100px] flex-col items-center gap-5 px-6 pt-[120px] text-center">
+      <h2 className="m-0 max-w-[820px] font-sans text-[clamp(30px,4.2vw,52px)] leading-[1.1] text-balance text-text-faint">
+        {SPEED_SENTENCE.lead}{" "}
+        <span className="text-text tabular-nums">{SPEED_SENTENCE.value}</span>
+      </h2>
+      <Link href="/benchmarks" className="inline-flex min-h-11 items-center gap-1.5 text-sm text-text-muted hover:text-text">
+        Every tool timed, on a real laptop <Arrow />
+      </Link>
+    </section>
   );
 }
 

@@ -14,6 +14,7 @@ import {
   InstallSection,
   LandingFaq,
   ShippingSection,
+  SpeedSentence,
 } from "@/components/home/landing-sections";
 import { ToolCards } from "@/components/home/tool-cards";
 import { WhySection } from "@/components/home/why-section";
@@ -38,6 +39,7 @@ export default function Home() {
           <HeroDemo />
         </section>
 
+        <SpeedSentence />
         <KeyboardBento />
         <WhySection />
         <ToolCards tools={SHOWCASE_TOOLS_V2} categoryCount={CATEGORY_COUNT} toolCount={LIVE_COUNT} />
