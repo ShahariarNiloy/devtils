@@ -31,10 +31,13 @@ import { toast } from "sonner";
 import { splitHighlightedLines } from "./split-lines.lib";
 import { VirtualLines } from "@/components/layout/tool-perf/virtual-lines";
 import { capLine, HIGHLIGHT_MAX_CHARS, VIRTUALIZE_MIN_LINES } from "@/lib/perf/thresholds";
+import { guideStyle, guideWidths, indentUnitOf } from "@/lib/indent-guides";
 import { Dropdown } from "@/components/primitives/select";
 import { withKeys } from "@/components/shared/mod-key";
 
 const MAX_HIGHLIGHT = 1_000_000;
+/** The browser's default tab width in a <pre>-style line. */
+const TAB_SIZE = 8;
 
 // ── Window ─────────────────────────────────────────────────────────────
 
@@ -409,6 +412,13 @@ export function OutputLines({ text, lang, placeholder = "Output will appear here
   const html = useMemo(() => (text && colour ? highlight(text, lang, MAX_HIGHLIGHT) : ""), [text, lang, colour]);
   // Uncoloured lines are cut to a readable length; coloured output is small enough already.
   const lines = useMemo(() => (html ? splitHighlightedLines(html) : text ? text.split("\n").map((l) => capLine(l)) : []), [html, text]);
+  // Indent guides, from the plain text (same lines as the coloured HTML).
+  const guides = useMemo(() => {
+    const raw = text ? text.split("\n") : [];
+    const unit = indentUnitOf(raw, TAB_SIZE);
+    return { unit, widths: guideWidths(raw, unit, TAB_SIZE) };
+  }, [text]);
+  const guideOf = (i: number) => guideStyle(guides.widths[i] ?? 0, guides.unit);
   const height = "max(var(--ws-min,440px),calc(100dvh - var(--chrome-top,165px) - 176px))";
   const scroll = "h-[max(var(--ws-min,440px),calc(100dvh-var(--chrome-top,165px)-176px))] grow overflow-auto";
 
@@ -421,6 +431,8 @@ export function OutputLines({ text, lang, placeholder = "Output will appear here
         count={lines.length}
         height={height}
         className="py-3.5 text-syntax-plain"
+        lineClass="indent-guides"
+        lineStyle={guideOf}
         renderLine={(i) => (colour ? <span dangerouslySetInnerHTML={{ __html: lines[i] || " " }} /> : lines[i] || " ")}
       />
     );
@@ -434,9 +446,11 @@ export function OutputLines({ text, lang, placeholder = "Output will appear here
               {i + 1}
             </span>
             {colour ? (
-              <span className="min-w-0 whitespace-pre-wrap break-words pr-3.5" dangerouslySetInnerHTML={{ __html: l || " " }} />
+              <span className="indent-guides min-w-0 whitespace-pre-wrap break-words pr-3.5" style={guideOf(i)} dangerouslySetInnerHTML={{ __html: l || " " }} />
             ) : (
-              <span className="min-w-0 whitespace-pre-wrap break-words pr-3.5">{l || " "}</span>
+              <span className="indent-guides min-w-0 whitespace-pre-wrap break-words pr-3.5" style={guideOf(i)}>
+                {l || " "}
+              </span>
             )}
           </div>
         ))}

@@ -20,6 +20,7 @@ import {
 import { tags as t } from "@lezer/highlight";
 import { cn } from "@/lib/cn";
 import { LANGUAGES, languageExtension } from "./languages";
+import { indentGuides } from "./indent-guides";
 import { setPendingEdit } from "./pending";
 import { DEFAULT_HOST_CLASS, DEFAULT_LINE_HEIGHT, DEFAULT_PADDING, type CodeEditorProps, type CodeLanguage } from "./types";
 
@@ -307,6 +308,9 @@ export default function CodeEditor({
   const langC = useRef(new Compartment());
   const bracketsC = useRef(new Compartment());
   const attrsC = useRef(new Compartment());
+  const guidesC = useRef(new Compartment());
+  /** Indent guides for code; prose (plain text) has none. */
+  const guidesFor = (lang: CodeLanguage): Extension => (lang === "plain" ? [] : indentGuides);
   const contentAttrs = (label: string | undefined) =>
     EditorView.contentAttributes.of({
       spellcheck: "false",
@@ -355,6 +359,7 @@ export default function CodeEditor({
       metricsTheme(lineHeight, padding),
       wrapC.current.of(wrap ? EditorView.lineWrapping : []),
       indentC.current.of(indentUnitFacet.of(indentUnit)),
+      guidesC.current.of(guidesFor(language)),
       attrsC.current.of(contentAttrs(ariaLabel)),
       // Switch colouring off in the same transaction that makes the document
       // too big, so the parser never starts on it. Switching after the update
@@ -503,7 +508,7 @@ export default function CodeEditor({
     const view = viewRef.current;
     if (!view || langState.current.lang === language) return;
     langState.current = { ...langState.current, lang: language };
-    const effects = [langC.current.reconfigure(langContent(view))];
+    const effects = [langC.current.reconfigure(langContent(view)), guidesC.current.reconfigure(guidesFor(language))];
     if (!readOnly) effects.push(bracketsC.current.reconfigure(LANGUAGES[language].closeBrackets ? closeBrackets() : []));
     view.dispatch({ effects });
     // langContent/readOnly read refs and the latest render; language is the trigger.

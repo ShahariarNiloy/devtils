@@ -18,6 +18,7 @@ async function writeClipboard(text: string, label: string): Promise<void> {
 
 export const INDENT = 18; // px per depth level
 const BASE_PAD = 8; // px gutter before depth indentation
+const CHEVRON_W = 16; // the arrow's box (w-4)
 
 // ── Type badge ────────────────────────────────────────────────────────────────
 
@@ -122,7 +123,7 @@ function TreeRowImpl({
   return (
     <div
       className={cn(
-        "group/row relative flex gap-2 cursor-pointer select-none rounded-md",
+        "indent-guides group/row relative flex gap-2 cursor-pointer select-none rounded-md",
         "hover:bg-white/[.04]",
         wrap ? "items-start py-1" : "items-center"
       )}
@@ -130,7 +131,9 @@ function TreeRowImpl({
         ...(wrap ? { minHeight: rowHeight } : { height: rowHeight }),
         paddingLeft: BASE_PAD + depth * INDENT,
         paddingRight: 12,
-      }}
+        // Indent guides: one line per parent level, under that parent's arrow.
+        ...(depth > 0 && { "--ig-w": `${depth * INDENT}px`, "--ig-u": `${INDENT}px`, "--ig-x": `${BASE_PAD + CHEVRON_W / 2}px` }),
+      } as React.CSSProperties}
       onClick={() => onActivate(row)}
       role="button"
       tabIndex={-1}

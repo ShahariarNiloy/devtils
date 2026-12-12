@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore, type ReactNode } from "react";
+import { useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { useVirtualList } from "./use-virtual-list";
 
@@ -33,6 +33,9 @@ interface Props {
   height?: string;
   className?: string;
   ariaLabel?: string;
+  /** Optional inline style per line (e.g. indent guides); `lineClass` goes with it. */
+  lineStyle?: (i: number) => CSSProperties | undefined;
+  lineClass?: string;
 }
 
 /**
@@ -41,7 +44,7 @@ interface Props {
  * don't wrap (wrapping would break the fixed row height); long lines
  * scroll sideways.
  */
-export function VirtualLines({ count, renderLine, height = "min(70vh, 640px)", className, ariaLabel }: Props) {
+export function VirtualLines({ count, renderLine, height = "min(70vh, 640px)", className, ariaLabel, lineStyle, lineClass }: Props) {
   const rowPx = useCodeRowPx();
   const { scrollRef, onScroll, totalHeight, offsetY, startIndex, endIndex } = useVirtualList(count, rowPx, 12);
   const rows: ReactNode[] = [];
@@ -51,7 +54,9 @@ export function VirtualLines({ count, renderLine, height = "min(70vh, 640px)", c
         <span aria-hidden="true" className="w-12 shrink-0 pr-2.5 text-right text-text-ghost select-none sm:w-14">
           {i + 1}
         </span>
-        <span className="pr-3 whitespace-pre">{renderLine(i)}</span>
+        <span className={cn("pr-3 whitespace-pre", lineClass)} style={lineStyle?.(i)}>
+          {renderLine(i)}
+        </span>
       </div>,
     );
   }

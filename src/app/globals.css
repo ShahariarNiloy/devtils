@@ -1180,6 +1180,15 @@ mark.regex-match-active {
     transform: none;
   }
 }
+/* Indent guides in code views (lib/indent-guides.ts): a faint line at each
+   indent level. The line sets --ig-w (guide width) and --ig-u (one level step), and --ig-x (where the first guide sits, default 0). */
+.indent-guides {
+  background-image: repeating-linear-gradient(to right, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px var(--ig-u));
+  background-size: var(--ig-w) 100%;
+  background-position: var(--ig-x, 0) 0;
+  background-repeat: no-repeat;
+}
+
 /* Hero entrance, once on load: the wordmark rises, then the key rows settle
    one after another (delay set per row), then the front face. */
 @keyframes hero-rise {
