@@ -32,7 +32,8 @@ function Word({ label, open, onClick, aria }: { label: string; open: boolean; on
  */
 export function SentenceBuilder({ verbs, names, initial }: { verbs: readonly Verb[]; names: Record<string, string>; initial: { verb: number; thing: number; target: number } }) {
   const [pick, setPick] = useState(initial);
-  const [open, setOpen] = useState<Slot | null>(null);
+  // The first word starts open, so its choices show and invite a click.
+  const [open, setOpen] = useState<Slot | null>("verb");
 
   const verb = verbs[pick.verb];
   const thing = verb.things[Math.min(pick.thing, verb.things.length - 1)];
