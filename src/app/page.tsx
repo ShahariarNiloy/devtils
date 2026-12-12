@@ -1,52 +1,39 @@
 import { Header } from "@/components/layout/header";
 import { HomeFooter } from "@/components/layout/home-footer";
-import { KeyboardBento } from "@/components/home/keyboard-bento";
-import { LandingHero } from "@/components/home/landing-hero";
-import { HeroDemo } from "@/components/home/hero-demo";
-import {
-  LIVE_COUNT,
-  CATEGORY_COUNT,
-  LANDING_FAQ,
-  SHOWCASE_TOOLS_V2,
-} from "@/components/home/landing-data";
-import {
-  ClosingSection,
-  InstallSection,
-  LandingFaq,
-  ShippingSection,
-  SpeedSentence,
-} from "@/components/home/landing-sections";
-import { ToolCards } from "@/components/home/tool-cards";
-import { WhySection } from "@/components/home/why-section";
+import { KeyboardHero } from "@/components/home/keyboard-hero";
+import { SentenceBuilder } from "@/components/home/sentence-builder";
+import { LIVE_COUNT, LANDING_FAQ } from "@/components/home/landing-data";
+import { DEFAULT_SENTENCE, KEY_SLOTS, KEY_TOOLS, toolName, VERBS } from "@/components/home/landing-v3.data";
+import { DirectorySection, HowItWorksSection, NumbersSection, OneKeySection, PasteSection } from "@/components/home/landing-v3-sections";
+import { ClosingSection, LandingFaq } from "@/components/home/landing-sections";
 import { HomepageJsonLd } from "@/components/shared/tool-jsonld";
+
+/** Tool names for every slug the sentence can end on (the client gets names, not the registry). */
+const SENTENCE_NAMES: Record<string, string> = Object.fromEntries(
+  VERBS.flatMap((v) => v.things.flatMap((t) => t.targets.map((g) => [g.slug, toolName(g.slug)]))),
+);
 
 export default function Home() {
   return (
-    // overflow-x-clip: the hero glyph field is 1400px wide by design.
+    // overflow-x-clip: the tilted keyboard is wider than small screens.
     <div className="flex min-h-dvh flex-col overflow-x-clip text-base leading-[1.55]">
       <HomepageJsonLd faqs={LANDING_FAQ} />
       <Header variant="landing" />
 
       <main id="main" className="flex-1">
-        <LandingHero />
-
-        {/* Product window: the "Paste anything" demo. */}
-        <section id="tools" className="relative z-[1] flex flex-col items-center gap-10 px-6 pt-10">
-          <div className="flex flex-col gap-0.5 text-center">
-            <h2 className="m-0 font-sans text-[22px]">Paste anything</h2>
-            <p className="m-0 text-[22px] font-semibold tracking-[-0.02em] text-text-faint">We&apos;ll work out what it is and open the right tool</p>
-          </div>
-          <HeroDemo />
-        </section>
-
-        <SpeedSentence />
-        <KeyboardBento />
-        <WhySection />
-        <ToolCards tools={SHOWCASE_TOOLS_V2} categoryCount={CATEGORY_COUNT} toolCount={LIVE_COUNT} />
-        <ShippingSection />
-        <InstallSection />
-        <LandingFaq />
-        <ClosingSection />
+        <KeyboardHero keys={KEY_TOOLS} slots={KEY_SLOTS} toolCount={LIVE_COUNT} />
+        <SentenceBuilder verbs={VERBS} names={SENTENCE_NAMES} initial={DEFAULT_SENTENCE} />
+        <PasteSection />
+        <NumbersSection toolCount={LIVE_COUNT} />
+        <HowItWorksSection toolCount={LIVE_COUNT} />
+        <DirectorySection />
+        <OneKeySection />
+        <div className="border-t border-border-subtle pt-14">
+          <LandingFaq />
+        </div>
+        <div className="border-t border-border-subtle bg-toolbar">
+          <ClosingSection />
+        </div>
       </main>
       <HomeFooter />
     </div>
