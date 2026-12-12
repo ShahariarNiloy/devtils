@@ -379,11 +379,11 @@ export function JsonFormatter({ tool }: { tool: Tool }) {
           </>
         ) : (
           <ResizablePanelGroup direction="horizontal" className="h-[max(var(--ws-min,520px),calc(100dvh-var(--chrome-top,165px)-62px))]">
-            <ResizablePanel defaultSize={50} minSize={20}>
+            <ResizablePanel defaultSize={40} minSize={20}>
               {inputPanel}
             </ResizablePanel>
             <ResizableHandle />
-            <ResizablePanel defaultSize={50} minSize={30}>
+            <ResizablePanel defaultSize={60} minSize={30}>
               {outputPanel}
             </ResizablePanel>
           </ResizablePanelGroup>
