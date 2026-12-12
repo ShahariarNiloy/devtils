@@ -105,8 +105,6 @@ export function ComingSoon({ tool }: Props) {
 
             <div className="mt-5 flex flex-wrap items-center gap-2 text-sm font-semibold uppercase tracking-eyebrow text-text-faint">
               <span>{tool.category}</span>
-              <span>·</span>
-              <span>{tool.tier} tier</span>
               {tool.wasm && (
                 <>
                   <span>·</span>

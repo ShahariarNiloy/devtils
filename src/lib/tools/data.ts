@@ -25,7 +25,7 @@ export const TOOLS: Tool[] = [
     description:
       "Lightweight Postman-style tester for REST endpoints with headers and auth.",
     category: "Network",
-    tier: "pro",
+    tier: "free",
     icon: "send",
     tags: ["api", "rest", "http", "request", "postman", "fetch"],
     isNew: true,
@@ -46,7 +46,7 @@ export const TOOLS: Tool[] = [
     description:
       "Upload one square image, get all required iOS and Android icon sizes zipped.",
     category: "Image",
-    tier: "pro",
+    tier: "free",
     icon: "smartphone",
     tags: ["icon", "ios", "android", "app", "mobile", "pwa"],
     wasm: true,
@@ -349,7 +349,7 @@ export const TOOLS: Tool[] = [
     description:
       "Paste a JSX usage example, get the matching TypeScript Props type.",
     category: "React",
-    tier: "ai",
+    tier: "free",
     icon: "sparkles",
     tags: ["react", "props", "typescript", "types"],
     isNew: true,
@@ -394,7 +394,7 @@ export const TOOLS: Tool[] = [
     description:
       "Describe a schedule in English, get the matching cron expression.",
     category: "Calc",
-    tier: "ai",
+    tier: "free",
     icon: "wand-2",
     tags: ["cron", "ai", "natural language", "schedule"],
   },
@@ -501,7 +501,7 @@ export const TOOLS: Tool[] = [
     description:
       "Convert raw CSS rules into the closest matching Tailwind utility classes.",
     category: "Code",
-    tier: "pro",
+    tier: "free",
     icon: "wind",
     tags: ["css", "tailwind", "convert", "utility"],
   },
@@ -702,7 +702,7 @@ export const TOOLS: Tool[] = [
     description:
       "Generate full favicon set: ICO, PNGs, Apple touch icons, web manifest.",
     category: "Image",
-    tier: "pro",
+    tier: "free",
     icon: "star",
     tags: ["favicon", "icon", "apple-touch", "manifest"],
     wasm: true,
@@ -735,7 +735,7 @@ export const TOOLS: Tool[] = [
     description:
       "Reduce GIF file size with lossy compression, frame skip, and palette optimization.",
     category: "Image",
-    tier: "pro",
+    tier: "free",
     icon: "minimize-2",
     tags: ["gif", "optimize", "compress"],
     wasm: true,
@@ -849,7 +849,7 @@ export const TOOLS: Tool[] = [
     description:
       "Upload an image, get descriptive alt text optimized for accessibility.",
     category: "React",
-    tier: "ai",
+    tier: "free",
     icon: "sparkles",
     tags: ["alt", "accessibility", "a11y", "ai", "image"],
     isNew: true,
@@ -860,7 +860,7 @@ export const TOOLS: Tool[] = [
     description:
       "Remove backgrounds from photos using on-device AI segmentation.",
     category: "Image",
-    tier: "pro",
+    tier: "free",
     icon: "scissors",
     tags: ["background", "remove", "ai", "transparent"],
     wasm: true,
@@ -871,7 +871,7 @@ export const TOOLS: Tool[] = [
     description:
       "Resize multiple images at once with custom dimensions and quality.",
     category: "Image",
-    tier: "pro",
+    tier: "free",
     icon: "images",
     tags: ["image", "batch", "resize", "bulk"],
     wasm: true,
@@ -1163,7 +1163,7 @@ export const TOOLS: Tool[] = [
     description:
       "Obfuscate JavaScript with name mangling, string array, and dead code injection.",
     category: "Code",
-    tier: "pro",
+    tier: "free",
     icon: "shield",
     tags: ["javascript", "obfuscate", "protect"],
   },
@@ -1209,7 +1209,7 @@ export const TOOLS: Tool[] = [
     description:
       "Query JSON with JSONPath expressions and see live matches highlighted.",
     category: "JSON",
-    tier: "pro",
+    tier: "free",
     icon: "search",
     tags: ["json", "jsonpath", "query", "filter"],
   },
@@ -1219,7 +1219,7 @@ export const TOOLS: Tool[] = [
     description:
       "Fix broken or malformed JSON automatically with AI-assisted parsing.",
     category: "JSON",
-    tier: "ai",
+    tier: "free",
     icon: "wand-2",
     tags: ["json", "repair", "fix", "ai"],
   },
@@ -1379,7 +1379,7 @@ export const TOOLS: Tool[] = [
     description:
       "Predict performance score from Core Web Vitals and bundle size inputs.",
     category: "Next.js",
-    tier: "ai",
+    tier: "free",
     icon: "gauge",
     tags: ["lighthouse", "performance", "web-vitals", "ai"],
     isNew: true,
@@ -1651,7 +1651,7 @@ export const TOOLS: Tool[] = [
     description:
       "View and edit PDF metadata: title, author, subject, keywords.",
     category: "PDF",
-    tier: "pro",
+    tier: "free",
     icon: "info",
     tags: ["pdf", "metadata", "edit"],
     wasm: true,
@@ -1672,7 +1672,7 @@ export const TOOLS: Tool[] = [
     description:
       "Drag pages to reorder, rotate individual pages, delete unwanted ones.",
     category: "PDF",
-    tier: "pro",
+    tier: "free",
     icon: "shuffle",
     tags: ["pdf", "reorder", "rotate"],
     wasm: true,
@@ -1682,7 +1682,7 @@ export const TOOLS: Tool[] = [
     name: "PDF protect / unlock",
     description: "Add or remove password protection from PDF files.",
     category: "PDF",
-    tier: "pro",
+    tier: "free",
     icon: "lock",
     tags: ["pdf", "protect", "password", "encrypt"],
     wasm: true,
@@ -1705,7 +1705,7 @@ export const TOOLS: Tool[] = [
     description:
       "Get an AI-generated summary of any PDF document with key takeaways.",
     category: "PDF",
-    tier: "ai",
+    tier: "free",
     icon: "sparkles",
     tags: ["pdf", "summarize", "ai"],
   },
@@ -1726,7 +1726,7 @@ export const TOOLS: Tool[] = [
     name: "PDF to Word",
     description: "Convert PDF documents to editable .docx Word files.",
     category: "PDF",
-    tier: "pro",
+    tier: "free",
     icon: "file-text",
     tags: ["pdf", "word", "docx", "convert"],
     wasm: true,
@@ -1737,7 +1737,7 @@ export const TOOLS: Tool[] = [
     description:
       "Add text or image watermarks to PDFs with opacity and position control.",
     category: "PDF",
-    tier: "pro",
+    tier: "free",
     icon: "droplets",
     tags: ["pdf", "watermark"],
     wasm: true,
@@ -1833,7 +1833,7 @@ export const TOOLS: Tool[] = [
     description:
       "Paste a component, get explanation of when and why it re-renders.",
     category: "React",
-    tier: "ai",
+    tier: "free",
     icon: "refresh-cw",
     tags: ["react", "rerender", "performance", "ai"],
     isNew: true,
@@ -1866,7 +1866,7 @@ export const TOOLS: Tool[] = [
     description:
       "Describe a pattern in English, get the matching regular expression.",
     category: "Text",
-    tier: "ai",
+    tier: "free",
     icon: "wand-2",
     tags: ["regex", "ai", "natural language"],
   },
@@ -1921,7 +1921,7 @@ export const TOOLS: Tool[] = [
     description:
       "Convert SQL queries between MySQL, PostgreSQL, SQLite, and SQL Server.",
     category: "Code",
-    tier: "ai",
+    tier: "free",
     icon: "sparkles",
     tags: ["sql", "mysql", "postgres", "ai"],
   },
@@ -2029,7 +2029,7 @@ export const TOOLS: Tool[] = [
     description:
       "Migrate Tailwind v3 config to v4 CSS-first syntax with @theme directive.",
     category: "React",
-    tier: "ai",
+    tier: "free",
     icon: "arrow-up",
     tags: ["tailwind", "migration", "v4", "ai"],
     isNew: true,
@@ -2180,7 +2180,7 @@ export const TOOLS: Tool[] = [
     description:
       "Convert video clips to optimized GIFs with custom FPS and quality.",
     category: "Image",
-    tier: "pro",
+    tier: "free",
     icon: "film",
     tags: ["video", "gif", "convert"],
     wasm: true,
@@ -2271,7 +2271,7 @@ export const TOOLS: Tool[] = [
     description:
       "Generate a fully-typed Zod schema from any JSON sample with refinements.",
     category: "React",
-    tier: "ai",
+    tier: "free",
     icon: "sparkles",
     tags: ["zod", "schema", "typescript", "ai", "validation"],
     featured: true,

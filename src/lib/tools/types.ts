@@ -3,9 +3,9 @@
  * type-only graph doesn't pull in the 1,600-line TOOLS data array.
  *
  * Tier definitions:
- *  - 'free'  : Pure client-side, runs forever at $0 cost.
- *  - 'pro'   : Gated behind Pro subscription ($7/mo). Heavier tools or premium UX.
- *  - 'ai'    : Uses Anthropic API. Free tier gets 5/day; Pro gets unlimited.
+ *  Every tool on this site is free, forever, with no paid plan (decided
+ *  2026-12-12). Paid tools, if any, will be separate products, not a tier
+ *  here. 'pro' and 'ai' are unused leftovers; every registry entry is 'free'.
  *
  * The `wasm` flag indicates the tool downloads a WASM binary on first use
  * (e.g. ffmpeg.wasm, pdf-lib heavy ops). Lazy-load these per-tool, never
