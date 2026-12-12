@@ -32,11 +32,11 @@ export function SpeedShuffle({ items }: { items: readonly SpeedHighlight[] }) {
   return (
     <div className="flex flex-col gap-5">
       <p aria-live="polite" className="m-0 flex flex-col gap-5">
-        <span className="font-display text-[clamp(72px,9vw,128px)] leading-[0.9] text-clay-light tabular-nums">
+        <span key={i} className="animate-slide-up font-display text-[clamp(72px,9vw,128px)] leading-[0.9] text-clay-light tabular-nums">
           {value}
           <span className="ml-2 text-[0.4em] text-text-faint">{unit}</span>
         </span>
-        <span className="max-w-[440px] text-lg text-text-muted">
+        <span key={`c${i}`} className="animate-in-fade max-w-[440px] text-lg text-text-muted">
           <Link href={`/tools/${cur.slug}`} className="font-semibold text-text underline decoration-border-strong underline-offset-4 hover:decoration-text">
             {cur.tool}
           </Link>
@@ -49,7 +49,7 @@ export function SpeedShuffle({ items }: { items: readonly SpeedHighlight[] }) {
         <button
           type="button"
           onClick={next}
-          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[10px] border border-border-strong px-4 text-sm font-semibold text-text transition-colors hover:bg-surface-soft"
+          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[10px] border border-border-strong px-4 text-sm font-semibold text-text transition-[background-color,transform] duration-150 hover:bg-surface-soft active:scale-[0.97]"
         >
           <Shuffle aria-hidden="true" size={16} strokeWidth={1.75} />
           Shuffle

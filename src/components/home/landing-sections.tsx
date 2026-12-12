@@ -31,7 +31,7 @@ export function LandingFaq() {
   return (
     <section
       id="faq"
-      className="mx-auto flex max-w-[760px] scroll-mt-6 flex-col gap-7 px-6 pt-10 pb-[120px]"
+      className="mx-auto flex max-w-[760px] scroll-mt-6 flex-col gap-7 px-6 pt-10 pb-[120px] reveal-on-scroll"
     >
       <SectionHead
         center
@@ -68,7 +68,7 @@ export function LandingFaq() {
 
 export function ClosingSection() {
   return (
-    <section className="relative flex flex-col items-center gap-7 px-6 pt-[100px] pb-[140px] text-center">
+    <section className="relative flex flex-col items-center gap-7 px-6 pt-[100px] pb-[140px] text-center reveal-on-scroll">
       <div aria-hidden="true" className="relative flex gap-3.5">
         <span className="surface-key flex size-24 items-center justify-center rounded-[20px] text-[40px] text-text">
           <ModKey />

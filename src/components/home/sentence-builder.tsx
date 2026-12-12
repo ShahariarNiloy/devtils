@@ -76,7 +76,7 @@ export function SentenceBuilder({ verbs, names, initial }: { verbs: readonly Ver
 
   return (
     <section aria-labelledby="say-title" className="border-t border-border-subtle">
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-6 py-16 md:py-24">
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-6 py-16 md:py-24 reveal-on-scroll">
       <h2 id="say-title" className="m-0 font-sans text-base text-text-faint">
         Or say what you need
       </h2>
@@ -98,7 +98,7 @@ export function SentenceBuilder({ verbs, names, initial }: { verbs: readonly Ver
 
       <div className="min-h-11">
         {options.length > 0 ? (
-          <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+          <div key={open} role="group" aria-label={label} className="animate-slide-up flex flex-wrap gap-2">
             {options.map((o) => (
               <button
                 key={o.label}
@@ -121,7 +121,9 @@ export function SentenceBuilder({ verbs, names, initial }: { verbs: readonly Ver
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         <Link href={`/tools/${slug}`} className="btn-action inline-flex min-h-12 items-center rounded-xl px-5 text-base font-semibold">
-          Open {names[slug] ?? slug}
+          <span key={slug} className="animate-in-fade">
+            Open {names[slug] ?? slug}
+          </span>
         </Link>
         <span className="text-sm text-text-faint">Runs in your browser. Nothing is uploaded.</span>
       </div>

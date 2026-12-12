@@ -53,7 +53,7 @@ export function PasteBox() {
       <div className="mt-2.5 flex min-h-11 flex-wrap items-center justify-between gap-3" aria-live="polite">
         {det ? (
           <>
-            <span className="text-base text-text-muted">
+            <span key={det.type} className="animate-in-fade text-base text-text-muted">
               Looks like <strong className="font-semibold text-text">{det.type}</strong>
             </span>
             <button type="button" onClick={open} className="btn-action inline-flex min-h-11 cursor-pointer items-center rounded-xl px-[18px] text-[15px] font-semibold">

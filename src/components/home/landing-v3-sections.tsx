@@ -13,7 +13,7 @@ import { DIRECTORY } from "./landing-v3.data";
 export function PasteSection() {
   return (
     <section aria-labelledby="paste-title" id="tools" className="border-t border-border-subtle bg-toolbar">
-      <div className="mx-auto flex max-w-[1200px] flex-wrap items-start gap-12 px-6 py-16 md:py-24">
+      <div className="mx-auto flex max-w-[1200px] flex-wrap items-start gap-12 px-6 py-16 md:py-24 reveal-on-scroll">
         <div className="flex flex-[1_1_320px] flex-col gap-4">
           <h2 id="paste-title" className="m-0 font-sans text-[clamp(40px,4.4vw,56px)] leading-none text-text">
             Paste anything
@@ -34,7 +34,7 @@ export function NumbersSection({ toolCount }: { toolCount: number }) {
   if (SPEED_HIGHLIGHTS.length === 0) return null;
   return (
     <section aria-labelledby="numbers-title" className="border-t border-border-subtle">
-      <div className="mx-auto grid max-w-[1200px] gap-12 px-6 py-16 md:py-24 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+      <div className="mx-auto grid max-w-[1200px] gap-12 px-6 py-16 md:py-24 lg:grid-cols-[1.2fr_1fr] lg:items-end reveal-on-scroll">
         <div className="flex flex-col gap-5">
           <h2 id="numbers-title" className="m-0 font-sans text-base text-text-faint">
             Measured, not promised
@@ -70,7 +70,7 @@ export function NumbersSection({ toolCount }: { toolCount: number }) {
 export function DirectorySection() {
   return (
     <section aria-labelledby="directory-title" className="border-t border-border-subtle">
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-10 px-6 py-16 md:py-24">
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-10 px-6 py-16 md:py-24 reveal-on-scroll">
       <div className="flex flex-col gap-3">
         <h2 id="directory-title" className="m-0 font-sans text-[clamp(32px,3.6vw,44px)] leading-[1.05] text-text">
           Every tool, by name
@@ -142,7 +142,7 @@ export function OneKeySection() {
   ];
   return (
     <section id="install" aria-labelledby="install-title" className="border-t border-border-subtle bg-toolbar">
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-11 px-6 py-16 md:py-24">
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-11 px-6 py-16 md:py-24 reveal-on-scroll">
         <h2 id="install-title" className="m-0 font-sans text-[clamp(32px,3.6vw,44px)] leading-[1.05] text-text">
           Keep it one key away
         </h2>
@@ -166,7 +166,7 @@ export function OneKeySection() {
 export function HowItWorksSection({ toolCount }: { toolCount: number }) {
   return (
     <section aria-labelledby="how-title" className="border-t border-border-subtle bg-toolbar">
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-11 px-6 py-16 md:py-24">
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-11 px-6 py-16 md:py-24 reveal-on-scroll">
         <h2 id="how-title" className="m-0 font-sans text-[clamp(32px,3.6vw,44px)] leading-[1.05] text-text">
           How utilyx works
         </h2>

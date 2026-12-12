@@ -1173,13 +1173,49 @@ mark.regex-match-active {
 @keyframes reveal-rise {
   from {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
     transform: none;
   }
 }
+/* Hero entrance, once on load: the wordmark rises, then the key rows settle
+   one after another (delay set per row), then the front face. */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--hero-rise, 14px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.hero-rise {
+  animation: hero-rise 500ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+/* Desktop wordmark: rises out of the keyboard once the keyboard is nearly solid
+   (it would show through a half-faded deck). It starts sunk by 0.75em with
+   the same amount clipped off its bottom, so its visible bottom edge stays put
+   (just behind the deck's top edge) while the letters come up through it. */
+@keyframes wordmark-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75em);
+    clip-path: inset(0 0 0.75em 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+.wordmark-rise {
+  animation: wordmark-rise 1000ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
+}
+
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .reveal-on-scroll {
