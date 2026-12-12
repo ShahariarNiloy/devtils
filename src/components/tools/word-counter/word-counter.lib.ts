@@ -69,6 +69,24 @@ export function countGraphemes(text: string): number {
   return n;
 }
 
+/**
+ * Graphemes with and without whitespace, in one pass (segmenting a long
+ * text twice doubled the time). A grapheme that is only whitespace is
+ * left out of `noSpaces`.
+ */
+export function countCharacters(text: string): { all: number; noSpaces: number } {
+  if (!hasSegmenter() || /^[\x00-\x7f]*$/.test(text)) {
+    return { all: countGraphemes(text), noSpaces: countGraphemes(text.replace(/\s/g, "")) };
+  }
+  let all = 0;
+  let noSpaces = 0;
+  for (const { segment } of new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)) {
+    all++;
+    if (!/^\s+$/.test(segment)) noSpaces++;
+  }
+  return { all, noSpaces };
+}
+
 export function countSentences(text: string): number {
   if (!text.trim()) return 0;
   if (hasSegmenter()) {
@@ -124,13 +142,13 @@ export function topKeywords(words: readonly string[], take = 6): Keyword[] {
 
 export function analyzeText(text: string): TextStats {
   const words = wordList(text);
-  const characters = countGraphemes(text);
+  const { all: characters, noSpaces } = countCharacters(text);
   const lines = normalizeNewlines(text).split("\n");
   const firstLine = lines[0] ?? "";
   return {
     words: words.length,
     characters,
-    charactersNoSpaces: countGraphemes(text.replace(/\s/g, "")),
+    charactersNoSpaces: noSpaces,
     sentences: countSentences(text),
     paragraphs: countParagraphs(text),
     lines: text ? lines.length : 0,

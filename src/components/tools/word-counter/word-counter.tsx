@@ -1,12 +1,16 @@
 "use client";
 
-import { useDeferredValue, useMemo, useState } from "react";
+import { useState } from "react";
 import { ToolShell } from "@/components/layout/tool-shell";
 import { cn } from "@/lib/cn";
 import type { Tool } from "@/lib/tools-registry";
 import { seoData, WordCounterContent } from "./content";
 import { analyzeText, formatDuration, SAMPLE_TEXT, type LimitCheck } from "./word-counter.lib";
 import { useHandoffInput } from "@/components/shared/use-handoff-input";
+import { useWorkerTask } from "@/components/layout/tool-perf/use-worker-task";
+
+const createWorker = () => new Worker(new URL("./word-counter.worker.ts", import.meta.url));
+const EMPTY = analyzeText("");
 
 const TONE_TEXT: Record<LimitCheck["tone"], string> = {
   ok: "text-success",
@@ -24,9 +28,9 @@ const fmt = (n: number) => n.toLocaleString("en");
 export function WordCounter({ tool }: { tool: Tool }) {
   const [input, setInput] = useState(SAMPLE_TEXT);
   useHandoffInput(tool.slug, setInput);
-  // Counting follows typing at low priority so long documents stay smooth.
-  const text = useDeferredValue(input);
-  const stats = useMemo(() => analyzeText(text), [text]);
+  // Short texts count as you type; long ones count in a worker so the page stays usable.
+  const { output, showProgress, error } = useWorkerTask({ input, size: input.length, compute: analyzeText, createWorker });
+  const stats = output ?? EMPTY;
 
   const tiles: [string, string][] = [
     ["Words", fmt(stats.words)],
@@ -122,13 +126,7 @@ export function WordCounter({ tool }: { tool: Tool }) {
 
         {/* Status bar */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-border-subtle bg-toolbar px-4 py-[9px] font-mono text-xs text-text-faint">
-          {stats.words > 0 ? (
-            <span className="text-success">
-              ● {fmt(stats.words)} {stats.words === 1 ? "word" : "words"}
-            </span>
-          ) : (
-            <span>● Waiting for input</span>
-          )}
+          <StatusText error={error} counting={showProgress} words={stats.words} />
           <span>
             {fmt(stats.characters)} characters · speaking time {formatDuration(stats.speakSeconds)}
           </span>
@@ -139,5 +137,16 @@ export function WordCounter({ tool }: { tool: Tool }) {
 
       <WordCounterContent />
     </ToolShell>
+  );
+}
+
+function StatusText({ error, counting, words }: { error: string | null; counting: boolean; words: number }) {
+  if (error) return <span className="text-error">● {error}</span>;
+  if (counting) return <span>● Counting…</span>;
+  if (words === 0) return <span>● Waiting for input</span>;
+  return (
+    <span className="text-success">
+      ● {fmt(words)} {words === 1 ? "word" : "words"}
+    </span>
   );
 }
