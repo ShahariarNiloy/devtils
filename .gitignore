@@ -51,3 +51,6 @@ AGENTS.md
 # Harness outputs (perf/README.md). Not read by the site: the site reads
 # src/lib/perf/benchmarks.json, which `pnpm perf:summary` writes and which is tracked.
 /perf/results
+
+# Private worklist (not part of the repo)
+/WORKLIST.md
