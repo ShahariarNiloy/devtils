@@ -13,7 +13,6 @@
 import { IMPLEMENTED_TOOL_SLUGS } from "@/lib/implemented-tools";
 import { getToolBySlug, SHOWCASE_TOOLS, type Tool, type ToolCategory } from "@/lib/tools-registry";
 import { conversionLabel, IMAGE_CONVERSIONS } from "@/lib/tools/image-conversions";
-import { COMING_NEXT } from "@/components/home/landing-data";
 import { CATEGORY_TINT, type Tint } from "@/lib/tools/presentation";
 
 import type { Task } from "./catalogue-types";
@@ -102,7 +101,6 @@ export const OTHER_SECTIONS: CatalogueSection[] = [...PANEL_ORDER, ...extraCats]
   .map((s) => (s.name === "Image" ? { ...s, converts: IMAGE_CONVERTS } : s))
   .filter((s) => s.rows.length > 0);
 
-export const TOTAL = SHOWCASE_TOOLS.length;
 export const LIVE = SHOWCASE_TOOLS.filter((t) => IMPLEMENTED_TOOL_SLUGS.has(t.slug)).length;
 
 export interface FeaturedCard {
@@ -110,25 +108,16 @@ export interface FeaturedCard {
   name: string;
   glyph: string;
   desc: string;
-  /** The card's own hue ("r g b"), so the eight "Most used" cards each read differently. */
-  hue: string;
-  /** Where its glow starts (radial-gradient position). */
-  at: string;
 }
-/**
- * Muted hues at the palette's lightness (none shouts): the four category
- * accents plus plum, blue, gold and mint. Each card also lights from its
- * own corner, so the two rows don't read as a repeated pattern.
- */
+/** The "Most used" keycaps, most-used first. */
 export const MOST_USED: FeaturedCard[] = [
-  { slug: "json-formatter", name: "JSON formatter", glyph: "{}", desc: "Format and validate", hue: "224 160 114", at: "0% 0%" },
-  { slug: "json-to-typescript", name: "JSON → TypeScript", glyph: "TS", desc: "Types from any payload", hue: "111 166 175", at: "100% 0%" },
-  { slug: "diff-checker", name: "Diff checker", glyph: "±", desc: "Compare two texts", hue: "173 185 154", at: "0% 100%" },
-  { slug: "jwt-decoder", name: "JWT decoder", glyph: "JWT", desc: "Decode tokens safely", hue: "208 128 112", at: "100% 100%" },
-  { slug: "image-compressor", name: "Image compressor", glyph: "⇲", desc: "Smaller files, real sizes", hue: "182 146 204", at: "100% 0%" },
-  { slug: "image-converter", name: "Image converter", glyph: "⇄", desc: "JPG, PNG, WebP, AVIF, HEIC", hue: "122 156 220", at: "0% 0%" },
-  { slug: "json-diff", name: "JSON diff", glyph: "±", desc: "Compare two documents", hue: "214 184 112", at: "100% 100%" },
-  { slug: "base64", name: "Base64", glyph: "64", desc: "Encode and decode", hue: "120 186 158", at: "0% 100%" },
+  { slug: "json-formatter", name: "JSON formatter", glyph: "{}", desc: "Format and validate" },
+  { slug: "json-to-typescript", name: "JSON → TypeScript", glyph: "TS", desc: "Types from any payload" },
+  { slug: "diff-checker", name: "Diff checker", glyph: "±", desc: "Compare two texts" },
+  { slug: "jwt-decoder", name: "JWT decoder", glyph: "JWT", desc: "Decode tokens safely" },
+  { slug: "image-compressor", name: "Image compressor", glyph: "⇲", desc: "Smaller files, real sizes" },
+  { slug: "image-converter", name: "Image converter", glyph: "⇄", desc: "JPG, PNG, WebP, AVIF, HEIC" },
+  { slug: "json-diff", name: "JSON diff", glyph: "±", desc: "Compare two documents" },
+  { slug: "base64", name: "Base64", glyph: "64", desc: "Encode and decode" },
 ];
 
-export const ROADMAP = COMING_NEXT.map((c) => c.name);
