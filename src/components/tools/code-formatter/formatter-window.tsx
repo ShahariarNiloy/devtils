@@ -30,7 +30,7 @@ import {
 import { toast } from "sonner";
 import { splitHighlightedLines } from "./split-lines.lib";
 import { VirtualLines } from "@/components/layout/tool-perf/virtual-lines";
-import { HIGHLIGHT_MAX_CHARS, VIRTUALIZE_MIN_LINES } from "@/lib/perf/thresholds";
+import { capLine, HIGHLIGHT_MAX_CHARS, VIRTUALIZE_MIN_LINES } from "@/lib/perf/thresholds";
 import { Dropdown } from "@/components/primitives/select";
 import { withKeys } from "@/components/shared/mod-key";
 
@@ -407,7 +407,8 @@ export function OutputLines({ text, lang, placeholder = "Output will appear here
   // result as rows froze the page for over a second.
   const colour = text.length <= HIGHLIGHT_MAX_CHARS;
   const html = useMemo(() => (text && colour ? highlight(text, lang, MAX_HIGHLIGHT) : ""), [text, lang, colour]);
-  const lines = useMemo(() => (html ? splitHighlightedLines(html) : text ? text.split("\n") : []), [html, text]);
+  // Uncoloured lines are cut to a readable length; coloured output is small enough already.
+  const lines = useMemo(() => (html ? splitHighlightedLines(html) : text ? text.split("\n").map((l) => capLine(l)) : []), [html, text]);
   const height = "max(var(--ws-min,440px),calc(100dvh - var(--chrome-top,165px) - 176px))";
   const scroll = "h-[max(var(--ws-min,440px),calc(100dvh-var(--chrome-top,165px)-176px))] grow overflow-auto";
 

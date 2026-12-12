@@ -56,6 +56,16 @@ export function previewOf(s: string, max = PREVIEW_MAX_CHARS): Preview {
   return { text: s.slice(0, end), hidden: s.length - end };
 }
 
+/**
+ * One line of output, cut to `max` characters with a note saying how much
+ * was left out. Windowing can't help with a single huge line (a minified
+ * file, a big CDATA block): laying out a 10 MB line froze the page for 13 s.
+ */
+export function capLine(line: string, max = PREVIEW_MAX_CHARS): string {
+  const { text, hidden } = previewOf(line, max);
+  return hidden ? `${text} … ${hidden.toLocaleString("en")} more characters (Copy or Download gives everything)` : text;
+}
+
 /** Size bucket for timings: never the size itself, so a timing can't identify an input. */
 export const SIZE_BUCKETS = ["<1KB", "1-100KB", "100KB-1MB", "1-10MB", "10-50MB", ">50MB"] as const;
 export type SizeBucket = (typeof SIZE_BUCKETS)[number];
