@@ -91,7 +91,8 @@ const baseTheme = EditorView.theme(
     // 16px on touch), whatever size the host class asks for.
     "&": { height: "100%", fontSize: "max(var(--code-size, 16px), 1em)", backgroundColor: "transparent", color: "var(--color-syntax-plain)" },
     "&.cm-focused": { outline: "none" },
-    ".cm-scroller": { fontFamily: "var(--font-mono)", overflow: "auto" },
+    // The host carries `font-mono`; a host class like `font-sans` (prose tools) wins.
+    ".cm-scroller": { fontFamily: "inherit", overflow: "auto" },
     ".cm-line": { padding: "0" },
     ".cm-gutters": { backgroundColor: "transparent", border: "none", color: "var(--color-text-ghost)" },
     ".cm-lineNumbers .cm-gutterElement": { padding: "0 12px 0 8px", minWidth: "32px" },

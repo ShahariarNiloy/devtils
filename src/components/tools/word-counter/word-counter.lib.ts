@@ -174,4 +174,4 @@ export function formatDuration(seconds: number): string {
 }
 
 export const SAMPLE_TEXT =
-  "Fast, private developer tools that run in your browser.\n\nutilyx formats JSON, tests regex, decodes JWTs and converts colours without sending a single byte to a server. Every tool runs locally, and every tool is free. Developers use utilyx tools daily because the tools are fast and private.";
+  "Fast and secure utility tools that run in your browser.\n\nutilyx formats JSON, tests regex, decodes JWTs and converts colours without sending a single byte to a server. Every tool runs locally, and every tool is free. Developers use utilyx tools daily because the tools are fast and private.";

@@ -8,6 +8,7 @@ import { seoData, WordCounterContent } from "./content";
 import { analyzeText, formatDuration, SAMPLE_TEXT, type LimitCheck } from "./word-counter.lib";
 import { useHandoffInput } from "@/components/shared/use-handoff-input";
 import { useWorkerTask } from "@/components/layout/tool-perf/use-worker-task";
+import { flushPendingEdits, LazyCodeEditor } from "@/components/primitives/code-editor";
 
 const createWorker = () => new Worker(new URL("./word-counter.worker.ts", import.meta.url));
 const EMPTY = analyzeText("");
@@ -61,26 +62,40 @@ export function WordCounter({ tool }: { tool: Tool }) {
           {/* Text */}
           <div className="flex min-w-0 flex-[1.4_1_360px] flex-col border-r border-border-subtle">
             <div className="flex min-h-11 items-center gap-2 border-b border-border-subtle pr-2 pl-4">
-              <label htmlFor="wc-in" className="text-[13px] font-bold">
+              <span className="text-[13px] font-bold">
                 Text
-              </label>
+              </span>
               <span className="grow" />
               <button
                 type="button"
-                onClick={() => setInput("")}
+                onClick={() => {
+                  flushPendingEdits();
+                  setInput("");
+                }}
                 disabled={!input}
                 className="min-h-9 rounded-lg px-2.5 text-xs font-semibold text-text-tertiary transition-colors hover:bg-white/6 hover:text-text disabled:opacity-40 disabled:hover:bg-transparent"
               >
                 Clear
               </button>
             </div>
-            <textarea
-              id="wc-in"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Type or paste your text…"
-              className="m-0 min-h-[320px] grow resize-none border-0 bg-transparent p-4 text-[15px] leading-[1.7] text-text outline-none placeholder:text-placeholder"
-            />
+            {/* The shared editor draws only the lines on screen; a <textarea>
+                laid out a 50 MB paste in full (5.6 s). */}
+            <div id="wc-in" className="relative min-h-[320px] grow">
+              <div className="absolute inset-0">
+                <LazyCodeEditor
+                  value={input}
+                  onChange={setInput}
+                  language="plain"
+                  wrap
+                  lineNumbers={false}
+                  lineHeight={1.7}
+                  padding="16px"
+                  ariaLabel="Text"
+                  placeholder="Type or paste your text…"
+                  className="h-full font-sans text-[15px]"
+                />
+              </div>
+            </div>
           </div>
 
           {/* Limits + keywords */}

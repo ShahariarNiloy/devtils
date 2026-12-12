@@ -65,7 +65,7 @@ export interface CodeEditorProps {
   padding?: string;
   /** Accessible name of the text area. */
   ariaLabel?: string;
-  /** Host classes — font size, height, background. Default `h-full text-[12px] sm:text-[13px]`. */
+  /** Host classes — font size, font family (`font-sans` for prose), height, background. Default `h-full text-[12px] sm:text-[13px]`. */
   className?: string;
 }
 

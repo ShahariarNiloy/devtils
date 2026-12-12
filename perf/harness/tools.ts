@@ -456,7 +456,8 @@ export const TOOLS: ToolConfig[] = [
     testInput: "Plain prose",
     ladder: ladder(50 * MB, (s) => [text(`prose-${s}`, () => g.prose(s))]),
     hard: [hard("emoji-1mb", "Emoji and non-Latin text (1 MB)", 1 * MB, [text("emoji-1mb", () => g.emojiText(1 * MB))])],
-    input: ([i]) => ({ kind: "value", selector: "#wc-in", payload: i }),
+    // A <textarea> in older builds, the shared editor in newer ones.
+    input: ([i]) => ({ kind: "auto", textarea: "textarea#wc-in", cm: "#wc-in .cm-content", payload: i }),
     ready: "#wc-in",
     done: changedDone("Counting…"),
     signature: `return head(q('#tool-body [aria-live]'), 200);`,
