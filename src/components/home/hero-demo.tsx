@@ -6,7 +6,7 @@ import { PasteDemo } from "./paste-demo";
  */
 export function HeroDemo() {
   return (
-    <div className="flex w-full max-w-[1000px] flex-col overflow-hidden rounded-[20px] [background:radial-gradient(120%_80%_at_50%_100%,rgba(167,111,62,.22),rgba(11,11,10,0)_60%),#0f0f0e] shadow-window">
+    <div className="flex w-full max-w-[1000px] flex-col overflow-hidden rounded-[20px] bg-[#0f0f0e] shadow-window">
       {/* browser chrome */}
       <div className="flex items-center gap-3.5 border-b border-border-subtle px-4 py-3">
         <span aria-hidden="true" className="flex gap-[7px]">

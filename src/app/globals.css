@@ -221,7 +221,6 @@
   --shadow-window:
     inset 0 1px 0 rgba(255, 255, 255, 0.06),
     0 0 0 1px rgba(255, 255, 255, 0.07),
-    0 0 80px -10px rgba(197, 142, 94, 0.28),
     0 60px 120px -40px rgba(0, 0, 0, 0.9);
 
   /* ── Line heights (unitless ratios) ───────────────── */
@@ -373,7 +372,7 @@ h3,
     background: linear-gradient(#141413, #0f0f0e);
     border: 1px solid rgba(255, 255, 255, 0.04);
   }
-  /* Category-tinted glow cards: set --tint (r,g,b) and --tint-base. */
+  /* Category-tinted cards: set --tint (r,g,b) and --tint-base. No outer glow: the tint stays inside the card. */
   .surface-tint {
     border: 1px solid rgb(var(--tint-line, var(--tint)) / var(--tint-border-a));
     background:
@@ -383,7 +382,6 @@ h3,
         rgb(var(--tint-deep) / 0.6) 55%
       ),
       var(--tint-base);
-    box-shadow: 0 0 60px -20px rgb(var(--tint) / var(--tint-glow-a));
   }
   .tint-clay {
     --tint: 197 142 94;
