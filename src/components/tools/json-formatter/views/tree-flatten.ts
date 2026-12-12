@@ -149,3 +149,49 @@ export function collectExpanded(
   walk(root, 0, "$");
   return set;
 }
+
+/** Fully opened, a document this small shows every row: open it all. */
+export const OPEN_ALL_MAX_ROWS = 500;
+/** Up to this many rows, open two levels; past it, one (a quick overview of a huge document). */
+export const TWO_LEVELS_MAX_ROWS = 20_000;
+/** Most containers a default expansion opens, whatever the document. */
+export const DEFAULT_EXPAND_CAP = 4_000;
+
+/** Rows the tree would have fully opened (every node is a row), counted up to `limit + 1`. */
+export function countRows(root: unknown, limit: number): number {
+  let n = 0;
+  const stack: unknown[] = [root];
+  while (stack.length && n <= limit) {
+    const value = stack.pop();
+    n++;
+    const kind = kindOf(value);
+    if (kind === "leaf") continue;
+    if (kind === "array") {
+      const arr = value as unknown[];
+      for (let i = 0; i < arr.length && n + stack.length <= limit; i++) stack.push(arr[i]);
+    } else {
+      const obj = value as Record<string, unknown>;
+      for (const k in obj) {
+        if (n + stack.length > limit) break;
+        stack.push(obj[k]);
+      }
+    }
+  }
+  return Math.min(n + stack.length, limit + 1);
+}
+
+/**
+ * What the tree opens when a document arrives: everything for a small one
+ * (an API response, a config file), two levels for a medium one, and the
+ * root plus one level for a huge one, so a 50 MB file still renders at once.
+ */
+export function defaultExpanded(root: unknown): Set<string> {
+  return collectExpanded(root, defaultDepth(countRows(root, TWO_LEVELS_MAX_ROWS)), DEFAULT_EXPAND_CAP);
+}
+
+/** How deep to open a document with this many rows (the root is depth 0). */
+export function defaultDepth(rows: number): number {
+  if (rows <= OPEN_ALL_MAX_ROWS) return Infinity;
+  if (rows <= TWO_LEVELS_MAX_ROWS) return 2;
+  return 1;
+}

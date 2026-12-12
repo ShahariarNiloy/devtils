@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { TreeRow } from "./tree-node";
-import { collectExpanded, flattenTree, type FlatRow } from "./tree-flatten";
+import { collectExpanded, defaultExpanded, flattenTree, type FlatRow } from "./tree-flatten";
 import { useVirtualList } from "./use-virtual-list";
 import { useMeasuredVirtualList } from "./use-measured-virtual-list";
 
@@ -19,8 +19,6 @@ export interface TreeViewProps {
 }
 
 const ROW_HEIGHT = 30;
-const DEFAULT_DEPTH = 1; // auto-expand root + one level
-const DEFAULT_CAP = 4_000; // stop auto-expanding huge docs (collapsed by default)
 const EXPAND_ALL_CAP = 60_000; // hard ceiling for explicit "expand all"
 
 export function TreeView({
@@ -30,9 +28,8 @@ export function TreeView({
   collapseAll = 0,
   wrap = false,
 }: TreeViewProps) {
-  const [expanded, setExpanded] = useState<Set<string>>(() =>
-    collectExpanded(value, DEFAULT_DEPTH, DEFAULT_CAP),
-  );
+  // Small documents open fully, bigger ones a level or two (see defaultExpanded).
+  const [expanded, setExpanded] = useState<Set<string>>(() => defaultExpanded(value));
 
   const handleActivate = useCallback((row: FlatRow) => {
     if (row.kind === "leaf") return;
@@ -53,7 +50,7 @@ export function TreeView({
   });
   if (synced.value !== value) {
     setSynced({ value, le: expandAll, lc: collapseAll });
-    setExpanded(collectExpanded(value, DEFAULT_DEPTH, DEFAULT_CAP));
+    setExpanded(defaultExpanded(value));
   } else if (synced.le !== expandAll) {
     setSynced({ ...synced, le: expandAll });
     setExpanded(collectExpanded(value, Infinity, EXPAND_ALL_CAP));
