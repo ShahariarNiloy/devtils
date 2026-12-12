@@ -69,7 +69,7 @@ export function HomeFooter({ variant = "full", wide = false }: { variant?: "full
           <Link href="/" aria-label="utilyx — home" className="self-start text-text hover:text-text">
             <BrandMark />
           </Link>
-          <p className="m-0 max-w-[280px] text-text-faint">Private, fast, free developer tools that run in your browser.</p>
+          <p className="m-0 max-w-[280px] text-text-faint">Fast and secure utility tools that run in your browser. Free forever.</p>
         </div>
         {COLUMNS.map((col) => (
           <nav key={col.title} aria-label={col.title} className="flex flex-col gap-2">
