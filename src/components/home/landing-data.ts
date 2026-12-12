@@ -1,73 +1,13 @@
 /**
- * Static content for the v2 landing page. Pure data — no React.
- *
- * The showcase tools use the short marketing labels and code samples from
- * the v2 mockup, but every entry links to a real registry slug and is
- * validated against the registry at module load, so a renamed or removed
- * tool fails the build instead of shipping a dead link.
+ * Shared landing data: the honest tool count, the "Coming next" categories
+ * (used by the request page) and the home page FAQ. Pure data, no React.
  */
 
-import { CATEGORIES, getToolBySlug, TOOLS } from "@/lib/tools-registry";
+import { CATEGORIES, TOOLS } from "@/lib/tools-registry";
 import { DISTINCT_LIVE_TOOL_COUNT, IMPLEMENTED_TOOL_SLUGS } from "@/lib/implemented-tools";
 import type { ToolCategory } from "@/lib/tools-registry";
 
-export type { Tint } from "@/lib/tools/presentation";
-export { CATEGORY_TINT } from "@/lib/tools/presentation";
-import { CATEGORY_TINT, type Tint } from "@/lib/tools/presentation";
-
-export type ShowcaseGroup = "code" | "text" | "design";
-
-export interface ShowcaseTool {
-  slug: string;
-  name: string;
-  glyph: string;
-  cat: string;
-  group: ShowcaseGroup;
-  tint: Tint;
-  desc: string;
-  sample: string;
-}
-
-const SHOWCASE: ShowcaseTool[] = [
-  {
-    slug: "json-formatter", name: "JSON Formatter", glyph: "{}", cat: "JSON", group: "code", tint: "clay",
-    desc: "Format, validate, query",
-    sample: `{\n  "tool": "utilyx",\n  "private": true,\n  "tools": ${DISTINCT_LIVE_TOOL_COUNT},\n  "server": null\n}`,
-  },
-  {
-    slug: "json-to-typescript", name: "JSON → TypeScript", glyph: "TS", cat: "Code", group: "code", tint: "teal",
-    desc: "Infer types from JSON",
-    sample: "interface Tool {\n  tool: string;\n  private: boolean;\n  tools: number;\n  server: null;\n}",
-  },
-  {
-    slug: "regex-tester", name: "Regex Tester", glyph: ".*", cat: "Code", group: "text", tint: "sage",
-    desc: "Live match highlighting",
-    sample: "/^(\\w+)@(\\w+)\\.dev$/gm\n\nhello@utilyx.dev   ✓ match\nteam@utilyx.dev    ✓ match\nnot-an-email       ✗",
-  },
-  {
-    slug: "base64", name: "Base64", glyph: "64", cat: "Encoding", group: "text", tint: "rose",
-    desc: "Encode and decode",
-    sample: "in   hello, utilyx\nout  aGVsbG8sIHV0aWx5eA==\n\n↺ decode  ·  copy ⌘C",
-  },
-  {
-    slug: "jwt-decoder", name: "JWT Decoder", glyph: "JWT", cat: "Security", group: "design", tint: "clay",
-    desc: "Header, payload, signature",
-    sample: 'header   { alg: HS256 }\npayload  { sub: "1234",\n           name: "Ada" }\nsig      not verified\nsent     0 bytes',
-  },
-  {
-    slug: "color-converter", name: "Color Converter", glyph: "#", cat: "Design", group: "design", tint: "teal",
-    desc: "HEX, RGB, HSL, OKLCH",
-    sample: "HEX    #C58E5E\nRGB    197 142 94\nHSL    28 47% 57%\nOKLCH  0.69 0.08 60",
-  },
-];
-
-for (const t of SHOWCASE) {
-  if (!getToolBySlug(t.slug) || !IMPLEMENTED_TOOL_SLUGS.has(t.slug)) {
-    throw new Error(`Landing showcase references "${t.slug}", which is not a live tool.`);
-  }
-}
-
-export const SHOWCASE_TOOLS_V2: readonly ShowcaseTool[] = SHOWCASE;
+import { CATEGORY_TINT } from "@/lib/tools/presentation";
 
 /**
  * Honest counts. "Live" counts real implemented tools — the SEO alias
@@ -76,7 +16,6 @@ export const SHOWCASE_TOOLS_V2: readonly ShowcaseTool[] = SHOWCASE;
  */
 const liveTools = TOOLS.filter((t) => t.showcase && IMPLEMENTED_TOOL_SLUGS.has(t.slug));
 export const LIVE_COUNT = DISTINCT_LIVE_TOOL_COUNT;
-export const CATEGORY_COUNT = CATEGORIES.length;
 
 /** Categories with nothing shipped yet → the "Coming next" panel. */
 const COMING_META: Partial<Record<ToolCategory, { glyph: string; blurb: string }>> = {
