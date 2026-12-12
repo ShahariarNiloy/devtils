@@ -40,7 +40,7 @@ const PILLARS: Pillar[] = [
   },
 ];
 
-/** "Why utilyx — Private. Fast. Simple." Three pillars with line art. */
+/** Why utilyx: three pillars (private, fast, simple) with line art. */
 export function WhySection() {
   return (
     // PauseOffscreen: the drawings' dash animations tick on the main thread,
@@ -51,26 +51,25 @@ export function WhySection() {
         id="how-it-works"
         className="mx-auto flex max-w-[1160px] scroll-mt-6 flex-col gap-10 px-6 pt-5 pb-[120px]"
       >
-        <div className="flex flex-col items-center gap-2.5 text-center">
-          <span className="font-mono text-xs text-clay-light">Why utilyx</span>
+        <div className="flex flex-col items-center gap-3 text-center">
           <h2 className="m-0 text-[clamp(30px,3.4vw,40px)] leading-[1.12] text-text">
-            Private. Fast. Simple.
+            Built for the tool you open twenty times a day
           </h2>
           <p className="m-0 max-w-[560px] text-[17px] leading-[1.6] text-text-tertiary">
-            The three things a tool you trust with your files, and open twenty
-            times a day, has to get right.
+            It has your files, so it has to keep them private. You reach for it
+            mid-task, so it has to be fast and work the same way every time.
           </p>
         </div>
         <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-3.5 p-0">
           {PILLARS.map((p) => (
             <li
               key={p.n}
-              className="flex flex-col gap-3.5 rounded-[18px] border border-white/[.07] bg-[rgba(18,18,17,.6)] p-6"
+              className="flex flex-col gap-3.5 rounded-2xl border border-white/[.07] bg-[rgba(18,18,17,.6)] p-6"
             >
               <div className="flex h-[190px] items-center justify-center rounded-xl bg-[#0d0d0c] px-1 py-1.5">
                 {p.art}
               </div>
-              <span className="font-mono text-xs text-clay-light">{p.n}</span>
+              <span className="font-mono text-xs text-text-faint">{p.n}</span>
               <h3 className="m-0 text-[22px] text-text">{p.title}</h3>
               <p className="m-0 text-[15px] leading-[1.6] text-text-tertiary">
                 {withKeys(p.body)}

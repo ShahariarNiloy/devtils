@@ -7,7 +7,7 @@
  * tool fails the build instead of shipping a dead link.
  */
 
-import { CATEGORIES, getToolBySlug, TOOL_COUNT, TOOLS } from "@/lib/tools-registry";
+import { CATEGORIES, getToolBySlug, TOOLS } from "@/lib/tools-registry";
 import { DISTINCT_LIVE_TOOL_COUNT, IMPLEMENTED_TOOL_SLUGS } from "@/lib/implemented-tools";
 import type { ToolCategory } from "@/lib/tools-registry";
 
@@ -76,7 +76,6 @@ export const SHOWCASE_TOOLS_V2: readonly ShowcaseTool[] = SHOWCASE;
  */
 const liveTools = TOOLS.filter((t) => t.showcase && IMPLEMENTED_TOOL_SLUGS.has(t.slug));
 export const LIVE_COUNT = DISTINCT_LIVE_TOOL_COUNT;
-export const CATALOGUE_COUNT = TOOL_COUNT;
 export const CATEGORY_COUNT = CATEGORIES.length;
 
 /** Categories with nothing shipped yet → the "Coming next" panel. */
@@ -112,5 +111,3 @@ export const LANDING_FAQ: { q: string; a: string }[] = [
     a: "That's what it's built for. Processing happens locally, so secrets stay on your machine.",
   },
 ];
-
-export const GHOST_KEYS = ["esc", "1", "2", "3", "4", "5", "⇥", "Q", "W", "E", "R", "T", "⇪", "A", "S", "D", "F", "G", "⇧", "Z", "X", "C", "V", "B"];

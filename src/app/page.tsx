@@ -4,7 +4,7 @@ import { KeyboardBento } from "@/components/home/keyboard-bento";
 import { LandingHero } from "@/components/home/landing-hero";
 import { HeroDemo } from "@/components/home/hero-demo";
 import {
-  CATALOGUE_COUNT,
+  LIVE_COUNT,
   CATEGORY_COUNT,
   LANDING_FAQ,
   SHOWCASE_TOOLS_V2,
@@ -32,19 +32,15 @@ export default function Home() {
         {/* Product window: the "Paste anything" demo. */}
         <section id="tools" className="relative z-[1] flex flex-col items-center gap-10 px-6 pt-10">
           <div className="flex flex-col gap-0.5 text-center">
-            <h2 className="m-0 font-sans text-[22px] font-bold tracking-[-0.02em]">Paste anything.</h2>
-            <p className="m-0 text-[22px] font-semibold tracking-[-0.02em] text-text-faint">We&apos;ll work out what it is and open the right tool.</p>
+            <h2 className="m-0 font-sans text-[22px]">Paste anything</h2>
+            <p className="m-0 text-[22px] font-semibold tracking-[-0.02em] text-text-faint">We&apos;ll work out what it is and open the right tool</p>
           </div>
           <HeroDemo />
-          <p className="m-0 max-w-[520px] text-center text-[17px] text-text-faint">
-            <strong className="font-bold text-text">Private by default.</strong> What you paste is processed in your
-            browser, not uploaded to us.
-          </p>
         </section>
 
         <KeyboardBento />
         <WhySection />
-        <ToolCards tools={SHOWCASE_TOOLS_V2} categoryCount={CATEGORY_COUNT} catalogueCount={CATALOGUE_COUNT} />
+        <ToolCards tools={SHOWCASE_TOOLS_V2} categoryCount={CATEGORY_COUNT} toolCount={LIVE_COUNT} />
         <ShippingSection />
         <InstallSection />
         <LandingFaq />

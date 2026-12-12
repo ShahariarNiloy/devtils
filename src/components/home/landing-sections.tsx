@@ -26,7 +26,7 @@ function SectionHead({
 }) {
   return (
     <div className={cn(center && "text-center")}>
-      <h2 className="m-0 font-sans text-[22px] font-bold tracking-[-0.02em]">
+      <h2 className="m-0 font-sans text-[22px]">
         {title}
       </h2>
       <p className="m-0 text-[22px] font-semibold tracking-[-0.02em] text-text-faint">
@@ -73,8 +73,8 @@ export function ShippingSection() {
       <div className="flex flex-wrap items-end gap-5">
         <div className="flex-[1_1_360px]">
           <SectionHead
-            title="Always shipping."
-            sub="New tools land quietly, every few weeks."
+            title="Always shipping"
+            sub="New tools land every few weeks"
           />
         </div>
         <Link
@@ -85,8 +85,8 @@ export function ShippingSection() {
         </Link>
       </div>
 
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] gap-[18px]">
-        <div className="surface-key rounded-[18px] px-[22px] py-2">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] items-start gap-4">
+        <div className="surface-key rounded-2xl px-6 py-2">
           <div className="flex items-center gap-2 pt-4 pb-1.5 text-[13px] text-text-faint">
             <span
               aria-hidden="true"
@@ -113,16 +113,9 @@ export function ShippingSection() {
                 </time>
                 <div className="flex min-w-0 flex-col gap-1">
                   <span className="flex flex-wrap items-center gap-2">
-                    <span className="text-[15px] font-bold">{e.title}</span>
-                    {e.kind === "new" && (
-                      <span className="rounded-full bg-[rgba(132,179,106,.16)] px-[7px] py-0.5 text-[11px] font-bold text-success-text">
-                        New
-                      </span>
-                    )}
+                    <span className="text-[15px] font-semibold">{e.title}</span>
                     {e.kind === "improved" && (
-                      <span className="rounded-full bg-[rgba(111,166,175,.16)] px-[7px] py-0.5 text-[11px] font-bold text-info-text">
-                        Improved
-                      </span>
+                      <span className="font-mono text-[11px] text-text-faint">improved</span>
                     )}
                   </span>
                   <span className="text-sm text-text-tertiary">
@@ -134,7 +127,7 @@ export function ShippingSection() {
           </ul>
         </div>
 
-        <div className="flex flex-col rounded-[18px] border border-clay-light/[.26] [background:radial-gradient(120%_80%_at_100%_0%,rgba(197,142,94,.18),rgba(20,18,15,.5)_60%),#121110] px-[22px] pt-2 pb-[22px]">
+        <div className="surface-key flex flex-col rounded-2xl px-6 pt-2 pb-6">
           <div className="flex items-center gap-2 pt-4 pb-3.5 text-[13px] text-text-faint">
             <span
               aria-hidden="true"
@@ -154,7 +147,7 @@ export function ShippingSection() {
                 >
                   <KeyIcon icon={categoryIcon(c.name)} box={30} />
                 </span>
-                <span className="text-[15px] font-bold">{c.name}</span>
+                <span className="text-[15px] font-semibold">{c.name}</span>
                 <span className="text-xs text-text-faint">{c.blurb}</span>
               </li>
             ))}
@@ -191,8 +184,6 @@ export function ShippingSection() {
 
 // ── Install ──────────────────────────────────────────────────────────────
 
-const PILL = "self-start rounded-full px-2 py-[3px] text-[11px] font-bold";
-
 export function InstallSection() {
   return (
     <section
@@ -201,14 +192,12 @@ export function InstallSection() {
     >
       <SectionHead
         center
-        title="Keep it one keystroke away."
-        sub="No installer. No account. Pick how you want it."
+        title="Keep it one keystroke away"
+        sub="No installer and no account. Pick how you want it"
       />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-3.5">
-        <div className="flex flex-col gap-4 rounded-[18px] border border-clay-light/30 [background:radial-gradient(120%_90%_at_0%_0%,rgba(197,142,94,.24),rgba(20,18,15,.5)_60%),#121110] p-6">
-          <span className={cn(PILL, "bg-accent-soft text-[#f0c9a0]")}>
-            Recommended
-          </span>
+        <div className="surface-key flex flex-col gap-4 rounded-2xl p-6">
+          <span className="text-xs text-clay-light">Recommended</span>
           <div
             aria-hidden="true"
             className="surface-key flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 font-mono text-xs text-text-tertiary"
@@ -228,17 +217,14 @@ export function InstallSection() {
               </svg>
             </span>
           </div>
-          <h3 className="m-0 font-sans text-lg font-bold">Install as an app</h3>
+          <h3 className="m-0 font-sans text-lg">Install as an app</h3>
           <p className="m-0 text-sm text-text-tertiary">
             Click install in your browser&apos;s address bar. utilyx opens in
             its own window, one click from your dock.
           </p>
           <InstallButton />
         </div>
-        <div className="surface-key flex flex-col gap-4 rounded-[18px] p-6">
-          <span className={cn(PILL, "bg-white/[.06] text-text-muted")}>
-            Zero setup
-          </span>
+        <div className="surface-key flex flex-col gap-4 rounded-2xl p-6">
           <div aria-hidden="true" className="flex gap-1.5">
             <span className="flex items-center gap-1.5 rounded-t-[9px] bg-white/[.08] px-3 py-2 text-xs text-text">
               <span className="size-2.5 rounded-[3px] bg-clay-light" />
@@ -247,16 +233,13 @@ export function InstallSection() {
             <span className="px-3 py-2 text-xs text-text-faint">Docs</span>
             <span className="px-3 py-2 text-xs text-text-faint">PR #142</span>
           </div>
-          <h3 className="m-0 font-sans text-lg font-bold">Pin a tab</h3>
+          <h3 className="m-0 font-sans text-lg">Pin a tab</h3>
           <p className="m-0 text-sm text-text-tertiary">
             Right-click the tab and pin it. Your tools sit beside your work all
             day, loaded and ready.
           </p>
         </div>
-        <div className="surface-key flex flex-col gap-4 rounded-[18px] p-6">
-          <span className={cn(PILL, "bg-white/[.06] text-text-muted")}>
-            Power move
-          </span>
+        <div className="surface-key flex flex-col gap-4 rounded-2xl p-6">
           <div className="flex items-center gap-2">
             <Keycap className="size-11 rounded-[10px] font-sans text-lg text-text">
               <ModKey />
@@ -268,7 +251,7 @@ export function InstallSection() {
               then type “jwt”
             </span>
           </div>
-          <h3 className="m-0 font-sans text-lg font-bold">
+          <h3 className="m-0 font-sans text-lg">
             Learn one shortcut
           </h3>
           <p className="m-0 text-sm text-text-tertiary">
@@ -291,8 +274,8 @@ export function LandingFaq() {
     >
       <SectionHead
         center
-        title="Questions, answered."
-        sub="The short version: it's yours, and it's private."
+        title="Questions, answered"
+        sub="The short version: it's yours, and it's private"
       />
       <div className="flex flex-col gap-2">
         {LANDING_FAQ.map((f, i) => (
@@ -325,19 +308,15 @@ export function LandingFaq() {
 export function ClosingSection() {
   return (
     <section className="relative flex flex-col items-center gap-7 px-6 pt-[100px] pb-[140px] text-center">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-10 left-1/2 h-[260px] w-[520px] max-w-[90%] -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(197,142,94,.28),rgba(197,142,94,0))] blur-[10px]"
-      />
       <div aria-hidden="true" className="relative flex gap-3.5">
-        <span className="surface-key flex size-24 items-center justify-center rounded-[22px] text-[40px] text-text">
+        <span className="surface-key flex size-24 items-center justify-center rounded-[20px] text-[40px] text-text">
           <ModKey />
         </span>
-        <span className="surface-key flex size-24 items-center justify-center rounded-[22px] font-mono text-[38px] text-clay-light">
+        <span className="surface-key flex size-24 items-center justify-center rounded-[20px] font-mono text-[40px] text-clay-light">
           K
         </span>
       </div>
-      <h2 className="relative m-0 mt-3 font-sans text-[clamp(38px,5vw,60px)] leading-[1.04] font-bold tracking-[-0.045em]">
+      <h2 className="relative m-0 mt-3 font-sans text-[clamp(38px,5vw,60px)] leading-[1.04]">
         Pick a tool.
         <br />
         <span className="text-text-faint">Get to work.</span>
